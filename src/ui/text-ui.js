@@ -3,7 +3,7 @@ import { openDialog } from './dialog-focus.js';
 import { renderStyledText } from '../core/text.js';
 import { loadImage } from '../core/engine.js';
 
-export function mountText({engine,run,toast,getColor,setTool,getTool}) {
+export function mountText({engine,run,toast,getColor,setTool}) {
   const el=id=>document.getElementById(id),dialog=el('text-dialog');dialog.className='wide-dialog';let point,texture=null;
   const flags=[['bold','粗体'],['italic','斜体'],['underline','下划线'],['strike','删除线'],['antialias','柔和边缘'],['shadow','阴影'],['outline','中空'],['flipX','水平翻转'],['flipY','垂直翻转'],['gradient','渐变']];
   const glyphs=['B','I','U','S','◐','◧','□','↔','↕','◩'];
@@ -18,11 +18,25 @@ export function mountText({engine,run,toast,getColor,setTool,getTool}) {
   function render(){if(el('text-fill').value==='texture'&&!texture)throw new Error('请先输入一张底纹图片。');return renderStyledText(spec(),el('text-fill').value==='texture'?texture:null);}
   function preview(){try{el('text-preview').replaceChildren(render());el('text-error').textContent='';el('text-add').disabled=false;}catch(e){el('text-error').textContent=e.message;el('text-add').disabled=true;}}
   for(const input of dialog.querySelectorAll('input,select,textarea'))input.addEventListener('input',preview);
-  let returnTool='pen';
-  el('text-cancel').onclick=()=>dialog.close();el('text-add').onclick=()=>run(()=>{const c=render();if(!spec().text.trim())throw new Error('请先输入文字。');engine.addLayer(spec().text.slice(0,24),c,true,{x:point.x+c.width/2,y:point.y+c.height/2,opacity:Number(el('opacity').value)/100});dialog.close();setTool(returnTool);toast('文字已放入独立图层，可继续当前操作；移动图层请使用移动工具');});
+  el('text-cancel').onclick=()=>dialog.close();
+  el('text-add').onclick=()=>run(()=>{
+    const text=el('text-content').value;
+    if(!text.trim())throw new Error('请先输入文字。');
+    const canvas=render();
+    const left=Math.max(0,Math.min(point.x,engine.width-canvas.width));
+    const top=Math.max(0,Math.min(point.y,engine.height-canvas.height));
+    engine.addLayer(text.slice(0,24),canvas,true,{
+      x:left+canvas.width/2,
+      y:top+canvas.height/2,
+      opacity:Number(el('opacity').value)/100,
+    });
+    dialog.close();
+    setTool('move');
+    toast('文字已放入画里，拖动即可移动');
+  });
   el('text-import-texture').onclick=()=>el('text-texture-file').click();el('text-clear-texture').onclick=()=>{texture=null;el('text-fill').value='color';preview();document.dispatchEvent(new Event('controlschange'));};
   el('text-texture-file').onchange=()=>run(async()=>{const file=el('text-texture-file').files[0];el('text-texture-file').value='';if(!file)return;if(file.size>10*1024*1024)throw new Error('底纹图片需在 10 MiB 以内。');const url=URL.createObjectURL(file);try{const image=await loadImage(url);if(image.width*image.height>8388608)throw new Error('底纹超过 8 百万像素。');texture=image;el('text-fill').value='texture';preview();}finally{URL.revokeObjectURL(url);document.dispatchEvent(new Event('controlschange'));}});
   const options=document.createElement('button');options.id='text-options-open';options.dataset.option='text';options.textContent='字体与样式';options.onclick=()=>open({x:engine.width*.2,y:engine.height*.2});document.querySelector('.detail-bar').append(options);options.hidden=true;
-  function open(p){point=p;returnTool=getTool?.()||'pen';preview();openDialog(dialog);}
+  function open(p){point=p;preview();openDialog(dialog);}
   return {open};
 }

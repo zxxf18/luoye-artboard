@@ -157,7 +157,6 @@ function renderLayers() {
   const count = $('layer-count');
   if (count.textContent !== String(engine.layers.length)) count.textContent = engine.layers.length;
   renderLayerList();
-  document.dispatchEvent(new Event('objectchange'));
   const protectedLayer=['background','scratch','scratch-base'].includes(engine.active.role);
   $('smaller').disabled=$('bigger').disabled=protectedLayer;
   for(const id of ['rotate','mirror-x','mirror-y']) if($(id)) $(id).disabled=protectedLayer;
@@ -166,6 +165,7 @@ function renderLayers() {
   $('layer-up').disabled = engine.active === engine.layers.at(-1) || protectedLayer;
   $('layer-down').disabled = engine.layers.indexOf(engine.active) === 0 || protectedLayer || ['background','scratch-base'].includes(engine.layers[engine.layers.indexOf(engine.active)-1]?.role);
   if($('move-selected-layer')) $('move-selected-layer').disabled = protectedLayer;
+  document.dispatchEvent(new Event('objectchange'));
 }
 let paperWidth, paperHeight;
 function changed() {
@@ -449,7 +449,7 @@ chooseCategory(libraryCategory);
 const selectionReset=document.createElement('button');selectionReset.id='selection-reset';selectionReset.hidden=true;selectionReset.innerHTML=playfulIcon('select')+'<span>已选中画面<br>点这里取消圈选</span>';selectionReset.onclick=()=>{engine.clearSelection();toast('圈选已取消，整张画纸都可以画了');};document.querySelector('.left-actions').prepend(selectionReset);
 engine.onSelectionChange=()=>{selectionReset.hidden=!engine.selection;};
 
-const styledText=mountText({engine,run,toast,getColor:()=>color,setTool,getTool:()=>tool});
+const styledText=mountText({engine,run,toast,getColor:()=>color,setTool});
 const creative=mountCreative({engine,run,toast,getColor:()=>color,setTool,getTool:()=>tool});
 const audioPreferences=createAudioPreferences(window.LUOYE_MUSIC_TRACKS.length);
 mountMusic({run,toast,preferences:audioPreferences});
@@ -753,7 +753,19 @@ engine.onEffectProgress=active=>{effectProgress.hidden=!active;document.body.cla
 $('cancel-effect').onclick=()=>{engine.effectCancelled=true;};
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&engine.effectRunning){event.preventDefault();event.stopImmediatePropagation();engine.effectCancelled=true;}},true);
 
-const objectControls=document.createElement('div');objectControls.id='object-controls';objectControls.hidden=true;objectControls.innerHTML='<div><strong id="object-caption"></strong><span>拖动它换位置，点按钮调大小</span></div><button id="object-smaller" aria-label="缩小画里的小伙伴">'+playfulIcon('shrink')+'<span>变小</span></button><button id="object-bigger" aria-label="放大画里的小伙伴">'+playfulIcon('grow')+'<span>变大</span></button>';
-document.querySelector('.classic-parameters').append(objectControls);$('object-smaller').onclick=()=>$('smaller').click();$('object-bigger').onclick=()=>$('bigger').click();
-function objectState(){const layer=engine.active;objectControls.hidden=tool!=='move'||!layer||layer.role==='background';if(layer){const caption=$('object-caption');caption.textContent=layer.sprites?'调整这串动态图案':layer.name;}}
+const objectControls=document.createElement('div');
+objectControls.id='object-controls';
+objectControls.hidden=true;
+objectControls.innerHTML=`
+  <div><strong id="object-caption"></strong><span>拖动它换位置</span></div>
+  <button id="object-smaller" type="button" aria-label="缩小画里的小伙伴">${playfulIcon('shrink')}<span>变小</span></button>
+  <button id="object-bigger" type="button" aria-label="放大画里的小伙伴">${playfulIcon('grow')}<span>变大</span></button>
+  <button id="object-rotate" type="button" title="旋转 15 度" aria-label="旋转 15 度">${playfulIcon('rotate')}<span>旋转</span></button>`;
+document.querySelector('.classic-parameters').append(objectControls);
+for(const id of ['smaller','bigger','rotate']) $(`object-${id}`).onclick=()=>$(id).click();
+function objectState(){
+  const layer=engine.active;
+  objectControls.hidden=tool!=='move'||!layer||$('smaller').disabled;
+  if(layer) $('object-caption').textContent=layer.sprites?'调整这串动态图案':layer.name;
+}
 document.addEventListener('toolchange',objectState);document.addEventListener('objectchange',objectState);objectState();

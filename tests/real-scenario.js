@@ -70,7 +70,7 @@ try {
     input.value = value;
     input.dispatchEvent(new view.Event('input', { bubbles: true }));
   }
-  async function pixelStroke(points, end = points.at(-1)) {
+  async function canvasStroke(points, end = points.at(-1)) {
     const bounds = box();
     const send = (type, [x, y]) => canvas.dispatchEvent(new view.PointerEvent(type, {
       bubbles: true, cancelable: true, pointerId: 13, pointerType: 'mouse', isPrimary: true,
@@ -96,7 +96,7 @@ try {
   check(newCoarseSize === '64 px' && $('pixel-pen-size').value === '96 px',
     '像素笔提供 64 px 和 96 px 两档粗方格');
   changeRange(level, +level.min + 2); // 8 px cells.
-  await pixelStroke([[35, 803], [137, 803]], [229, 803]);
+  await canvasStroke([[35, 803], [137, 803]], [229, 803]);
   const row = ctx.getImageData(32, 800, 200, 1).data;
   check(row.every((channel, index) => channel === (index % 4 === 3 ? 255 : color[index % 4])) &&
     matches(pixel(231, 807), color) && matches(pixel(232, 800), background) && matches(pixel(32, 808), background),
@@ -106,7 +106,7 @@ try {
   changeRange(level, +level.min + 5); // 24 px cells.
   check(canvas.toDataURL() === fineDrawing, '像素笔换档不改变原有笔迹');
   changeRange($('opacity'), 50);
-  await pixelStroke([[345, 803], [379, 803], [345, 803]]);
+  await canvasStroke([[345, 803], [379, 803], [345, 803]]);
   const halfColor = color.map((channel, i) => Math.round((channel + background[i]) / 2));
   check(matches(pixel(336, 792), halfColor, 1) && matches(pixel(383, 815), halfColor, 1) &&
     matches(pixel(335, 792), background) && matches(pixel(336, 816), background),
@@ -117,8 +117,8 @@ try {
   $('redo').click(); await settle();
   check(canvas.toDataURL() === coarseDrawing, '像素笔可精确重做');
   changeRange($('opacity'), 100);
-  await pixelStroke([[501, 828]]);
-  await pixelStroke([[564, 876], [636, 948]]);
+  await canvasStroke([[501, 828]]);
+  await canvasStroke([[564, 876], [636, 948]]);
   check(matches(pixel(480, 816), color) && matches(pixel(503, 839), color) &&
     matches(pixel(504, 839), background) &&
     [0, 1, 2, 3].every(index => matches(pixel(564 + index * 24, 876 + index * 24), color)) &&
@@ -206,19 +206,50 @@ try {
   pixelDialog.close(); await pause(40);
 
   // 10. text layer
-  await selectTool('text'); await pause(40);
-  const b10 = box();
-  canvas.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: 11, pointerType: 'mouse', buttons: 1, clientX: b10.left + 300, clientY: b10.top + 500 }));
-  canvas.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 11, clientX: b10.left + 300, clientY: b10.top + 500 }));
-  await pause(60);
+  await selectTool('text');
+  const textPoint = [canvas.width - 6, canvas.height - 6];
+  await canvasStroke([textPoint]);
   check($('text-dialog')?.open, '文字对话框打开');
-  $('text-add').click(); await pause(80);
-  check(!$('text-dialog').open, '文字放进画里并关闭对话框');
+  const beforeText = $('layer-count').textContent;
+  $('text-cancel').click();
+  check(canvas.dataset.tool === 'text' && $('layer-count').textContent === beforeText, '取消放入时保留文字工具和原图层');
+  await canvasStroke([textPoint]);
+  const textName = 'Move this text';
+  const textInput = $('text-content');
+  textInput.value = textName;
+  textInput.dispatchEvent(new view.Event('input', { bubbles: true }));
+  const preview = $('text-preview').querySelector('canvas');
+  const { width: textWidth, height: textHeight } = preview;
+  const alpha = preview.getContext('2d').getImageData(0, 0, textWidth, textHeight).data;
+  const glyph = Math.floor(alpha.findIndex((value, i) => i % 4 === 3 && value > 200) / 4);
+  check(glyph >= 0, '文字预览有可拖动的字形');
+  $('text-add').click(); await settle();
+  check(!$('text-dialog').open && canvas.dataset.tool === 'move', '文字放入后自动切换到移动工具');
+  check($('object-caption').textContent === textName && $('object-controls').getClientRects().length, '文字图层选中并显示变换按钮');
+
+  const hit = [canvas.width - textWidth + glyph % textWidth + .5, canvas.height - textHeight + Math.floor(glyph / textWidth) + .5];
+  const offset = [-120, -80];
+  await canvasStroke([hit, hit.map((value, i) => value + offset[i])]);
+  for (const id of ['object-bigger', 'object-bigger', 'object-smaller']) {
+    $(id).click(); await settle();
+  }
+  const beforeRotate = canvas.toDataURL();
+  $('object-rotate').click(); await settle();
+  const afterRotate = canvas.toDataURL();
+  check(afterRotate !== beforeRotate, '旋转改变画纸上的字形方向');
+  $('undo').click(); await settle();
+  check(canvas.toDataURL() === beforeRotate, '撤销还原文字方向');
+  $('redo').click(); await settle();
+  check(canvas.toDataURL() === afterRotate, '重做恢复文字旋转');
 
   // 11. close and reopen the app: the auto-keep gallery entry brings the
   // drawing back pixel-identical through the real restore path.
   const beforeClose = canvas.toDataURL('image/png');
-  await view.LUOYEFlushBeforeClose();
+  const { project: textProject } = await view.LUOYEFlushBeforeClose();
+  const textLayer = textProject.layers.at(-1);
+  check(textLayer.name === textName && Math.abs(textLayer.x - (canvas.width - textWidth / 2 + offset[0])) < 2 &&
+    Math.abs(textLayer.y - (canvas.height - textHeight / 2 + offset[1])) < 2, '右下角插入的文字留在画纸内并可拖动');
+  check(Math.abs(textLayer.scale - 1.15) < .001 && textLayer.rotation === 15, '文字缩放和旋转保存到同一图层');
   await new Promise(resolve => { frame.onload = resolve; frame.src = '/'; });
   await new Promise(resolve => { if (frame.contentDocument.body.dataset.appReady) resolve(); else new MutationObserver(() => frame.contentDocument.body.dataset.appReady && resolve()).observe(frame.contentDocument.body, { attributes: true }); });
   const doc2 = frame.contentDocument;

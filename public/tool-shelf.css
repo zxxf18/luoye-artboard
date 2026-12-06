@@ -546,13 +546,20 @@
     font-size: 11px;
   }
 }
-.playroom #object-controls { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; min-width: 0; padding: 4px 10px; }
-.playroom #object-controls > div { min-width: 0; flex: 1; }
+.playroom #object-controls { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, max-content); align-items: center; gap: 8px; min-width: 0; padding: 4px 10px; }
+.playroom #object-controls > div { min-width: 0; }
 .playroom #object-controls strong { display: block; font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .playroom #object-controls > div > span { display: block; font-size: 15px; line-height: 1.5; }
-.playroom #object-controls button { flex: none; flex-direction: row; padding: 6px 10px; gap: 6px; font-size: 15px; min-height: 44px; }
+.playroom #object-controls button { flex-direction: row; padding: 6px 10px; gap: 6px; font-size: 15px; min-height: 44px; white-space: nowrap; }
 .playroom #object-controls .playful-icon { width: 28px; height: 28px; }
 .playroom.library-open #object-controls { display: none; }
+@container (max-width: 540px) {
+  .playroom #object-controls { grid-template-columns: repeat(3, minmax(0, 1fr)); padding-inline: 0; }
+  .playroom #object-controls > div { grid-column: 1 / -1; }
+}
+@container (max-width: 430px) {
+  .playroom #object-controls button { flex-direction: column; padding-inline: 4px; }
+}
 @container (max-width: 640px) {
   /* 窄容器下面板整体降为 14px；共享参数标签跟随降级，避免换行后的
      数值溢出行高、压到下一行控件。 */
