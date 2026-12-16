@@ -1,13 +1,12 @@
-import { DRAFT_STORAGE_VERSION, createDraftRecord, galleryMetadata, previousSessionId, shouldSkipDraftWrite, storageErrorMessage } from '../core/storage-format.js';
+import { createRecordingDrafts, discardRecordingDraft } from './recording-drafts.js';
+import { createWindowDrafts } from './window-drafts.js';
+import { DRAFT_STORAGE_VERSION, galleryMetadata, storageErrorMessage } from '../core/storage-format.js';
 
 const DATABASE_NAME = globalThis.document?.documentElement?.dataset?.offlineWeb === 'true'
   ? 'luoye-studio-offline'
   : 'luoye-studio';
 const DATABASE_VERSION = 3;
 let draftDatabase;
-let draftPreparation;
-let draftWriteChain = Promise.resolve();
-let latestRequestedRevision = -Infinity;
 
 function failStorage(error, operation) {
   if (error instanceof Error && error.message.startsWith(`${operation}失败：`)) return error;
@@ -17,7 +16,7 @@ function failStorage(error, operation) {
   return wrapped;
 }
 
-function finishTransaction(transaction, resolve, reject, operation, value) {
+export function finishTransaction(transaction, resolve, reject, operation, value) {
   transaction.oncomplete = () => resolve(typeof value === 'function' ? value() : value);
   transaction.onerror = () => reject(failStorage(transaction.error, operation));
   transaction.onabort = () => reject(failStorage(transaction.error || new Error('事务中断'), operation));
@@ -91,57 +90,14 @@ function openDraftDatabase() {
   return draftDatabase;
 }
 
-async function writeDraftNow(project, revision) {
-  await preserveDraft();
-  if (Number.isFinite(revision) && revision < latestRequestedRevision) return { skipped: true, revision };
-  const database = await openDraftDatabase();
-  return new Promise((resolve, reject) => {
-    const transaction = database.transaction('drafts', 'readwrite');
-    const store = transaction.objectStore('drafts');
-    let result;
-    const current = store.get('current');
-    current.onsuccess = () => {
-      if (shouldSkipDraftWrite(current.result, revision)) { result = { skipped: true, revision }; return; }
-      if (current.result) store.put({ ...current.result, recordKind: 'draft-previous' }, 'previous');
-      result = createDraftRecord(project, { revision });
-      result.recordKind = 'draft-current';
-      store.put(result, 'current');
-    };
-    finishTransaction(transaction, resolve, reject, '草稿保存', () => result);
-  });
-}
-
-export function writeDraft(project, { revision = null } = {}) {
-  if (Number.isFinite(revision)) latestRequestedRevision = Math.max(latestRequestedRevision, revision);
-  const task = draftWriteChain.catch(() => {}).then(() => writeDraftNow(project, revision));
-  draftWriteChain = task.catch(() => {});
-  return task;
-}
-
-export async function readDraftsForRecovery() {
-  const database = await openDraftDatabase();
-  return new Promise((resolve, reject) => {
-    const transaction = database.transaction('drafts');
-    const store = transaction.objectStore('drafts');
-    const current = store.get('current');
-    const previous = store.get('previous');
-    finishTransaction(transaction, resolve, reject, '草稿读取', () => (
-      current.result ? [current.result.project, previous.result?.project].filter(Boolean) : []
-    ));
-  });
-}
-
-export async function discardCurrentDraft() {
-  await draftWriteChain.catch(() => {});
-  const database = await openDraftDatabase();
-  return new Promise((resolve, reject) => {
-    const transaction = database.transaction('drafts', 'readwrite');
-    const store = transaction.objectStore('drafts');
-    store.delete('current');
-    store.delete('recording');
-    finishTransaction(transaction, resolve, reject, '草稿清理');
-  });
-}
+export const draftSessionId = crypto.randomUUID();
+export const { writeDraft, readDraftsForRecovery, discardCurrentDraft, preserveDraft } = createWindowDrafts({
+  sessionId: draftSessionId,
+  openDatabase: openDraftDatabase,
+  finish: finishTransaction,
+  locks: globalThis.navigator?.locks,
+  discardRecording: discardRecordingDraft,
+});
 
 export async function deliverFile(name, mime, textOrDataURL) {
   if (window.webkit?.messageHandlers?.files) {
@@ -219,52 +175,8 @@ export async function galleryPut(item) {
   });
 }
 
-export async function writeRecordingDraft(recording) {
-  const database = await openDraftDatabase();
-  return new Promise((resolve, reject) => {
-    const transaction = database.transaction('drafts', 'readwrite');
-    transaction.objectStore('drafts').put(recording, 'recording');
-    finishTransaction(transaction, resolve, reject, '录像保存');
-  });
-}
-
-export async function readRecordingDraft() {
-  const database = await openDraftDatabase();
-  return new Promise((resolve, reject) => {
-    const request = database.transaction('drafts').objectStore('drafts').get('recording');
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(failStorage(request.error, '录像读取'));
-  });
-}
-
-export function preserveDraft() {
-  if (draftPreparation) return draftPreparation;
-  draftPreparation = prepareDraft().catch(error => { draftPreparation = undefined; throw error; });
-  return draftPreparation;
-}
-
-async function prepareDraft() {
-  const database = await openDraftDatabase();
-  return new Promise((resolve, reject) => {
-    const transaction = database.transaction(['drafts', 'gallery', 'galleryMeta'], 'readwrite');
-    const drafts = transaction.objectStore('drafts');
-    const gallery = transaction.objectStore('gallery');
-    const meta = transaction.objectStore('galleryMeta');
-    const request = drafts.get('current');
-    request.onsuccess = () => {
-      const old = request.result;
-      if (!old?.project) return;
-      const id = previousSessionId(old);
-      const existing = gallery.get(id);
-      existing.onsuccess = () => {
-        if (!existing.result) {
-          const item = { id, folder: '自动保留', project: old.project, thumbnail: '', updatedAt: old.updatedAt || Date.now(), deletedAt: null, storageVersion: DRAFT_STORAGE_VERSION, recordKind: 'gallery' };
-          gallery.put(item, id);
-          meta.put(galleryMetadata(item), id);
-        }
-        drafts.delete('current');
-      };
-    };
-    finishTransaction(transaction, resolve, reject, '旧草稿保留');
-  });
-}
+export const { writeRecordingDraft, readRecordingDraft } = createRecordingDrafts({
+  sessionId: draftSessionId,
+  openDatabase: openDraftDatabase,
+  finish: finishTransaction,
+});

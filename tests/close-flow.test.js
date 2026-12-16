@@ -14,3 +14,19 @@ test('save returns the payload and repeated close requests share the same choice
  const first=close(),second=close();choose('save');
  assert.deepEqual(await first,{action:'save',payload:{revision:7}});assert.deepEqual(await second,await first);assert.equal(asks,1);
 });
+
+test('closing a clean drawing flushes recording edits and rechecks changes before exiting', async () => {
+  const wait = Promise.withResolvers();
+  let dirty = false, calls = 0;
+  const close = createCloseFlow({
+    hasChanges: () => dirty,
+    flushRecording: () => { calls++; return wait.promise; },
+    ask: async () => 'cancel',
+  });
+  const first = close();
+  assert.equal(first, close());
+  dirty = true;
+  wait.resolve();
+  assert.deepEqual(await first, { action: 'cancel' });
+  assert.equal(calls, 1);
+});

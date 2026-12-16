@@ -6,8 +6,9 @@ import { mountGallery } from '../ui/gallery-ui.js';
 import { mountAssetLibrary } from '../ui/asset-library.js';
 import { mountRecorder } from '../ui/recorder-ui.js';
 import { mountStudio } from '../ui/studio-ui.js';
-import { deliverFile, preserveDraft, readDraftsForRecovery, writeDraft, discardCurrentDraft, galleryList, galleryPut, galleryGet, galleryTrash, writeRecordingDraft, readRecordingDraft } from '../platform/storage.js';
+import { draftSessionId, deliverFile, preserveDraft, readDraftsForRecovery, writeDraft, discardCurrentDraft, galleryList, galleryPut, galleryGet, galleryTrash, writeRecordingDraft, readRecordingDraft } from '../platform/storage.js';
 import { createCloseFlow } from './close-flow.js';
+import { createDraftAutosave } from './draft-autosave.js';
 import { createDrawingSession } from './drawing-session.js';
 import { playfulIcon } from '../ui/playful-icons.js';
 import { icon } from '../ui/icons.js';
@@ -45,14 +46,11 @@ const toolHints = { ...hints,
   warp: '推拉：拖动变形；缩放：点击或拖动。负速度用于反向变形',
   'board-filter': '在画纸上点击或拖动选定滤镜位置，松手应用',
   fractal: '点击画纸或底部按钮，选择分形样式与尺寸' };
-const sessionId=crypto.randomUUID();
 let closeSnapshot=null;
-let draftInFlight = Promise.resolve();
 let engine, tool = 'pen', color = '#000000', zoom = 1, busy = false, ready = false, theme;
 const shapeTools=new Set(['line','triangle','rect','pentagon','hexagon','roundrect','ellipse','star','polygon','bezier']);
 let shapeStyle={size:8,opacity:100};
-let saveTimer, pointerId, studio, assist, stampTimer, stampSize = 160, hoverPoint;
-let draftSaveDeferred = false;
+let pointerId, studio, assist, stampTimer, stampSize = 160, hoverPoint;
 let filterGesture;
 const filterTarget=document.createElement('div');
 filterTarget.className='filter-target';
@@ -171,7 +169,7 @@ const drawingSession = createDrawingSession({
   currentTitle,
   onEdit() {
     $('save-state').textContent = '正在保留这份想象…';
-    scheduleDraftSave();
+    autosave.schedule();
   },
 });
 let paperWidth, paperHeight;
@@ -187,46 +185,23 @@ function changed() {
   drawingSession.changed();
   renderLayers();
 }
-function cancelScheduledDraftSave() {
-  clearTimeout(saveTimer);
-  saveTimer = undefined;
-  draftSaveDeferred = false;
-}
-function scheduleDraftSave() {
-  cancelScheduledDraftSave();
-  saveTimer = setTimeout(() => {
-    if (pointerId === undefined) {
-      saveDraft();
-      return;
-    }
-    // Canvas snapshots can block the next pointer sample. Resume the save
-    // once the captured gesture ends, without retrying while it is held.
-    saveTimer = undefined;
-    draftSaveDeferred = true;
-  }, 900);
-}
+const autosave = createDraftAutosave({
+  revision: () => drawingSession.revision,
+  drawing: () => pointerId !== undefined,
+  snapshot: () => engine.serialize(currentTitle()),
+  write: writeDraft,
+  onSaved() {
+    $('save-state').textContent = offlineWeb ? '草稿已保存在此设备' : '草稿已临时保留 · 退出时可选择保存';
+  },
+  onError() {
+    $('save-state').textContent = '草稿未保存，请手动保存作品';
+    toast(sourceUICopy($('save-state')));
+  },
+});
+
 function releasePaintingPointer() {
   pointerId = undefined;
-  if (draftSaveDeferred) scheduleDraftSave();
-}
-function saveDraft() {
-  cancelScheduledDraftSave();
-  draftInFlight = (async () => {
-    const savingRevision = drawingSession.revision;
-    try {
-      const project = await engine.serialize(currentTitle());
-      if (savingRevision !== drawingSession.revision) return;
-      await writeDraft(project, { revision: savingRevision });
-      if (savingRevision === drawingSession.revision) {
-        $('save-state').textContent = offlineWeb ? '草稿已保存在此设备' : '草稿已临时保留 · 退出时可选择保存';
-      }
-    } catch {
-      if (savingRevision === drawingSession.revision) {
-        $('save-state').textContent = '草稿未保存，请手动保存作品';
-        if (offlineWeb) toast(sourceUICopy($('save-state')));
-      }
-    }
-  })();
+  autosave.release();
 }
 function showDialog(id) { const dialog = $(id); dialog.returnValue = ''; openDialog(dialog); }
 
@@ -311,8 +286,15 @@ let canvasLayoutFrame;new ResizeObserver(()=>{cancelAnimationFrame(canvasLayoutF
 $('color').oninput = event => setColor(event.target.value);
 $('size').oninput = () => { $('size-value').textContent = $('size').value; };
 $('opacity').oninput = () => { $('opacity-value').textContent = `${$('opacity').value}%`; };
-$('title').addEventListener('input', () => { usesDefaultDrawingTitle = false; });
-$('title').onchange = changed;
+function editDrawingTitle() {
+  usesDefaultDrawingTitle = false;
+  changed();
+}
+$('title').addEventListener('input', editDrawingTitle);
+$('title').addEventListener('change', () => {
+  // Native menu commands may commit a title without sending input events.
+  if (usesDefaultDrawingTitle && !isDefaultDrawingTitle()) editDrawingTitle();
+});
 bind('undo', () => engine.undo()); bind('redo', () => engine.redo());
 bind('add-layer', () => engine.addLayer(`画笔图层 ${engine.layers.length + 1}`));
 bind('delete-layer', () => engine.removeActive()); bind('layer-up', () => engine.reorder(1)); bind('layer-down', () => engine.reorder(-1));
@@ -484,7 +466,8 @@ window.addEventListener('blur', finishDrawingInput);
 if (offlineWeb) document.addEventListener('visibilitychange', () => {
   if (!ready || document.visibilityState !== 'hidden') return;
   finishDrawingInput();
-  if (saveTimer !== undefined) saveDraft();
+  autosave.flush();
+  recorder.flush().catch(error => toast(error.message));
 });
 document.addEventListener('keydown', event => {
   if (busy || event.target.matches('input,select,textarea') || document.querySelector('dialog[open]')) return;
@@ -497,37 +480,55 @@ document.addEventListener('keydown', event => {
     if (event.key.toLowerCase() === 'o') { event.preventDefault(); $('open').click(); }
   }
 });
-window.LUOYEFlushBeforeClose=async()=>{
-  if(busy)throw new Error('请先完成当前操作');
-  busy=true;
-  try{
-  engine.end();engine.finishPath(true);cancelScheduledDraftSave();
-  if (!closeSnapshot || closeSnapshot.revision !== drawingSession.revision) {
-    const png = engine.exportPNG(), snapshotRevision = drawingSession.revision;
-    const project=await engine.serialize(currentTitle());
-    closeSnapshot={sessionId,revision:snapshotRevision,project,png};
+window.LUOYEFlushBeforeClose = async () => {
+  if (busy) throw new Error('请先完成当前操作');
+  busy = true;
+  try {
+    finishDrawingInput();
+    engine.finishPath(true);
+    await autosave.cancel();
+    const revision = drawingSession.revision;
+    if (closeSnapshot?.revision !== revision) {
+      const png = engine.exportPNG();
+      const project = await engine.serialize(currentTitle());
+      closeSnapshot = { sessionId: draftSessionId, revision, project, png };
+    }
+    await writeDraft(closeSnapshot.project, { revision });
+    await recorder.flush();
+    return closeSnapshot;
+  } finally {
+    busy = false;
   }
-  await writeDraft(closeSnapshot.project, { revision: closeSnapshot.revision });await recorder.flush();
-  return closeSnapshot;
-  }finally{busy=false;}
 };
-const closeDialog=document.createElement('dialog');closeDialog.id='close-dialog';
+
+const closeDialog = document.createElement('dialog');
+closeDialog.id = 'close-dialog';
 window.LUOYEPerformance=()=>({...engine.metrics,layers:engine.layers.length,sprites:engine.layers.reduce((n,l)=>n+(l.sprites?.length||0),0),decodedPixels:engine.scenePixels()});
 closeDialog.innerHTML='<form method="dialog"><h2>把这幅画留下来吗？</h2><p>这幅画还有没保存的修改。保存后会放在「图片／落叶画板作品」。</p><div class="dialog-actions"><button value="save">'+playfulIcon('save')+'保存并退出</button><button value="discard">'+playfulIcon('eraser')+'不保存退出</button><button value="cancel">'+playfulIcon('pencil')+'继续画画</button></div></form>';
 document.body.append(closeDialog);
-window.LUOYERequestClose=createCloseFlow({
- hasChanges: drawingSession.hasChanges,
- ask:()=>new Promise(resolve=>{closeDialog.returnValue='cancel';closeDialog.addEventListener('close',()=>resolve(closeDialog.returnValue),{once:true});openDialog(closeDialog);}),
- save:()=>window.LUOYEFlushBeforeClose(),
- discard: async () => {
-   cancelScheduledDraftSave();
-   await draftInFlight.catch(() => {});
-   await recorder.flush();
-   await discardCurrentDraft();
-   drawingSession.markSaved();
- }
+window.LUOYERequestClose = createCloseFlow({
+  hasChanges: drawingSession.hasChanges,
+  flushRecording: () => recorder.flush(),
+  ask: () => new Promise(resolve => {
+    closeDialog.returnValue = 'cancel';
+    closeDialog.addEventListener('close', () => resolve(closeDialog.returnValue), { once: true });
+    openDialog(closeDialog);
+  }),
+  save: () => window.LUOYEFlushBeforeClose(),
+  async discard() {
+    if (busy) throw new Error('请先完成当前操作');
+    busy = true;
+    try {
+      finishDrawingInput();
+      await autosave.cancel();
+      await recorder.cancelPendingSave();
+      await discardCurrentDraft();
+      drawingSession.markSaved();
+    } finally {
+      busy = false;
+    }
+  },
 });
-window.addEventListener('blur', () => { if (engine.gesture) { engine.end(); releasePaintingPointer(); } });
 // The base HTML is intentionally hidden until the classic UI has replaced it.
 // This prevents the old shell from flashing during module startup while keeping
 // its dimensions available for the first layout pass.
