@@ -7,6 +7,7 @@ import { mountRecorder } from '../ui/recorder-ui.js';
 import { mountStudio } from '../ui/studio-ui.js';
 import { deliverFile, preserveDraft, readDraftsForRecovery, writeDraft, discardCurrentDraft, galleryList, galleryPut, galleryGet, galleryTrash, writeRecordingDraft, readRecordingDraft } from '../platform/storage.js';
 import { createCloseFlow } from './close-flow.js';
+import { createDrawingSession } from './drawing-session.js';
 import { playfulIcon } from '../ui/playful-icons.js';
 import { icon } from '../ui/icons.js';
 import { mountClassic } from '../ui/classic-ui.js';
@@ -45,8 +46,8 @@ const toolHints = { ...hints,
   fractal: '点击画纸或底部按钮，选择分形样式与尺寸' };
 const sessionId=crypto.randomUUID();
 let closeSnapshot=null;
-let savedRevision=0, savedTitle='', draftInFlight=Promise.resolve();
-let engine, tool = 'pen', color = '#000000', zoom = 1, busy = false, ready = false, revision = 0, theme;
+let draftInFlight = Promise.resolve();
+let engine, tool = 'pen', color = '#000000', zoom = 1, busy = false, ready = false, theme;
 const shapeTools=new Set(['line','triangle','rect','pentagon','hexagon','roundrect','ellipse','star','polygon','bezier']);
 let shapeStyle={size:8,opacity:100};
 let saveTimer, pointerId, studio, assist, stampTimer, stampSize = 160, hoverPoint;
@@ -167,6 +168,13 @@ function renderLayers() {
   $('layer-down').disabled = engine.layers.indexOf(engine.active) === 0 || protectedLayer || ['background','scratch-base'].includes(engine.layers[engine.layers.indexOf(engine.active)-1]?.role);
   if($('move-selected-layer')) $('move-selected-layer').disabled = protectedLayer;
 }
+const drawingSession = createDrawingSession({
+  currentTitle,
+  onEdit() {
+    $('save-state').textContent = '正在保留这份想象…';
+    scheduleDraftSave();
+  },
+});
 let paperWidth, paperHeight;
 function changed() {
   if (!engine) return;
@@ -177,11 +185,8 @@ function changed() {
     layoutCanvas();
     $('canvas-size').textContent = `${paperWidth} × ${paperHeight}`;
   }
-  revision++;
+  drawingSession.changed();
   renderLayers();
-  if (!ready) return;
-  $('save-state').textContent = '正在保留这份想象…';
-  scheduleDraftSave();
 }
 function cancelScheduledDraftSave() {
   clearTimeout(saveTimer);
@@ -208,16 +213,16 @@ function releasePaintingPointer() {
 function saveDraft() {
   cancelScheduledDraftSave();
   draftInFlight = (async () => {
-    const savingRevision = revision;
+    const savingRevision = drawingSession.revision;
     try {
       const project = await engine.serialize(currentTitle());
-      if(savingRevision!==revision)return;
+      if (savingRevision !== drawingSession.revision) return;
       await writeDraft(project, { revision: savingRevision });
-      if (savingRevision === revision) {
+      if (savingRevision === drawingSession.revision) {
         $('save-state').textContent = offlineWeb ? '草稿已保存在此设备' : '草稿已临时保留 · 退出时可选择保存';
       }
     } catch {
-      if (savingRevision === revision) {
+      if (savingRevision === drawingSession.revision) {
         $('save-state').textContent = '草稿未保存，请手动保存作品';
         if (offlineWeb) toast(sourceUICopy($('save-state')));
       }
@@ -404,10 +409,18 @@ for (const [category, name] of Object.entries({ background: '彩色背景', stic
 engine = new DrawingEngine($('painting'), changed); engine.paperMode = true;engine.asyncEffects=true;engine.notice=toast; changed(); setTool('pen'); setColor(color);
 studio = mountStudio({ engine, run, toast, setTool, getTool:()=>tool, getColor:()=>color, changed, storage:{deliverFile} });
 const recorder=mountRecorder({engine,run,toast,getColor:()=>color,getTitle:currentTitle,storage:{deliverFile,writeRecordingDraft,readRecordingDraft}});
-const gallery=mountGallery({engine,run,toast,getTitle:currentTitle,setTitle:title=>{setDrawingTitle(title);changed();savedRevision=revision;savedTitle=currentTitle();},storage:{
-  galleryList,galleryPut,galleryGet,galleryTrash,
-  writeDraft: project => writeDraft(project, { revision }),
-}});
+function setOpenedDrawingTitle(title) {
+  setDrawingTitle(title);
+  changed();
+  drawingSession.markSaved();
+}
+const gallery = mountGallery({
+  engine, run, toast, getTitle: currentTitle, setTitle: setOpenedDrawingTitle,
+  storage: {
+    galleryList, galleryPut, galleryGet, galleryTrash,
+    writeDraft: project => writeDraft(project, { revision: drawingSession.revision }),
+  },
+});
 applyStoredTheme();
 let animationEditor, pixelEditor;
 function openAnimationEditor() {
@@ -494,14 +507,26 @@ bind('paper-size-open',()=>{engine.end();$('preset').value=`${engine.width},${en
 bind('new-quick',()=>newBlank());
 if($('reset-settings'))$('reset-settings').onclick=()=>run(async()=>resetSettings());
 $('new-dialog').addEventListener('close',event=>{if(event.target!==$('new-dialog')||$('new-dialog').returnValue!=='create')return;const [w,h]=$('preset').value.split(',').map(Number);run(()=>newBlank(w,h));});
-bind('save', async () => { engine.end(); const title = currentTitle(),savingRevision=revision; const project = await engine.serialize(title); const result=await deliverFile(title===DEFAULT_TITLE||!title?timestampName('luoyex'):`${title}.luoyex`, 'application/json', JSON.stringify(project));if(result==='文件已保存'){savedRevision=savingRevision;savedTitle=title;}toast(result); });
+bind('save', async () => {
+  engine.end();
+  const title = currentTitle(), savingRevision = drawingSession.revision;
+  const project = await engine.serialize(title);
+  const name = title === DEFAULT_TITLE || !title ? timestampName('luoyex') : `${title}.luoyex`;
+  const result = await deliverFile(name, 'application/json', JSON.stringify(project));
+  if (result === '文件已保存') drawingSession.markSaved(savingRevision, title);
+  toast(result);
+});
 bind('export',()=>showDialog('export-dialog'));
 $('export-dialog').addEventListener('close',()=>run(async()=>{if($('export-dialog').returnValue!=='export')return;engine.end();const format=$('export-format').value,c=makeCanvas(engine.width,engine.height);engine.paint(c.getContext('2d'));toast(await deliverFile(($('title').value.trim()&&currentTitle()!==DEFAULT_TITLE?$('title').value.trim()+'_':timestampName('').replace(/\.$/,''))+(format==='png'?'.png':'.jpg'),'image/'+format,c.toDataURL('image/'+format,.92)));}));
 bind('open', () => $('file-input').click()); bind('import-image', () => $('image-input').click());
 $('file-input').onchange = event => run(async () => {
   const file = event.target.files[0]; event.target.value = ''; if (!file) return;
   if (file.size > 128 * 1024 * 1024) throw new Error('工程超过当前支持的 128 MiB 上限。');
-  const data = JSON.parse(await file.text());await gallery.backup();engine.end(); setDrawingTitle(await engine.restore(data)); changed();savedRevision=revision;savedTitle=currentTitle(); toast('作品打开了，接着画吧');
+  const data = JSON.parse(await file.text());
+  await gallery.backup();
+  engine.end();
+  setOpenedDrawingTitle(await engine.restore(data));
+  toast('作品打开了，接着画吧');
 });
 $('image-input').onchange = event => run(async () => {
   const file = event.target.files[0]; event.target.value = ''; if (!file) return;
@@ -641,8 +666,8 @@ window.LUOYEFlushBeforeClose=async()=>{
   busy=true;
   try{
   engine.end();engine.finishPath(true);cancelScheduledDraftSave();
-  if(!closeSnapshot||closeSnapshot.revision!==revision){
-    const png=engine.exportPNG(),snapshotRevision=revision;
+  if (!closeSnapshot || closeSnapshot.revision !== drawingSession.revision) {
+    const png = engine.exportPNG(), snapshotRevision = drawingSession.revision;
     const project=await engine.serialize(currentTitle());
     closeSnapshot={sessionId,revision:snapshotRevision,project,png};
   }
@@ -655,10 +680,16 @@ window.LUOYEPerformance=()=>({...engine.metrics,layers:engine.layers.length,spri
 closeDialog.innerHTML='<form method="dialog"><h2>把这幅画留下来吗？</h2><p>这幅画还有没保存的修改。保存后会放在「图片／落叶画板作品」。</p><div class="dialog-actions"><button value="save">'+playfulIcon('save')+'保存并退出</button><button value="discard">'+playfulIcon('eraser')+'不保存退出</button><button value="cancel">'+playfulIcon('pencil')+'继续画画</button></div></form>';
 document.body.append(closeDialog);
 window.LUOYERequestClose=createCloseFlow({
- hasChanges:()=>revision!==savedRevision||currentTitle()!==savedTitle,
+ hasChanges: drawingSession.hasChanges,
  ask:()=>new Promise(resolve=>{closeDialog.returnValue='cancel';closeDialog.addEventListener('close',()=>resolve(closeDialog.returnValue),{once:true});openDialog(closeDialog);}),
  save:()=>window.LUOYEFlushBeforeClose(),
- discard:async()=>{cancelScheduledDraftSave();await draftInFlight.catch(()=>{});await recorder.flush();await discardCurrentDraft();savedRevision=revision;savedTitle=currentTitle();}
+ discard: async () => {
+   cancelScheduledDraftSave();
+   await draftInFlight.catch(() => {});
+   await recorder.flush();
+   await discardCurrentDraft();
+   drawingSession.markSaved();
+ }
 });
 window.addEventListener('blur', () => { if (engine.gesture) { engine.end(); releasePaintingPointer(); } });
 // The base HTML is intentionally hidden until the classic UI has replaced it.
@@ -697,8 +728,7 @@ async function initialize() {
     document.body.setAttribute('aria-busy', 'true');
   }
   try {
-    if (offlineWeb) await recoverOfflineDraft();
-    else await preserveDraft();
+    await drawingSession.initialize({ offlineWeb, preserveDraft, recoverOfflineDraft });
   } catch {
     $('save-state').textContent = offlineWeb ? '草稿读取失败，可手动保存作品' : '可手动保存作品';
     if (offlineWeb) toast(sourceUICopy($('save-state')));
@@ -710,7 +740,6 @@ async function initialize() {
   }
   ready = true;
   document.body.dataset.appReady='true';
-  savedRevision=revision;savedTitle=currentTitle();
   if (window.webkit?.messageHandlers?.ready) window.webkit.messageHandlers.ready.postMessage({ width: engine.width, height: engine.height, assets: catalog.length, brushes:$('brush').options.length, effects:studio.effectCount, tools:Object.keys(toolNames), version:window.LUOYE_VERSION||'开发版',classicUnits:14,toolPages:3,textStyles:10,musicTracks:20,darkroomGroups:7,proceduralFractals:3,nortonThumbnailPresets:20,fairyFrames:catalog.reduce((n,asset)=>n+(asset.fairyGroups?.reduce((sum,group)=>sum+group.frames.length,0)||0),0) });
 }
 const macMenu = window.webkit?.messageHandlers?.menuState;
