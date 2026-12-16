@@ -1,3 +1,6 @@
+import { regionMask } from './regions.js';
+export { regionMask };
+
 // Pixel algorithms shared by editor, effect previews and deterministic replay.
 const clampByte = value => Math.max(0, Math.min(255, Math.round(value)));
 export const rgb = hex => hex.match(/[a-f\d]{2}/gi).map(n => parseInt(n, 16));
@@ -7,24 +10,6 @@ export function seededRandom(seed = 1) {
   next.snapshot = () => state;
   next.restore = value => { state = value >>> 0; };
   return next;
-}
-export function regionMask(data, width, height, x, y, tolerance = 20) {
-  const mask = new Uint8ClampedArray(width * height), seen = new Uint8Array(mask.length);
-  x = Math.floor(x); y = Math.floor(y);
-  if (x < 0 || y < 0 || x >= width || y >= height) return mask;
-  const seed = y * width + x, target = data.slice(seed * 4, seed * 4 + 4), stack = new Uint32Array(mask.length);
-  let top = 0; stack[top++] = seed; seen[seed] = 1;
-  const push = p => { if (!seen[p]) { seen[p] = 1; stack[top++] = p; } };
-  while (top) {
-    const p = stack[--top], offset = p * 4;
-    if (target.some((v, k) => Math.abs(data[offset + k] - v) > tolerance)) continue;
-    mask[p] = 255;
-    if (p % width) push(p - 1);
-    if (p % width < width - 1) push(p + 1);
-    if (p >= width) push(p - width);
-    if (p < mask.length - width) push(p + width);
-  }
-  return mask;
 }
 export function combineMasks(a, b, operation = 'replace') {
   if (!a || operation === 'replace') return b.slice();

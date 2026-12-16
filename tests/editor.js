@@ -48,6 +48,27 @@ await check('带选区变换的图层保存重开，编辑像素一致',async()=
  editor.active.scale=.8;editor.active.rotation=15;const saved=await editor.serialize('完整编辑');const before=editor.active.canvas.toDataURL();
  await editor.restore(saved);assert(editor.active.canvas.toDataURL()===before&&editor.active.rotation===15,'工程往返失败');assert(editor.selection===null,'旧选区没有清理');
 });
+await check('不出界填色使用整张画纸的轮廓，保留选区外和缺口处的像素', () => {
+  const engine = new DrawingEngine(makeCanvas(32, 32), () => {});
+  clearInterval(engine.animationTimer);
+  engine.reset(32, 32);
+  engine.paperMode = true;
+  const outline = engine.active.canvas.getContext('2d');
+  outline.fillRect(4, 4, 24, 24);
+  outline.clearRect(5, 5, 22, 22);
+  outline.clearRect(10, 4, 1, 1);
+  const target = engine.addLayer('填色').canvas;
+  engine.selectShape('rect', { x: 0, y: 0 }, { x: 16, y: 32 });
+  const result = engine.fillAt({ x: 8, y: 8 }, { fillMode: 'closed', color: '#ff0000', size: 12, tolerance: 0 });
+  assert(result.count > 0 && result.bridged === 1, '未闭合缺口');
+  assert(eq(pixel(target, 8, 8), [255, 0, 0, 255]), '内部没有填色');
+  for (const [x, y] of [[10, 4], [4, 8], [2, 8], [20, 8]]) assert(pixel(target, x, y)[3] === 0, '填色越界');
+  const filled = target.toDataURL();
+  engine.undo();
+  assert(pixel(target, 8, 8)[3] === 0, '撤销没有清空填色');
+  engine.redo();
+  assert(target.toDataURL() === filled, '重做不一致');
+});
 await check('九类笔具有不同笔迹，随机笔触可重现，直线笔和软橡皮可撤销',()=>{
  const images=new Set();for(const brush of ['pencil','spray','watercolor','brush','marker','crayon','chalk','tube','effect']){editor.reset(64,64);editor.begin({x:8,y:32},{tool:'pen',brush,size:16,ratio:.7,opacity:1,color:'#ff0000',seed:9});editor.update({x:56,y:32});editor.end();images.add(editor.active.canvas.toDataURL());}
  assert(images.size===9,'笔种输出没有差异');
