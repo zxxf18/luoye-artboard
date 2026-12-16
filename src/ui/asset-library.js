@@ -82,7 +82,7 @@ function createLibraryControls(turnPage) {
     if (instructionCategory === category) return;
     instructionCategory = category;
     const [picture, hint] = category === 'coloring' ? ['fill', '拿起油漆桶，给小故事涂上颜色'] :
-      category === 'fairy' ? ['stamp', '选好图案，按住鼠标连续画'] : ['forest', '选一个喜欢的图案，放进你的画里'];
+      category === 'fairy' ? ['stamp', '选好图案，拖一拖就能连续画'] : ['forest', '选一个喜欢的图案，放进你的画里'];
     instruction.innerHTML = playfulIcon(picture) + '<span>' + hint + '</span>';
   };
 }
@@ -118,7 +118,7 @@ export function mountAssetLibrary({ catalog, engine, run, setTool, toast }) {
       engine.setFairyGroups(await fairyGroups(asset), asset.fairyMode, asset.fairyBehavior);
       engine.stampName = asset.name;
       setTool('stamp');
-      toast(asset.name + '：调好大小，再到画纸上按住鼠标画');
+      toast(asset.name + '：调好大小，在画纸上拖一拖');
     } else {
       await engine.addAsset(asset);
       const backdrop = ['background', 'paper', 'texture'].includes(asset.category);

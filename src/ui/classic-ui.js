@@ -23,6 +23,27 @@ export function brushPreview(id,color,width=140,height=42,size=28,secondary='#ff
     const stops=prepareGradientStops(g,a,b);brushSegment(ctx,g,a,b,stops);g.gradientDistance+=Math.hypot(b.x-a.x,b.y-a.y);a=b;}return canvas;
 }
 
+// #size and #opacity are also used by stamps, erasers and shapes. Only a
+// pen can update these saved values. Pixel pens have a separate level input.
+export function createPenSettings(el) {
+  const sizes = Object.create(null);
+  let penOpacity = 100;
+  return function switchPenSettings(from, to) {
+    if (from === 'pen') {
+      // The select may already contain the new brush when its change fires.
+      const previous = el('painting').dataset.brush;
+      if (previous !== 'pixel-pen') sizes[previous] = Number(el('size').value);
+      penOpacity = Number(el('opacity').value);
+    }
+    if (to !== 'pen') return;
+    const value = el('brush').value;
+    el('size').value = sizes[value] || DEFAULT_BRUSH_SIZE;
+    el('size-value').textContent = el('size').value;
+    el('opacity').value = penOpacity;
+    el('opacity-value').textContent = el('opacity').value + '%';
+  };
+}
+
 export function mountClassic({setTool,getColor,setColor,clearAnimations,features}){
   const el=id=>document.getElementById(id);document.body.classList.add('playroom');
   const workspace=document.querySelector('.workspace'),studio=document.querySelector('.studio');
@@ -88,8 +109,18 @@ export function mountClassic({setTool,getColor,setColor,clearAnimations,features
   document.querySelector('.canvas-heading').hidden=true;
   const footer=document.createElement('div');footer.className='left-actions';
   const pens=document.createElement('div');pens.className='brush-box';pens.setAttribute('aria-label','画笔');const title=document.createElement('h2');title.textContent='我的画笔盒';left.append(title,pens);const libraryGroups=document.createElement('div');libraryGroups.id='library-groups';libraryGroups.setAttribute('aria-label','素材分类');left.append(libraryGroups);
-  let currentBrush=el('brush').value;const sizes={};
-  function chooseBrush(value){el('painting').dataset.brush=value;document.dispatchEvent(new Event('brushchange'));if(el('painting').dataset.tool==='pen')sizes[currentBrush]=Number(el('size').value);openLibrary(false);currentBrush=value;el('brush').value=value;el('size').value=sizes[value]||DEFAULT_BRUSH_SIZE;el('size').dispatchEvent(new Event('input',{bubbles:true}));setTool('pen');sync();document.dispatchEvent(new Event('controlschange'));}
+  const switchPenSettings = createPenSettings(el);
+  function chooseBrush(value) {
+    openLibrary(false);
+    el('brush').value = value;
+    // When leaving another tool, setTool must first remember its own size.
+    if (el('painting').dataset.tool === 'pen') switchPenSettings('pen', 'pen');
+    el('painting').dataset.brush = value;
+    document.dispatchEvent(new Event('brushchange'));
+    setTool('pen');
+    el('size').dispatchEvent(new Event('input', { bubbles: true }));
+    document.dispatchEvent(new Event('controlschange'));
+  }
   for(const brush of BRUSHES){const b=document.createElement('button');b.type='button';b.className='brush-card';b.dataset.brush=brush.id;b.style.setProperty('--brush-color',brush.color);b.setAttribute('aria-label',brush.name);b.title=brush.name+'：'+brush.hint;b.innerHTML=playfulIcon(brush.id)+`<span class="brush-label" data-i18n-compact>${brush.name}</span><span class="brush-sample"></span>`;b.onclick=()=>{if(!document.body.hasAttribute('aria-busy'))chooseBrush(brush.id);};pens.append(b);const option=[...el('brush').options].find(o=>o.value===brush.id);option.textContent=brush.name;}
   pens.tabIndex=0;
   el('size').value=DEFAULT_BRUSH_SIZE;el('size-value').textContent=DEFAULT_BRUSH_SIZE;
@@ -130,8 +161,12 @@ export function mountClassic({setTool,getColor,setColor,clearAnimations,features
       const feature=featureTools[id];
       if(feature){shelfPressed(id);feature();return;}
       setTool(id);
-      if(id==='stamp'){document.dispatchEvent(new Event('openfairy'));openLibrary(true);}else openLibrary(false);
-      if(isNarrow())setMobilePanel(id==='stamp'?'library':'brushes');
+      if (id === 'stamp') {
+        openStampLibrary();
+      } else {
+        openLibrary(false);
+        if (isNarrow()) setMobilePanel('brushes');
+      }
     };
     return button;
   });
@@ -176,7 +211,68 @@ export function mountClassic({setTool,getColor,setColor,clearAnimations,features
     buttons.forEach((button,index)=>button.querySelector('.brush-sample').replaceChildren(samples[index]));
     sampleTone=tone;
   }
-  function sync(){const tool=el('painting').dataset.tool,brush=BRUSHES.find(b=>b.id===el('brush').value);document.body.dataset.classicTool=tool;title.textContent=document.body.classList.contains('library-open')&&libraryGroups.children.length?'找一找图案':tool==='pen'?'我的画笔盒':tool==='scratch'?'我的刮刮画':(tools.find(t=>t[0]===groupTool())?.[1]||'工具')+'怎么玩';pens.hidden=tool!=='pen';subtools.replaceChildren();
+  function sidebarTitle(tool) {
+    if (document.body.classList.contains('library-open') && libraryGroups.children.length) {
+      return document.body.dataset.librarySurface === 'fairy' ? '我的魔法袋' : '找一找图案';
+    }
+    if (tool === 'pen') return '我的画笔盒';
+    if (tool === 'scratch') return '我的刮刮画';
+    return (tools.find(([id]) => id === groupTool())?.[1] || '工具') + '怎么玩';
+  }
+
+  function openStampLibrary(mode) {
+    if (mode) document.body.dataset.fairyMode = mode;
+    document.dispatchEvent(new Event(mode ? 'fairymodechange' : 'openfairy'));
+    openLibrary(true);
+    // The drawer normally opens the general gallery. Set the surface first
+    // so a stamp subtool opens its own pictures instead.
+    if (isNarrow() && document.body.dataset.mobilePanel !== 'library') setMobilePanel('library');
+  }
+
+  function appendStampControls() {
+    const modes = document.createElement('div');
+    modes.className = 'fairy-modes';
+    const currentMode = document.body.dataset.fairyMode || 'single';
+    for (const [mode, label] of [['single', '单张图案'], ['static', '组合图案'], ['dynamic', '会动图案']]) {
+      const button = document.createElement('button');
+      button.className = 'subtool-card';
+      button.innerHTML = playfulIcon(mode === 'dynamic' ? 'effect' : 'stamp') + '<span>' + label + '</span>';
+      button.setAttribute('aria-pressed', currentMode === mode);
+      button.onclick = () => openStampLibrary(mode);
+      modes.append(button);
+    }
+    const edit = document.createElement('button');
+    edit.className = 'subtool-card';
+    edit.innerHTML = playfulIcon('move') + '<span>调整画里的图案</span>';
+    edit.onclick = () => {
+      setTool('move');
+      openLibrary(false);
+    };
+    subtools.append(modes, edit);
+  }
+
+  function appendToolCoach(tool) {
+    const coach = document.createElement('p');
+    coach.className = 'tool-coach';
+    coach.textContent = tool === 'stamp' ? '选好图案，调一调大小\n拖一拖，连续画' : sourceUICopy(el('tool-hint'));
+    subtools.append(coach);
+    if (tool === 'stamp') appendStampControls();
+    if (tool === 'text') {
+      const write = document.createElement('button');
+      write.className = 'primary';
+      write.innerHTML = playfulIcon('text') + '<span>写几个字</span>';
+      write.onclick = () => document.querySelector('.detail-bar button[data-option="text"]')?.click();
+      subtools.append(write);
+    }
+  }
+
+  function sync() {
+    const tool = el('painting').dataset.tool;
+    const brush = BRUSHES.find(b => b.id === el('brush').value);
+    document.body.dataset.classicTool = tool;
+    title.textContent = sidebarTitle(tool);
+    pens.hidden = tool !== 'pen';
+    subtools.replaceChildren();
     for(const b of pens.children)b.setAttribute('aria-pressed',b.dataset.brush===brush.id);
     el('painting').dataset.brush=brush.id;
     shelfPressed(groupTool());
@@ -193,7 +289,7 @@ export function mountClassic({setTool,getColor,setColor,clearAnimations,features
     document.querySelector('label[for="size"]').textContent=tool==='stamp'?'图案大小':tool==='scratch'?'粗细':'笔尖粗细';
     const map={eraser:showEraserShapes&&el('eraser-mode').value==='shape'?'eraser-shape':'eraser-mode',fill:'fill-mode',select:'selection-shape',warp:'warp-kind','board-filter':'board-filter-kind'};const config=geometries.includes(tool)?'geometry':map[tool],select=config&&el(config);
     if(select){if(config==='eraser-shape'){const back=document.createElement('button');back.type='button';back.className='subtool-card eraser-mode-back';back.textContent='← 其他橡皮';back.onclick=()=>{showEraserShapes=false;sync();};subtools.append(back);}for(const option of select.options){const b=document.createElement('button');b.type='button';b.className='subtool-card';const label=document.createElement('span');label.textContent=sourceUICopy(option);b.append(choiceArt(select,option),label);b.setAttribute('aria-pressed',select.value===option.value);b.onclick=()=>{select.value=option.value;select.dispatchEvent(new Event('input',{bubbles:true}));select.dispatchEvent(new Event('change',{bubbles:true}));sync();};subtools.append(b);}}
-    else if(tool!=='pen'&&tool!=='scratch'&&tool!=='fractal'){const p=document.createElement('p');p.className='tool-coach';p.textContent=tool==='stamp'?'选好图案，调一调大小\n按住鼠标，连续画':sourceUICopy(el('tool-hint'));subtools.append(p);if(tool==='stamp'){const edit=document.createElement('button');edit.className='subtool-card';edit.innerHTML=playfulIcon('move')+'<span>调整画里的图案</span>';edit.onclick=()=>{setTool('move');openLibrary(false);};subtools.append(edit);const modes=document.createElement('div');modes.className='fairy-modes';edit.before(modes);for(const [mode,label] of [['single','单张图案'],['static','组合图案'],['dynamic','会动图案']]){const b=document.createElement('button');b.className='subtool-card';b.innerHTML=playfulIcon(mode==='dynamic'?'effect':'stamp')+'<span>'+label+'</span>';b.setAttribute('aria-pressed',(document.body.dataset.fairyMode||'single')===mode);b.onclick=()=>{document.body.dataset.fairyMode=mode;document.dispatchEvent(new Event('fairymodechange'));openLibrary(true);sync();};modes.append(b);}}if(tool==='text'){const b=document.createElement('button');b.className='primary';b.innerHTML=playfulIcon('text')+'<span>写几个字</span>';b.onclick=()=>{[...document.querySelectorAll('.detail-bar button')].find(n=>n.dataset.option==='text')?.click();};subtools.append(b);}}
+    else if (!['pen', 'scratch', 'fractal'].includes(tool)) appendToolCoach(tool);
     // Keep the shared "我的颜色" shelf visible for scratch painting.  The
     // scratch-specific controls live below it as three equal parameter cards;
     // hiding the shared palette made this tool look and behave differently
@@ -224,9 +320,29 @@ export function mountClassic({setTool,getColor,setColor,clearAnimations,features
       const remove=document.createElement('button');remove.className='subtool-card scratch-remove-card';remove.innerHTML=playfulIcon('new-paper')+'<span>去掉刮刮画</span>';remove.title='移除覆盖层和底色，完整恢复画面；可以撤销';remove.onclick=()=>document.dispatchEvent(new Event('scratch-remove'));subtools.append(remove);}
   }
   document.addEventListener('toolchange',()=>{const i=tools.findIndex(t=>t[0]===groupTool());const compact=matchMedia('(max-width: 860px), (max-height: 600px)').matches;if(compact){if(page!==0){page=0;renderTools();}}else if(i>=0&&pageOf(i)!==page){page=pageOf(i);renderTools();}sync();});document.addEventListener('themechange',syncBrushSamples);document.addEventListener('change',e=>{if(e.target===el('brush'))chooseBrush(e.target.value);else if(['geometry','eraser-mode','eraser-shape','fill-mode','selection-shape','warp-kind','board-filter-kind'].includes(e.target.id)){if(e.target===el('eraser-mode'))showEraserShapes=e.target.value==='shape';sync();}});
-  function openLibrary(open){document.body.classList.toggle('library-open',open);el('mode-library').setAttribute('aria-pressed',open);el('mode-board').setAttribute('aria-pressed',!open);}
-  new MutationObserver(()=>{const open=document.body.classList.contains('library-open');el('mode-library').setAttribute('aria-pressed',open);el('mode-board').setAttribute('aria-pressed',!open);if(open&&libraryGroups.children.length)title.textContent=document.body.dataset.librarySurface==='fairy'?'我的魔法袋':'找一找图案';else if(!open)sync();}).observe(document.body,{attributes:true,attributeFilter:['class']});
-  el('mode-library').onclick=()=>{const opening=!document.body.classList.contains('library-open')||document.body.dataset.librarySurface==='fairy';if(opening)document.dispatchEvent(new Event('opengallery'));openLibrary(opening);};el('mode-board').addEventListener('click',()=>openLibrary(false));
+  function syncLibraryTabs(open) {
+    el('mode-library').setAttribute('aria-pressed', open);
+    el('mode-board').setAttribute('aria-pressed', !open);
+  }
+  function openLibrary(open) {
+    document.body.classList.toggle('library-open', open);
+    syncLibraryTabs(open);
+  }
+  new MutationObserver(() => {
+    const open = document.body.classList.contains('library-open');
+    syncLibraryTabs(open);
+    if (open) title.textContent = sidebarTitle(el('painting').dataset.tool);
+    else sync();
+  }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  el('mode-library').onclick = () => {
+    const opening = !document.body.classList.contains('library-open') || document.body.dataset.librarySurface === 'fairy';
+    if (opening) document.dispatchEvent(new Event('opengallery'));
+    openLibrary(opening);
+  };
+  el('mode-board').addEventListener('click', () => {
+    openLibrary(false);
+    if (isNarrow()) setMobilePanel('focus');
+  });
   for(const [id,icon,label] of [['mode-board','paper','画板'],['darkroom','board-filter','暗房'],['mode-library','forest','图库']])el(id).innerHTML=playfulIcon(icon)+'<span>'+label+'</span>';
   const library=document.querySelector('.right-panel');dock.prepend(library);document.querySelector('.panel-heading h2').textContent='灵感百宝箱';
   const layer=el('layer-menu');layer.innerHTML=playfulIcon('layers')+'<span>我的图层</span>';footer.append(layer);const newPaper=el('new');newPaper.innerHTML=playfulIcon('new-paper')+'<span>新画纸</span>';footer.append(newPaper);
@@ -313,7 +429,11 @@ export function mountClassic({setTool,getColor,setColor,clearAnimations,features
   // full tool groups available as drawers instead of shrinking the paper into
   // a thumbnail. The same controls remain in their original DOM containers,
   // so existing keyboard focus and event wiring continue to work.
-  const {setMobilePanel,syncMobileLayout,isNarrow}=mountMobileShelf({left,subtools,parameter,dock,onNarrowChanged:()=>{page=0;renderTools();}});
+  const {setMobilePanel, isNarrow} = mountMobileShelf({
+    left, subtools, parameter, dock,
+    closeLibrary: () => openLibrary(false),
+    onNarrowChanged: () => { page = 0; renderTools(); },
+  });
   const brand = document.querySelector('.brand');
   brand.title = '落叶画板';
   brand.innerHTML=brandIcon(document.body.dataset.theme||'autumn')+'<span class="brand-copy"><strong>落叶画板</strong><small>我的暖暖画室</small></span>';
@@ -328,5 +448,5 @@ export function mountClassic({setTool,getColor,setColor,clearAnimations,features
   el('add-layer').innerHTML=playfulIcon('paper')+'<span>加一张透明画纸</span>';el('add-layer').setAttribute('aria-label','加一张透明画纸');
   layerDialog.querySelector('[data-close]').textContent='选好了，返回画纸';
   const strokeSize = () => document.body.hasAttribute('data-pixel-pen') ? pixelPenSize() : Number(el('size').value);
-  sync();return {groups:tools,sync,pickCustom:paletteApi.openCustom,strokeSize};
+  sync();return {groups:tools,sync,pickCustom:paletteApi.openCustom,strokeSize,switchPenSettings};
 }

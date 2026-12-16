@@ -4,13 +4,25 @@
  * 与挂载位置切换，保证既有焦点与事件接线继续生效。
  */
 
-export function mountMobileShelf({ left, subtools, parameter, dock, onNarrowChanged }) {
+export function mountMobileShelf({ left, subtools, parameter, dock, closeLibrary, onNarrowChanged }) {
   const mobileScrim=document.createElement('div');mobileScrim.className='mobile-scrim';mobileScrim.setAttribute('aria-hidden','true');document.body.append(mobileScrim);
   const mobileCommands=document.createElement('div');mobileCommands.className='mobile-commands';mobileCommands.setAttribute('aria-label','小屏工具栏');
   const mobileItems=[['brushes','画笔','classic-left'],['tools','工具','tool-rail'],['options','参数','tool-dock'],['library','素材','tool-dock']];
   const mobileButtons=new Map();
   for(const [panel,label,target] of mobileItems){const button=document.createElement('button');button.type='button';button.className='mobile-command';button.dataset.mobilePanel=panel;button.textContent=label;button.setAttribute('aria-controls',target);button.setAttribute('aria-expanded','false');button.onclick=()=>setMobilePanel(panel);mobileCommands.append(button);mobileButtons.set(panel,button);}
-  const focusButton=document.createElement('button');focusButton.type='button';focusButton.className='mobile-command mobile-focus-command';focusButton.textContent='画布';focusButton.setAttribute('aria-controls','viewport');focusButton.setAttribute('aria-expanded','true');focusButton.onclick=()=>setMobilePanel('focus');mobileCommands.append(focusButton);mobileButtons.set('focus',focusButton);
+  const focusButton = document.createElement('button');
+  focusButton.type = 'button';
+  focusButton.className = 'mobile-command mobile-focus-command';
+  focusButton.dataset.mobilePanel = 'focus';
+  focusButton.setAttribute('aria-controls', 'viewport');
+  focusButton.onclick = () => {
+    if (focusButton.dataset.action === 'return-pen') {
+      if (!document.body.hasAttribute('aria-busy')) document.getElementById('mode-board').click();
+      return;
+    }
+    setMobilePanel('focus');
+  };
+  mobileCommands.append(focusButton);
   const darkroomButton=document.createElement('button');
   darkroomButton.type='button';
   darkroomButton.className='mobile-command mobile-darkroom-command';
@@ -20,6 +32,25 @@ export function mountMobileShelf({ left, subtools, parameter, dock, onNarrowChan
   mobileCommands.append(darkroomButton);
   document.querySelector('.canvas-topbar').append(mobileCommands);
   let narrowWindow=false;
+  function syncCommands() {
+    const pen = document.getElementById('painting').dataset.tool === 'pen';
+    const focused = document.body.dataset.mobilePanel === 'focus';
+    mobileButtons.get('brushes').textContent = pen ? '画笔' : '子工具';
+    // Closing a drawer keeps the chosen tool. On the canvas the same button
+    // becomes an explicit shortcut back to the pen, without adding a column.
+    if (focused && !pen) {
+      focusButton.textContent = '回画笔';
+      focusButton.dataset.action = 'return-pen';
+      focusButton.removeAttribute('aria-expanded');
+      focusButton.removeAttribute('aria-pressed');
+    } else {
+      focusButton.textContent = '画布';
+      delete focusButton.dataset.action;
+      focusButton.setAttribute('aria-expanded', String(focused));
+      focusButton.setAttribute('aria-pressed', String(focused));
+    }
+  }
+  document.addEventListener('toolchange', syncCommands);
   function syncMobileShelfControls(panel){
     const library=document.querySelector('.library');
     const pager=document.querySelector('#library-pagination');
@@ -44,11 +75,12 @@ export function mountMobileShelf({ left, subtools, parameter, dock, onNarrowChan
     if(!narrowWindow&&panel!=='focus')return;
     if(panel!=='focus'&&document.body.dataset.mobilePanel===panel)panel='focus';
     if(panel==='library'&&!document.body.classList.contains('library-open'))document.getElementById('mode-library').click();
-    if(panel!=='library'&&document.body.classList.contains('library-open'))document.getElementById('mode-board').click();
+    if(panel!=='library'&&document.body.classList.contains('library-open'))closeLibrary();
     document.body.dataset.mobilePanel=panel;
     document.body.dataset.mobileFocus=String(panel==='focus');
     if(manual)document.body.dataset.mobileUser='true';
     for(const [name,button] of mobileButtons){const active=name===panel;button.setAttribute('aria-expanded',String(active));button.setAttribute('aria-pressed',String(active));}
+    syncCommands();
     const toolRail=document.querySelector('.tool-rail');
     for(const [name,node] of [['brushes',left],['tools',toolRail],['dock',dock]]){const open=node===dock?(panel==='options'||panel==='library'):panel===name;node?.setAttribute('aria-hidden',String(!open));}
     syncMobileShelfControls(panel);
@@ -65,5 +97,6 @@ export function mountMobileShelf({ left, subtools, parameter, dock, onNarrowChan
   mobileScrim.onclick=()=>setMobilePanel('focus');
   window.addEventListener('resize',syncMobileLayout);document.addEventListener('keydown',event=>{if(event.key==='Escape'&&narrowWindow&&document.body.dataset.mobilePanel!=='focus')setMobilePanel('focus');});
   syncMobileLayout();
+  syncCommands();
   return { setMobilePanel, syncMobileLayout, isNarrow: () => narrowWindow };
 }

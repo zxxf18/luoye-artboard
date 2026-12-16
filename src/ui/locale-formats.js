@@ -23,7 +23,7 @@ export const localeFormats = [
   [/^(.+) · 选颜色$/, ['{0} · Choose color', '{0}・色を選択', '{0} · Farbe wählen', '{0} · 색상 선택', '{0} · Choisir la couleur']],
   [/^(.+)自选颜色$/, ['{0} · Custom color', '{0}・カスタム色', '{0} · Eigene Farbe', '{0} · 사용자 지정 색상', '{0} · Couleur personnalisée']],
   [/^(.+)主题图标$/, ['{0} theme icon', '{0}テーマのアイコン', 'Symbol für Design {0}', '{0} 테마 아이콘', 'Icône du thème {0}']],
-  [/^(.+)：调好大小，再到画纸上按住鼠标画$/, ['{0}: choose a size, then draw on the canvas', '{0}：サイズを決めてキャンバスに描こう', '{0}: Größe wählen und auf der Leinwand zeichnen', '{0}: 크기를 정하고 캔버스에 그리세요', '{0} : choisis la taille, puis dessine']],
+  [/^(.+)：调好大小，在画纸上拖一拖$/, ['{0}: choose a size, then draw on the canvas', '{0}：サイズを決めてキャンバスに描こう', '{0}: Größe wählen und auf der Leinwand zeichnen', '{0}: 크기를 정하고 캔버스에 그리세요', '{0} : choisis la taille, puis dessine']],
   [/^(.+) 已换好，画里的小伙伴都还在$/, ['{0} applied. Your art is intact.', '{0}を変更しました。作品はそのままです。', '{0} angewendet. Dein Bild bleibt erhalten.', '{0} 적용 완료. 그림은 그대로입니다.', '{0} appliqué. Ton dessin est intact.']],
   [/^(.+) 来到画里了$/, ['Added: {0}', '追加：{0}', 'Hinzugefügt: {0}', '추가됨: {0}', 'Ajout : {0}']],
   [/^选择小动画画笔颜色，当前 (#[\da-f]{6})$/i, ['Choose a brush color. Current: {0}', 'ブラシの色を選択。現在：{0}', 'Pinselfarbe wählen. Aktuell: {0}', '브러시 색상 선택. 현재: {0}', 'Choisir une couleur. Couleur actuelle : {0}']],
