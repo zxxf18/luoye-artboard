@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { mountAssetLibrary } from '../src/ui/asset-library.js';
+import { clearImageCache } from '../src/core/engine.js';
 
 const root = new URL('../', import.meta.url);
 const index = readFileSync(new URL('public/index.html', root), 'utf8');
@@ -13,11 +15,172 @@ test('startup keeps the base shell hidden until the mounted UI is ready', () => 
   assert.match(app, /document\.body\.classList\.remove\('app-loading'\)/);
 });
 
-test('gallery opens with colored backgrounds before stickers', () => {
-  const categoryBlock = app.match(/Object\.entries\(\{([\s\S]*?)\}\)/)?.[1];
-  assert.ok(categoryBlock, 'gallery category list should be present');
-  assert.ok(categoryBlock.indexOf("background: '彩色背景'") < categoryBlock.indexOf("sticker: '小伙伴'"));
-  assert.match(app, /let libraryCategory='background'/);
-  assert.match(app, /let galleryLocation=\{category:'background'/);
-  assert.match(app, /chooseCategory\(libraryCategory\);/);
+const catalog = JSON.parse(readFileSync(new URL('public/assets/catalog.json', root), 'utf8'));
+const backgrounds = catalog.filter(asset => asset.category === 'background' && !asset.coloring);
+
+function mountShelf(t) {
+  const sources = [];
+  function element() {
+    const attributes = new Map();
+    return {
+      dataset: {}, children: [], style: { setProperty() {} },
+      setAttribute(key, value) { attributes.set(key, String(value)); },
+      getAttribute(key) { return attributes.get(key); },
+      append(...nodes) { this.children.push(...nodes); },
+      replaceChildren(...nodes) { this.children = nodes; },
+      set src(source) { sources.push({ source, loading: this.loading, decoding: this.decoding }); },
+      click() { if (!this.disabled) return this.onclick(); },
+    };
+  }
+  const grid = element(), groups = element(), categories = element(), controls = element();
+  const studio = { clientWidth: 354 };
+  const nodes = {
+    'asset-grid': grid, 'library-groups': groups, 'asset-count': element(), categories,
+    '.classic-parameters': controls, '.studio': studio, '.classic-left>h2': element(),
+  };
+  const classes = new Set();
+  const body = { dataset: {}, classList: { contains: name => classes.has(name) } };
+  const originals = { document: globalThis.document, window: globalThis.window, Image: globalThis.Image };
+  t.after(() => {
+    clearImageCache();
+    for (const [key, previous] of Object.entries(originals)) {
+      if (previous === undefined) delete globalThis[key];
+      else globalThis[key] = previous;
+    }
+  });
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  globalThis.document = Object.assign(new EventTarget(), {
+    body, createElement: element, getElementById: id => nodes[id], querySelector: selector => nodes[selector],
+  });
+  globalThis.window = Object.assign(new EventTarget(), { innerWidth: 900 });
+  globalThis.Image = class {
+    width = 32;
+    height = 32;
+    set src(source) { this.path = source; this.onload(); }
+  };
+  const engine = {
+    end() {},
+    addAsset(asset) { this.added = asset; },
+    setFairyGroups(decoded, mode, behavior) { this.stamp = { decoded, mode, behavior }; },
+  };
+  const library = mountAssetLibrary({
+    catalog, engine, run: action => action(), setTool: tool => { engine.tool = tool; }, toast() {},
+  });
+  return {
+    grid, groups, categories, controls, studio, body, sources, engine, library,
+    open(event = 'opengallery') {
+      // classic-ui dispatches before toggling the class or moving controls on small screens.
+      document.dispatchEvent(new Event(event));
+      classes.add('library-open');
+    },
+    close() { classes.delete('library-open'); },
+    pager() { return controls.children.find(node => node.id === 'library-pagination').children; },
+    visibleIds() { return grid.children.map(node => node.dataset.assetId); },
+  };
+}
+
+test('startup and hidden resizes bind no gallery images, then the gallery opens with only covers and the first background page', t => {
+  const shelf = mountShelf(t);
+  window.dispatchEvent(new Event('resize'));
+  document.dispatchEvent(new Event('uisizechange'));
+  t.mock.timers.tick(150);
+  for (const box of [shelf.grid, shelf.groups, shelf.controls]) assert.equal(box.children.length, 0);
+  assert.equal(shelf.sources.length, 0);
+
+  shelf.open();
+  const [background, sticker] = shelf.categories.children;
+  assert.equal(background.dataset.category, 'background');
+  assert.equal(sticker.dataset.category, 'sticker');
+  assert.equal(background.getAttribute('aria-pressed'), 'true');
+  assert.deepEqual(shelf.visibleIds(), backgrounds.slice(0, 3).map(asset => asset.id));
+  const covers = new Set(backgrounds.map(asset => asset.collection)).size + 1;
+  assert.equal(shelf.groups.children.length, covers);
+  assert.equal(shelf.sources.length, covers + 3);
+  assert.ok(shelf.sources.every(({ loading, decoding }) => loading === 'lazy' && decoding === 'async'));
+  const [previous, , next] = shelf.pager();
+  assert.ok(previous.disabled && !next.disabled);
+  next.click();
+  assert.deepEqual(shelf.visibleIds(), backgrounds.slice(3, 6).map(asset => asset.id));
+  assert.equal(shelf.sources.length, covers + 6, 'covers should be reused while paging');
+  shelf.close();
+  shelf.open();
+  assert.equal(shelf.sources.length, covers + 6, 'unchanged pages reuse their cards when reopened');
+  previous.click();
+  assert.equal(previous.disabled, true);
+});
+
+test('collections, coloring sheets, stickers and frames keep their selection and tool behavior', async t => {
+  const shelf = mountShelf(t);
+  shelf.open();
+  shelf.groups.children.find(button => button.dataset.collection === 'bg-space').click();
+  const space = backgrounds.filter(asset => asset.collection === 'bg-space');
+  assert.deepEqual(shelf.visibleIds(), space.slice(0, 3).map(asset => asset.id));
+  const first = shelf.grid.children[0];
+  await first.click();
+  assert.equal(shelf.engine.added, space[0]);
+  assert.equal(first.getAttribute('aria-pressed'), 'true');
+  assert.equal(shelf.engine.tool, 'pen');
+  shelf.library.clearSelection();
+  assert.equal(first.getAttribute('aria-pressed'), 'false');
+
+  for (const [name, tool] of [['coloring', 'pen'], ['sticker', 'move'], ['animation', 'move'], ['frame', 'pen'], ['paper', 'pen']]) {
+    shelf.categories.children.find(button => button.dataset.category === name).click();
+    await shelf.grid.children[0].click();
+    const asset = shelf.engine.added;
+    if (name === 'coloring') assert.ok(asset.coloring);
+    else assert.equal(asset.category, name);
+    assert.equal(shelf.engine.tool, tool);
+  }
+});
+
+test('opening the magic bag first skips background covers and preserves the separate gallery position', async t => {
+  const shelf = mountShelf(t);
+  shelf.open('openfairy');
+  assert.equal(shelf.sources.length, shelf.grid.children.length);
+  assert.equal(shelf.groups.children[0].dataset.fairyMode, 'single');
+  shelf.open();
+  shelf.groups.children.find(button => button.dataset.collection === 'bg-space').click();
+  shelf.pager()[2].click();
+  const secondPage = shelf.visibleIds();
+  shelf.open('openfairy');
+  shelf.groups.children.find(button => button.dataset.fairyMode === 'static').click();
+  assert.equal(shelf.body.dataset.fairyMode, 'static');
+  assert.equal(shelf.engine.tool, 'stamp');
+  shelf.body.dataset.fairyMode = 'dynamic';
+  document.dispatchEvent(new Event('fairymodechange'));
+  const dynamic = catalog.find(asset => asset.fairyMode === 'dynamic');
+  await shelf.grid.children[0].click();
+  const { stamp } = shelf.engine;
+  assert.equal(stamp.mode, 'dynamic');
+  assert.equal(stamp.behavior, dynamic.fairyBehavior);
+  assert.deepEqual(stamp.decoded[0].frames.map(frame => frame.path), dynamic.fairyGroups[0].frames);
+  await shelf.grid.children[0].click();
+  assert.equal(shelf.engine.stamp.decoded, stamp.decoded);
+  shelf.open();
+  assert.equal(shelf.body.dataset.librarySurface, 'gallery');
+  assert.deepEqual(shelf.visibleIds(), secondPage);
+  assert.equal(shelf.groups.children.find(button => button.dataset.collection === 'bg-space').getAttribute('aria-pressed'), 'true');
+});
+
+test('resize keeps a selected card visible and a pending resize does no work after closing', async t => {
+  const shelf = mountShelf(t);
+  shelf.studio.clientWidth = 684;
+  shelf.open();
+  assert.equal(shelf.grid.children.length, 6);
+  await shelf.grid.children[5].click();
+  shelf.studio.clientWidth = 354;
+  window.dispatchEvent(new Event('resize'));
+  t.mock.timers.tick(150);
+  assert.equal(shelf.grid.children.length, 3);
+  assert.equal(shelf.visibleIds()[2], shelf.engine.added.id);
+  assert.equal(shelf.grid.children[2].getAttribute('aria-pressed'), 'true');
+  const rendered = shelf.sources.length;
+  shelf.studio.clientWidth = 684;
+  document.dispatchEvent(new Event('uisizechange'));
+  shelf.close();
+  t.mock.timers.tick(150);
+  assert.equal(shelf.sources.length, rendered);
+  shelf.open();
+  assert.equal(shelf.grid.children.length, 6);
+  assert.equal(shelf.grid.children[5].getAttribute('aria-pressed'), 'true');
 });
