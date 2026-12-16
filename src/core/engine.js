@@ -338,7 +338,8 @@ export class PaintEngine {
    * go stale mid-stroke).
    */
   scenePrefixFor(hasPlayingDynamic, gestureLayer = null) {
-    if (!hasPlayingDynamic) return null;
+    // Paper erases and warps edit multiple layers, including the prefix.
+    if (!hasPlayingDynamic || this.gesture?.targets) return null;
     let first = -1;
     for (let index = 0; index < this.layers.length; index++) {
       if (hasVisibleAnimation(this.layers[index])) { first = index; break; }
