@@ -103,13 +103,12 @@ function setTool(next) {
   if(shapeTools.has(tool)&&!shapeTools.has(next))shapeStyle={size:Number($('size').value),opacity:Number($('opacity').value)};
   if(tool === 'stamp') { stampSize = Number($('size').value); if(next!==tool) engine?.resetStampProgress?.(); }
   if(next === 'stamp' && tool !== 'stamp') { $('size').value = stampSize; $('size-value').textContent = stampSize; }
+  engine?.end(); if(engine) { engine.stampPreview = null; engine.render(); }
   if(next === 'scratch' && tool !== 'scratch' && engine) {
     const hadCard = engine.layers?.some(layer => layer.role === 'scratch');
-    engine.prepareScratchCard?.();
+    try { engine.prepareScratchCard(); } catch (error) { toast(error.message); return; }
     if(!hadCard) toast('盖上一层刮刮画：刮开能看到原来的画和背景；随时点「去掉刮刮画」完整恢复');
   }
-  engine?.end(); if(engine) { engine.stampPreview = null; engine.render(); }
-  if (next === 'scratch' && tool !== 'scratch') engine?.prepareScratchCard?.();
   if(engine?.path&&next!==tool)engine.finishPath(true);
   if(next!==tool)engine?.clearSelection();
   if(!shapeTools.has(tool)&&shapeTools.has(next)){

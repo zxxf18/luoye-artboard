@@ -101,3 +101,51 @@ test('去掉刮刮画的入口与提示文案已接线', () => {
   assert.match(app, /盖上一层刮刮画/);
   assert.match(app, /刮刮画已去掉/);
 });
+
+test('刮笔在移除、撤销或切换图层后只能擦开覆盖层', async () => {
+  const { withCanvasDouble, silenceEngine, CanvasDouble } = await import('./helpers/canvas-double.js');
+  const { DrawingEngine } = await import('../src/core/drawing.js');
+  await withCanvasDouble(() => {
+    const engine = new DrawingEngine(new CanvasDouble(), () => {});
+    silenceEngine(engine);
+    engine.reset(32, 32);
+    const artwork = engine.active;
+    const scratch = () => {
+      engine.begin({ x: 8, y: 8 }, { tool: 'scratch', size: 6, opacity: 1 });
+      assert.equal(engine.gesture.layer.role, 'scratch');
+      assert.notEqual(engine.gesture.layer, artwork);
+      engine.end();
+      assert.equal(engine.layers.filter(layer => layer.role === 'scratch').length, 1);
+      assert.notEqual(artwork.canvas.getContext('2d').globalCompositeOperation, 'destination-out');
+    };
+    engine.prepareScratchCard();
+    engine.undo();
+    scratch();
+    const cover = engine.active;
+    engine.activeId = artwork.id;
+    scratch();
+    assert.equal(engine.active, cover);
+    engine.removeScratchCard();
+    scratch();
+    assert.notEqual(engine.active, cover);
+  });
+});
+
+test('刮刮画底色与覆盖层一起检查图层和像素预算，失败时不留下半张卡片', async () => {
+  const { withCanvasDouble, silenceEngine, CanvasDouble } = await import('./helpers/canvas-double.js');
+  const { DrawingEngine } = await import('../src/core/drawing.js');
+  const { MAX_LAYERS } = await import('../src/core/core.js');
+  await withCanvasDouble(() => {
+    const engine = new DrawingEngine(new CanvasDouble(), () => {});
+    silenceEngine(engine);
+    for (const [size, count] of [[4, MAX_LAYERS - 1], [2000, 10]]) {
+      engine.reset(size, size);
+      while (engine.layers.length < count) engine.addLayer('原画', new CanvasDouble(size, size), false);
+      const before = engine.layers.slice(), active = engine.active;
+      assert.throws(() => engine.prepareScratchCard(), /图层/);
+      assert.deepEqual(engine.layers, before);
+      assert.equal(engine.active, active);
+      assert.equal(engine.history.past.length, 0);
+    }
+  });
+});

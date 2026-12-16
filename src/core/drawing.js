@@ -48,6 +48,11 @@ export class DrawingEngine extends EditorEngine {
   }
   createScratchCard(options = {}) {
     const style = scratchStyle(options), before = this.layers.slice(), previous = this.activeId;
+    // Reserve both layers before the base can become visible or active.
+    if (!before.some(layer => layer.role === 'scratch-base')) {
+      const blank = { width: this.width, height: this.height };
+      this.assertSceneCapacity([...before, blank, blank]);
+    }
     const base = this.ensureScratchBase(style, false), cover = super.createScratchCard({ ...style, record: false });
     const after = this.layers.slice(), active = this.activeId;
     this.history.push({ bytes: (base.width * base.height + cover.width * cover.height) * 4,
@@ -384,6 +389,10 @@ export class DrawingEngine extends EditorEngine {
   begin(point,options){
     options={...options,seed:options.seed??(Date.now()>>>0)};
     if(usesPixelPen(options))options.size=snapPixelPenSize(options.size);
+    // Removing or undoing the card leaves the scratch tool selected.
+    if (options.tool === 'scratch' && (this.active?.role !== 'scratch' || !this.active.visible || this.active !== this.layers.at(-1))) {
+      this.prepareScratchCard();
+    }
     if(this.paperMode&&options.tool==='eraser'){beginPaperErase(this,point,options);return;}
     if(this.paperMode&&(['pen','line','rect','ellipse','triangle','pentagon','hexagon','roundrect','star','clone','fill'].includes(options.tool)||(options.tool==='stamp'&&this.fairyMode!=='dynamic')))this.ensureDrawingLayer();
     if(this.paperMode&&options.tool==='warp'){beginPaperWarp(this,point,options);return;}
