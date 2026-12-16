@@ -50,7 +50,9 @@ export class DrawingEngine extends EditorEngine {
     const style = scratchStyle(options), before = this.layers.slice(), previous = this.activeId;
     const base = this.ensureScratchBase(style, false), cover = super.createScratchCard({ ...style, record: false });
     const after = this.layers.slice(), active = this.activeId;
-    this.history.push({ bytes: (base.width * base.height + cover.width * cover.height) * 4, undo: () => { this.layers = before.slice(); this.activeId = previous; }, redo: () => { this.layers = after.slice(); this.activeId = active; } });
+    this.history.push({ bytes: (base.width * base.height + cover.width * cover.height) * 4,
+      undo: () => this.restoreLayerStack(before, previous),
+      redo: () => this.restoreLayerStack(after, active) });
     this.changed(); return cover;
   }
   setScratchStyle(next = {}) {
@@ -109,8 +111,8 @@ export class DrawingEngine extends EditorEngine {
     this.activeId = this.layers.some(layer => layer.id === previous) ? previous : this.layers.at(-1).id;
     const after = this.layers.slice(), active = this.activeId;
     this.history.push({ bytes: [base, cover].reduce((sum, layer) => sum + (layer ? layer.width * layer.height * 4 : 0), 0),
-      undo: () => { this.layers = before.slice(); this.activeId = previous; },
-      redo: () => { this.layers = after.slice(); this.activeId = active; } });
+      undo: () => this.restoreLayerStack(before, previous),
+      redo: () => this.restoreLayerStack(after, active) });
     this.changed(); return true;
   }
   assistGeometry(options, layer) {
@@ -539,9 +541,34 @@ export class DrawingEngine extends EditorEngine {
       if(!this.layers.some(l=>l.id===this.activeId))this.activeId=g.beforeActive;
       const after=this.layers.slice(),active=this.activeId,touched=(g.touched||[]).map(t=>({...t,afterGroups:t.layer.spriteGroups,added:t.layer.sprites.slice(t.start)}));
       const refresh=layer=>{const c=layer.canvas.getContext('2d');c.clearRect(0,0,layer.width,layer.height);this.drawLayer(c,layer,0);};
-      const undo=()=>{for(const t of touched){t.layer.sprites.length=t.start;t.layer.spriteGroups=t.beforeGroups;refresh(t.layer);}this.layers=g.beforeLayers;this.activeId=g.beforeActive;};
+      const undo = () => {
+        for (const t of touched) {
+          t.layer.sprites.length = t.start;
+          t.layer.spriteGroups = t.beforeGroups;
+          refresh(t.layer);
+        }
+        this.restoreLayerStack(g.beforeLayers, g.beforeActive);
+      };
+      const redo = () => {
+        for (const t of touched) {
+          t.layer.sprites.length = t.start;
+          t.layer.spriteGroups = t.afterGroups;
+          for (const sprite of t.added) t.layer.sprites.push(sprite);
+          refresh(t.layer);
+        }
+        this.restoreLayerStack(after, active);
+      };
       if(cancel)undo();
-      else if(touched.some(t=>t.added.length))this.history.push({bytes:touched.reduce((sum,t)=>sum+t.added.length*48+(g.beforeLayers.includes(t.layer)?t.afterGroups.filter(group=>!t.beforeGroups.includes(group)).reduce((n,group)=>n+group.frames.reduce((s,f)=>s+f.width*f.height*4,0),0):this.layerPixels(t.layer)*4),0),undo,redo:()=>{for(const t of touched){t.layer.sprites.length=t.start;t.layer.spriteGroups=t.afterGroups;for(const sprite of t.added)t.layer.sprites.push(sprite);refresh(t.layer);}this.layers=after;this.activeId=active;}});
+      else if (touched.some(t => t.added.length)) {
+        const bytes = touched.reduce((sum, t) => {
+          const sprites = t.added.length * 48;
+          if (!g.beforeLayers.includes(t.layer)) return sum + sprites + this.layerPixels(t.layer) * 4;
+          const addedGroups = t.afterGroups.filter(group => !t.beforeGroups.includes(group));
+          const pixels = addedGroups.reduce((n, group) => n + group.frames.reduce((s, f) => s + f.width * f.height, 0), 0);
+          return sum + sprites + pixels * 4;
+        }, 0);
+        this.history.push({ bytes, undo, redo });
+      }
       if(!cancel)for(const t of touched)if(t.layer.spriteClip)refresh(t.layer);
       this.gesture=null;this.changed();return;
     }

@@ -171,8 +171,15 @@ export class EditorEngine extends PaintEngine {
     const before=this.layers.slice(),activeId=this.activeId,c=this.layerOnPaper(bottom),ctx=c.getContext('2d');ctx.globalAlpha=layer.opacity;this.transform(ctx,layer);this.drawLayer(ctx,layer);
     const merged={...bottom,canvas:c,width:this.width,height:this.height,x:this.width/2,y:this.height/2,scale:1,rotation:0,flipX:false,flipY:false,opacity:1,visible:true};
     delete merged.eraseMask;
-    const after=[merged,...this.layers.slice(1).filter(l=>l!==layer)];this.layers=after;this.activeId=merged.id;
-    this.history.push({bytes:(c.width*c.height+bottom.width*bottom.height+layer.width*layer.height)*4,undo:()=>{this.layers=before;this.activeId=activeId;},redo:()=>{this.layers=after;this.activeId=merged.id;}});this.changed();
+    const after = [merged, ...before.slice(1).filter(l => l !== layer)];
+    const redo = () => this.restoreLayerStack(after, merged.id);
+    redo();
+    this.history.push({
+      bytes: (c.width * c.height + bottom.width * bottom.height + layer.width * layer.height) * 4,
+      undo: () => this.restoreLayerStack(before, activeId),
+      redo,
+    });
+    this.changed();
   }
   freezeAnimation(){
     const layer=this.active;if(!layer.frames?.length&&!layer.sprites)return;

@@ -192,6 +192,12 @@ export class PaintEngine {
       redo: () => { this.layers = this.layers.filter(l => l.id !== layer.id); this.activeId = this.layers.at(-1).id; } });
     this.changed();
   }
+  restoreLayerStack(layers, activeId = this.activeId) {
+    // Inserts, removals and reordering splice the live list. Keep the saved
+    // order isolated while preserving the objects referenced by pixel edits.
+    this.layers = layers.slice();
+    this.activeId = activeId;
+  }
   clearAnimated(){
     this.end();const before=this.layers.slice(),previous=this.activeId;
     const removed=before.filter(l=>l.role!=='background'&&(l.sprites||l.frames?.length));if(!removed.length)return;
@@ -199,7 +205,12 @@ export class PaintEngine {
     if(!this.layers.length)this.addLayer('我的画笔',makeCanvas(this.width,this.height),false);
     this.activeId=this.layers.some(l=>l.id===previous)?previous:this.layers.at(-1).id;
     const after=this.layers.slice(),active=this.activeId;
-    this.history.push({bytes:this.scenePixels(removed)*4,undo:()=>{this.layers=before;this.activeId=previous;},redo:()=>{this.layers=after;this.activeId=active;}});this.changed();
+    this.history.push({
+      bytes: this.scenePixels(removed) * 4,
+      undo: () => this.restoreLayerStack(before, previous),
+      redo: () => this.restoreLayerStack(after, active),
+    });
+    this.changed();
   }
   reorder(delta) {
     const layer = this.active, from = this.layers.indexOf(layer), to = from + delta;
@@ -664,8 +675,8 @@ export class PaintEngine {
       this.activeId = this.layers.find(layer => layer.id === previous)?.id || this.layers.at(-1).id;
       const after = this.layers.slice(), active = this.activeId;
       this.history.push({ bytes: [...before.filter(layer => !after.includes(layer)), background].reduce((n, layer) => n + layer.width * layer.height * 4, 0),
-        undo: () => { this.layers = before.slice(); this.activeId = previous; },
-        redo: () => { this.layers = after.slice(); this.activeId = active; } });
+        undo: () => this.restoreLayerStack(before, previous),
+        redo: () => this.restoreLayerStack(after, active) });
       this.changed(); return background;
   }
   isReusableDrawingLayer(layer) {
