@@ -22,26 +22,63 @@ export function blendMasked(before, after, mask) {
   for (let i = 0; i < mask.length; i++) for (let k = 0; k < 4; k++) out[i * 4 + k] = before[i * 4 + k] + (after[i * 4 + k] - before[i * 4 + k]) * mask[i] / 255;
   return out;
 }
-function boxBlur(data, width, height, radius) {
-  const work = new Float32Array(data.length), temp = new Float32Array(data.length), out = new Uint8ClampedArray(data.length);
-  for (let i = 0; i < data.length; i += 4) { work[i + 3] = data[i + 3]; for (let k = 0; k < 3; k++) work[i + k] = data[i + k] * data[i + 3] / 255; }
-  // Separable box blur in premultiplied alpha prevents hidden RGB halos.
-  for (let axis = 0; axis < 2; axis++) {
-    const input = axis ? temp : work, output = axis ? work : temp;
-    const lines = axis ? width : height, length = axis ? height : width;
-    for (let line = 0; line < lines; line++) for (let k = 0; k < 4; k++) {
-      const index = n => (axis ? n * width + line : line * width + n) * 4 + k;
+
+// Only keep the horizontally blurred rows still needed by the vertical pass.
+// Feather changes alpha alone. Blur uses premultiplied RGB to avoid halos.
+function boxBlur(data, width, height, radius, alphaOnly) {
+  const diameter = radius * 2 + 1, channels = alphaOnly ? 1 : 4;
+  const stride = width * channels;
+  const row = new Float32Array(stride);
+  const windowRows = new Float32Array(stride * diameter);
+  const sums = new Float64Array(stride);
+  const out = alphaOnly ? data.slice() : new Uint8ClampedArray(data.length);
+
+  function addRow(y, slot) {
+    const start = y * width * 4;
+    if (alphaOnly) {
+      for (let x = 0; x < width; x++) row[x] = data[start + x * 4 + 3];
+    } else {
+      for (let i = 0; i < stride; i += 4) {
+        const alpha = data[start + i + 3];
+        row[i + 3] = alpha;
+        for (let k = 0; k < 3; k++) row[i + k] = data[start + i + k] * alpha / 255;
+      }
+    }
+
+    for (let k = 0; k < channels; k++) {
       let sum = 0;
-      for (let n = -radius; n <= radius; n++) sum += input[index(Math.max(0, Math.min(length - 1, n)))];
-      for (let n = 0; n < length; n++) {
-        output[index(n)] = sum / (radius * 2 + 1);
-        sum += input[index(Math.min(length - 1, n + radius + 1))] - input[index(Math.max(0, n - radius))];
+      for (let x = -radius; x <= radius; x++) sum += row[Math.max(0, Math.min(width - 1, x)) * channels + k];
+      for (let x = 0; x < width; x++) {
+        const i = x * channels + k;
+        // Match the Float32 rounding of both original full-frame passes.
+        const value = Math.fround(sum / diameter);
+        // Each slot holds the outgoing row, or zeros during warm-up.
+        sums[i] += value - windowRows[slot + i];
+        windowRows[slot + i] = value;
+        const left = Math.max(0, x - radius), right = Math.min(width - 1, x + radius + 1);
+        sum += row[right * channels + k] - row[left * channels + k];
       }
     }
   }
-  for (let i = 0; i < data.length; i += 4) { out[i + 3] = work[i + 3]; for (let k = 0; k < 3; k++) out[i + k] = work[i + 3] ? work[i + k] * 255 / work[i + 3] : 0; }
+
+  // Replicate edge pixels, including when the window exceeds the image.
+  for (let y = -radius; y < height + radius; y++) {
+    addRow(Math.max(0, Math.min(height - 1, y)), ((y + radius) % diameter) * stride);
+    if (y < radius) continue;
+    const start = (y - radius) * width * 4;
+    if (alphaOnly) {
+      for (let x = 0; x < width; x++) out[start + x * 4 + 3] = Math.fround(sums[x] / diameter);
+    } else {
+      for (let i = 0; i < stride; i += 4) {
+        const alpha = Math.fround(sums[i + 3] / diameter);
+        out[start + i + 3] = alpha;
+        for (let k = 0; k < 3; k++) out[start + i + k] = alpha ? Math.fround(sums[i + k] / diameter) * 255 / alpha : 0;
+      }
+    }
+  }
   return out;
 }
+
 function convolution(data, width, height, kernel, bias = 0) {
   const out = data.slice();
   for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) for (let k = 0; k < 3; k++) {
@@ -67,13 +104,9 @@ function morphology(data, width, height, axis, expand) {
   return out;
 }
 export function applyEffect(data, width, height, kind, options = {}) {
-  const p = options, out = data.slice(), random = seededRandom(p.seed || 1);
-  const foreground = rgb(p.color || '#285b49'), background = rgb(p.background || '#ffffff');
   if (kind === 'blur' || kind === 'feather') {
-    const blurred = boxBlur(data, width, height, Math.max(1, Math.min(12, Math.round(p.radius || 2))));
-    if (kind === 'blur') return blurred;
-    for (let i = 3; i < out.length; i += 4) out[i] = blurred[i];
-    return out;
+    const radius = Math.max(1, Math.min(12, Math.round(options.radius || 2)));
+    return boxBlur(data, width, height, radius, kind === 'feather');
   }
   const kernels = { sharpen:[0,-1,0,-1,5,-1,0,-1,0], emboss:[-2,-1,0,-1,1,1,0,1,2], edge:[-1,-1,-1,-1,8,-1,-1,-1,-1], edgeX:[-1,0,1,-2,0,2,-1,0,1], edgeY:[-1,-2,-1,0,0,0,1,2,1] };
   if (kernels[kind]) return convolution(data, width, height, kernels[kind], kind === 'emboss' ? 128 : 0);
@@ -82,6 +115,7 @@ export function applyEffect(data, width, height, kind, options = {}) {
     const first = morphology(data, width, height, axis, operation === 'dilate' || operation === 'close');
     return operation === 'open' || operation === 'close' ? morphology(first, width, height, axis, operation === 'open') : first;
   }
+  const p = options, out = data.slice();
   if (kind === 'mosaic') {
     const size = Math.max(2, Math.min(80, Math.round(p.radius || 10)));
     for (let y = 0; y < height; y += size) for (let x = 0; x < width; x += size) {
@@ -91,6 +125,8 @@ export function applyEffect(data, width, height, kind, options = {}) {
     }
     return out;
   }
+  const random = seededRandom(p.seed || 1);
+  const foreground = rgb(p.color || '#285b49'), background = rgb(p.background || '#ffffff');
   for (let i = 0; i < data.length; i += 4) {
     const r=data[i], g=data[i+1], b=data[i+2], light=.299*r+.587*g+.114*b;
     let result = [r,g,b];
