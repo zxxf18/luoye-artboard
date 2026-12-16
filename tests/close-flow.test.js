@@ -17,16 +17,43 @@ test('save returns the payload and repeated close requests share the same choice
 
 test('closing a clean drawing flushes recording edits and rechecks changes before exiting', async () => {
   const wait = Promise.withResolvers();
-  let dirty = false, calls = 0;
+  let dirty = false, calls = 0, asks = 0;
   const close = createCloseFlow({
     hasChanges: () => dirty,
-    flushRecording: () => { calls++; return wait.promise; },
-    ask: async () => 'cancel',
+    ensureRecordingSaved: () => { calls++; return wait.promise; },
+    ask: async () => { asks++; return 'cancel'; },
   });
   const first = close();
   assert.equal(first, close());
   dirty = true;
-  wait.resolve();
+  wait.resolve(true);
   assert.deepEqual(await first, { action: 'cancel' });
   assert.equal(calls, 1);
+  assert.equal(asks, 1);
+});
+
+test('going back to export always cancels this close before asking about the drawing', async () => {
+  let dirty = false;
+  const close = createCloseFlow({
+    hasChanges: () => dirty,
+    ensureRecordingSaved: async () => false,
+    ask: () => assert.fail('drawing prompt shown before recording was resolved'),
+  });
+  assert.deepEqual(await close(), { action: 'cancel' });
+  dirty = true;
+  assert.deepEqual(await close(), { action: 'cancel' });
+});
+
+test('recording permission lasts for one close and preserves the drawing choice', async () => {
+  let recordingChecks = 0, choice = 'cancel';
+  const close = createCloseFlow({
+    hasChanges: () => true,
+    ensureRecordingSaved: async () => { recordingChecks++; return true; },
+    ask: () => choice,
+    save: async () => ({ revision: 3 }),
+  });
+  assert.deepEqual(await close(), { action: 'cancel' });
+  choice = 'save';
+  assert.deepEqual(await close(), { action: 'save', payload: { revision: 3 } });
+  assert.equal(recordingChecks, 2);
 });

@@ -1,12 +1,12 @@
-export function createCloseFlow({ hasChanges, ask, save, discard, flushRecording }) {
+export function createCloseFlow({ hasChanges, ask, save, discard, ensureRecordingSaved }) {
   let pending;
 
   async function decide() {
-    if (!hasChanges()) {
-      // A recording may have been imported or trimmed without editing the picture.
-      await flushRecording?.();
-      if (!hasChanges()) return { action: 'exit' };
-    }
+    // No recording changes means the drawing prompt can open synchronously.
+    // Wait for any recording decision before checking the drawing itself.
+    const recording = ensureRecordingSaved ? ensureRecordingSaved() : true;
+    if (recording !== true && !(await recording)) return { action: 'cancel' };
+    if (!hasChanges()) return { action: 'exit' };
     const choice = await ask();
     if (choice === 'save') return { action: 'save', payload: await save() };
     if (choice === 'discard') {

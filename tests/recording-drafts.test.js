@@ -17,13 +17,34 @@ async function setup(t, overrides = {}) {
   });
   const controls = new Map(), writes = [], messages = [];
   function el(id) {
-    if (!controls.has(id)) controls.set(id, { value: '0' });
+    if (!controls.has(id)) controls.set(id, { value: '0', focus() { this.focused = true; } });
     return controls.get(id);
   }
-  const parent = { append() {} };
+  let prompt = Promise.withResolvers();
+  async function choose(value) {
+    const dialog = await prompt.promise;
+    prompt = Promise.withResolvers();
+    dialog.close(value);
+    return dialog.reason.textContent;
+  }
+  class Dialog extends EventTarget {
+    reason = {};
+    querySelector(selector) { return selector === 'p' ? this.reason : null; }
+    showModal() {
+      this.open = true;
+      if (this.id === 'record-exit-dialog') prompt.resolve(this);
+    }
+    close(value) {
+      this.open = false;
+      this.returnValue = value;
+      this.dispatchEvent(new Event('close'));
+    }
+    remove() { controls.delete(this.id); }
+  }
+  const parent = { append(node) { controls.set(node.id, node); } };
   globalThis.document = {
     body: parent, querySelector: () => parent, getElementById: el,
-    createElement: () => ({ addEventListener() {}, querySelector() {}, showModal() {}, close() {} }),
+    createElement: tag => tag === 'dialog' ? new Dialog() : {},
   };
   const engine = {
     begin() {}, update() {}, end() {}, repeatStamp() {}, undo() {}, redo() {}, reset() {}, restore() {},
@@ -41,7 +62,7 @@ async function setup(t, overrides = {}) {
     },
   });
   await el('recordings').onclick();
-  return { recorder, el, writes, messages };
+  return { recorder, el, writes, messages, choose };
 }
 
 test('hydrating a legacy recording, switching slots and closing leave the shared draft untouched', async t => {
@@ -54,6 +75,7 @@ test('hydrating a legacy recording, switching slots and closing leave the shared
   recorder.truncate(0, 1);
   await recorder.flush();
   assert.equal(writes.length, 0);
+  assert.equal(recorder.ensureSavedForClose(), true);
 
   recorder.truncate(0, 0);
   await recorder.flush();
@@ -104,7 +126,7 @@ test('a stale window warns once, allows export and never overwrites the winning 
 test('discard skips queued changes and waits for in-flight transactions, including rejected saves', async t => {
   const started = Promise.withResolvers(), first = Promise.withResolvers();
   let attempts = 0;
-  const { recorder } = await setup(t, {
+  const { recorder, choose } = await setup(t, {
     writeRecordingDraft: async () => { attempts++; started.resolve(); return first.promise; },
   });
   recorder.truncate(0, 0);
@@ -118,6 +140,11 @@ test('discard skips queued changes and waits for in-flight transactions, includi
   await Promise.all([next, discard]);
   await recorder.flush();
   assert.equal(attempts, 1);
+  // If clearing the database failed, the user can still revisit the recording.
+  const retry = recorder.ensureSavedForClose();
+  await choose('export');
+  assert.equal(await retry, false);
+  assert.equal(attempts, 2);
 });
 
 test('reading an unavailable draft does not let a later import silently replace it', async t => {
@@ -130,4 +157,72 @@ test('reading an unavailable draft does not let a later import silently replace 
   assert.match(messages[0], /读取失败/);
   assert.match(el('record-draft-warning').textContent, /导出/);
   assert.deepEqual(recorder.export(), recording);
+});
+
+test('conflict detected during close offers export, cancellation and permission for one attempt only', async t => {
+  let attempts = 0, outcome = '已取消保存';
+  const { recorder, el, choose } = await setup(t, {
+    writeRecordingDraft: async () => { attempts++; return { conflict: true }; },
+    deliverFile: async () => outcome,
+  });
+  recorder.truncate(0, 0);
+  el('record-close').onclick();
+  const first = recorder.ensureSavedForClose();
+  assert.match(await choose('export'), /另一个窗口/);
+  assert.equal(await first, false);
+  assert.equal(el('recording-dialog').open, true);
+  assert.equal(el('record-export').focused, true);
+
+  await el('record-export').onclick();
+  const second = recorder.ensureSavedForClose();
+  await choose('discard');
+  assert.equal(await second, true);
+  const retry = recorder.ensureSavedForClose();
+  await choose('cancel');
+  assert.equal(await retry, false);
+
+  outcome = '文件已保存';
+  await el('record-export').onclick();
+  assert.equal(await recorder.ensureSavedForClose(), true);
+  recorder.import(recording);
+  const edited = recorder.ensureSavedForClose();
+  await choose('export');
+  assert.equal(await edited, false);
+  assert.equal(attempts, 1);
+});
+
+test('storage failure during close allows leaving, returning, or retrying the pending edit', async t => {
+  let full = true;
+  const { recorder, choose } = await setup(t, {
+    writeRecordingDraft: async () => {
+      if (full) throw new Error('full');
+      return { revision: 'saved' };
+    },
+  });
+  recorder.truncate(0, 0);
+  const first = recorder.ensureSavedForClose();
+  assert.match(await choose('discard'), /保存失败/);
+  assert.equal(await first, true);
+  const retry = recorder.ensureSavedForClose();
+  await choose('cancel');
+  assert.equal(await retry, false);
+  full = false;
+  assert.equal(await recorder.ensureSavedForClose(), true);
+  assert.equal(recorder.ensureSavedForClose(), true);
+});
+
+test('a late export completion only covers the version written to the file', async t => {
+  const exportResult = Promise.withResolvers();
+  const { recorder, el, choose } = await setup(t, {
+    writeRecordingDraft: async () => ({ conflict: true }),
+    deliverFile: async () => exportResult.promise,
+  });
+  recorder.truncate(0, 0);
+  const pending = el('record-export').onclick();
+  recorder.import(recording);
+  exportResult.resolve('文件已保存');
+  await pending;
+  const close = recorder.ensureSavedForClose();
+  await choose('export');
+  assert.equal(await close, false);
 });
