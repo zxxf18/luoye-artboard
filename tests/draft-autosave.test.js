@@ -83,3 +83,18 @@ test('late failures cannot replace the status of a more recent edit, failed writ
   await autosave.flush();
   assert.deepEqual(state.messages, ['full', 'saved']);
 });
+
+test('backgrounding retries a failed write once without waiting for another stroke', async t => {
+  let calls = 0;
+  const { autosave, state, tick } = setup(t, {
+    write: async () => { if (++calls === 1) throw Error('unavailable'); },
+  });
+  autosave.schedule();
+  await autosave.flush();
+  tick(60000);
+  assert.equal(calls, 1);
+  await autosave.flush();
+  await autosave.flush();
+  assert.equal(calls, 2);
+  assert.deepEqual(state.messages, ['unavailable', 'saved']);
+});

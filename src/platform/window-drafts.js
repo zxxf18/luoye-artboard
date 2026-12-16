@@ -36,14 +36,16 @@ function updateOwners(store, owner, add) {
   };
 }
 
-function archiveDraft(database, owner, finish) {
+function archiveDraft(database, owner, finish, uncertain = false) {
   return new Promise((resolve, reject) => {
     const transaction = database.transaction(['drafts', 'gallery', 'galleryMeta'], 'readwrite');
     const drafts = transaction.objectStore('drafts');
     const gallery = transaction.objectStore('gallery');
-    const request = drafts.get(draftKey('current', owner));
-    request.onsuccess = () => {
-      const old = request.result;
+    const current = drafts.get(draftKey('current', owner));
+    const previous = drafts.get(draftKey('previous', owner));
+    previous.onsuccess = () => {
+      // A legacy 'previous' without 'current' can be a deliberate discard.
+      const old = current.result?.project ? current.result : owner && previous.result;
       if (!old?.project) return;
       const id = previousSessionId(old);
       const existing = gallery.getKey(id);
@@ -54,9 +56,18 @@ function archiveDraft(database, owner, finish) {
             updatedAt: old.updatedAt || Date.now(), deletedAt: null,
             storageVersion: DRAFT_STORAGE_VERSION, recordKind: 'gallery',
           };
+          // Opening a gallery card normally reads one project. Load the older
+          // copy only if decoding fails, and never put pixels into galleryMeta.
+          if (previous.result?.project && old !== previous.result) {
+            item.fallbackKey = 'gallery-fallback:' + id;
+            drafts.put(previous.result.project, item.fallbackKey);
+          }
           gallery.put(item, id);
           transaction.objectStore('galleryMeta').put(galleryMetadata(item), id);
         }
+        // Older WebViews cannot tell whether another page is alive. Keep
+        // recently edited slots until a later startup can retire them.
+        if (uncertain && Date.now() - old.updatedAt < 5 * 60 * 1000) return;
         drafts.delete(draftKey('current', owner));
         drafts.delete(draftKey('previous', owner));
         if (owner) updateOwners(drafts, owner, false);
@@ -71,25 +82,31 @@ export function createWindowDrafts({ sessionId, openDatabase, finish, locks, dis
   let writes = Promise.resolve();
   let latestRevision = -Infinity;
 
-  async function prepare() {
-    const database = await openDatabase();
+  async function candidates(database, includeActive) {
+    // Read the list before inspecting locks so concurrent first saves cannot
+    // be mistaken for abandoned sessions.
     const owners = await new Promise((resolve, reject) => {
       const transaction = database.transaction('drafts');
       const request = transaction.objectStore('drafts').get(draftOwners);
       finish(transaction, resolve, reject, '草稿读取', () => request.result || []);
     });
-    // Inspect only sessions that already had a draft when preparation began.
-    // Concurrent first saves cannot be mistaken for abandoned sessions.
-    const active = new Set();
+    if (includeActive) return { owners };
     if (owners.length && locks?.query) {
       try {
         const { held } = await locks.query();
-        for (const lock of held) active.add(lock.name);
-      } catch { /* Restricted storage contexts may deny the optional lock API. */ }
+        const active = new Set(held.map(lock => lock.name));
+        return { owners: owners.filter(owner => !active.has(draftLock(owner))) };
+      } catch { /* Restricted contexts may deny the optional lock API. */ }
     }
+    return { owners, uncertain: true };
+  }
+
+  async function prepare() {
+    const database = await openDatabase();
+    const { owners, uncertain } = await candidates(database, false);
     await archiveDraft(database, null, finish);
     for (const owner of owners) {
-      if (owner !== sessionId && !active.has(draftLock(owner))) await archiveDraft(database, owner, finish);
+      if (owner !== sessionId) await archiveDraft(database, owner, finish, uncertain);
     }
   }
 
@@ -134,21 +151,25 @@ export function createWindowDrafts({ sessionId, openDatabase, finish, locks, dis
     return task;
   }
 
-  async function readDraftsForRecovery() {
+  async function readDraftsForRecovery({ includeActive = false } = {}) {
     const database = await openDatabase();
+    const { owners, uncertain } = await candidates(database, includeActive);
+    const owner = owners.includes(sessionId) ? sessionId : owners[0];
     return new Promise((resolve, reject) => {
-      const transaction = database.transaction('drafts');
+      const transaction = database.transaction(['drafts', 'gallery']);
       const store = transaction.objectStore('drafts');
-      const owners = store.get(draftOwners);
-      let current, previous;
-      owners.onsuccess = () => {
-        const owner = owners.result?.includes(sessionId) ? sessionId : owners.result?.[0];
-        current = store.get(draftKey('current', owner));
-        previous = store.get(draftKey('previous', owner));
+      const current = store.get(draftKey('current', owner));
+      const previous = store.get(draftKey('previous', owner));
+      let archived;
+      current.onsuccess = () => {
+        if (uncertain && current.result?.id) {
+          archived = transaction.objectStore('gallery').getKey(previousSessionId(current.result));
+        }
       };
-      finish(transaction, resolve, reject, '草稿读取', () => (
-        current.result ? [current.result.project, previous.result?.project].filter(Boolean) : []
-      ));
+      finish(transaction, resolve, reject, '草稿读取', () => {
+        if (archived?.result || (!owner && !current.result)) return [];
+        return [current.result?.project, previous.result?.project].filter(Boolean);
+      });
     });
   }
 

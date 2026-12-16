@@ -99,7 +99,7 @@ async function checkDraftWindows() {
     finish: finishTransaction, discardRecording: discardRecordingDraft,
   });
   async function check(page, ...expected) {
-    const titles = (await page.readDraftsForRecovery()).map(entry => entry.title);
+    const titles = (await page.readDraftsForRecovery({ includeActive: true })).map(entry => entry.title);
     if (JSON.stringify(titles) !== JSON.stringify(expected)) throw new Error(`草稿错位 ${titles} / ${expected}`);
   }
   const gallery = () => requestResult(database.transaction('galleryMeta').objectStore('galleryMeta').getAll());
@@ -124,15 +124,21 @@ async function checkDraftWindows() {
     await check(b, 'B2', 'B1');
     await a.discardCurrentDraft();
     await check(page('fresh'), 'B2', 'B1');
+    if ((await page('fresh').readDraftsForRecovery()).length) throw new Error('其他窗口正在画的作品不应弹出恢复框');
     if ((await gallery()).length !== 1) throw new Error('活跃窗口草稿被归档');
     held.clear(); // simulate closing B without another write
     await Promise.all([page('c').preserveDraft(), page('d').preserveDraft()]);
     await check(page('fresh'));
     const titles = (await gallery()).map(entry => entry.title).sort();
     if (titles.join() !== 'B2,旧作') throw new Error('旧画作未保留或重复归档');
+    const archived = (await gallery()).find(row => row.title === 'B2');
+    const fallback = await requestResult(database.transaction('drafts').objectStore('drafts').get(archived.fallbackKey));
+    if (fallback.title !== 'B1') throw new Error('画夹中的旧草稿缺少回退副本');
     const offline = page('offline', null);
     await offline.writeDraft({ title: '离线' }, { revision: 1 });
     await page('fallback', null).preserveDraft();
+    await check(offline, '离线');
+    if ((await page('fallback', null).readDraftsForRecovery()).length) throw new Error('已经归档的草稿不应反复弹出恢复框');
     if (!(await gallery()).some(row => row.title === '离线')) throw new Error('无法使用页面锁时未保留已有草稿');
   } finally {
     database.close();

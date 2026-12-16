@@ -90,12 +90,17 @@ function openDraftDatabase() {
   return draftDatabase;
 }
 
+function studioLocks() {
+  try { return globalThis.navigator?.locks; }
+  catch { return undefined; }
+}
+
 export const draftSessionId = crypto.randomUUID();
 export const { writeDraft, readDraftsForRecovery, discardCurrentDraft, preserveDraft } = createWindowDrafts({
   sessionId: draftSessionId,
   openDatabase: openDraftDatabase,
   finish: finishTransaction,
-  locks: globalThis.navigator?.locks,
+  locks: studioLocks(),
   discardRecording: discardRecordingDraft,
 });
 
@@ -141,6 +146,15 @@ export async function galleryGet(id) {
     const request = database.transaction('gallery').objectStore('gallery').get(id);
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(failStorage(request.error, '作品读取'));
+  });
+}
+
+export async function galleryFallback(id) {
+  const database = await openDraftDatabase();
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction('drafts');
+    const request = transaction.objectStore('drafts').get('gallery-fallback:' + id);
+    finishTransaction(transaction, resolve, reject, '草稿读取', () => request.result);
   });
 }
 

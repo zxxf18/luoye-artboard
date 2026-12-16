@@ -2,13 +2,14 @@
 // poll while the pointer is captured. A discard invalidates even a snapshot
 // which has started serializing but has not reached storage yet.
 export function createDraftAutosave({ revision, drawing, snapshot, write, onSaved, onError }) {
-  let timer, deferred = false, generation = 0;
+  let timer, deferred = false, retry = false, generation = 0;
   let saving = Promise.resolve();
 
   function cancel() {
     clearTimeout(timer);
     timer = undefined;
     deferred = false;
+    retry = false;
     generation++;
     return saving;
   }
@@ -21,12 +22,16 @@ export function createDraftAutosave({ revision, drawing, snapshot, write, onSave
       await write(project, { revision: number });
       if (current()) onSaved();
     } catch (error) {
-      if (current()) onError(error);
+      if (current()) {
+        // Retry on a deliberate flush (such as backgrounding), never in a loop.
+        retry = true;
+        onError(error);
+      }
     }
   }
 
   function flush() {
-    if (timer === undefined && !deferred) return saving;
+    if (timer === undefined && !deferred && !retry) return saving;
     cancel();
     saving = save(revision(), generation);
     return saving;

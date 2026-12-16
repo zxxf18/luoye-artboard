@@ -54,7 +54,10 @@ function galleryFixture(t, records = [], overrides = {}) {
     storage, getTitle: () => '新作品', setTitle: title => titles.push(title), toast() {},
     engine: {
       width: 320, height: 240, end() {}, paint() {},
-      serialize: async title => ({ title }), restore: async project => { restored.push(project); },
+      serialize: async title => ({ title }), restore: async project => {
+        if (project.unreadable) throw Error('unreadable');
+        restored.push(project);
+      },
     },
     run: async action => {
       try { await action(); } catch (error) { errors.push(error); }
@@ -175,4 +178,21 @@ test('backup resolves with the exact id stored by galleryPut, after writing the 
   assert.equal(ui.records[0].id, id);
   assert.equal(ui.records[0].folder, '自动保留');
   assert.deepEqual(ui.writes, [ui.records[0].project]);
+});
+
+test('opening an unreadable auto-archive falls back to the same window’s previous snapshot', async t => {
+  const saved = { ...drawing('last'), project: { unreadable: true }, fallbackKey: 'gallery-fallback:last' };
+  const older = { title: 'older' };
+  const ui = galleryFixture(t, [saved], {
+    async galleryFallback(id) {
+      assert.equal(id, 'last');
+      return older;
+    },
+  });
+  await ui.open();
+  await ui.actions()[0].onclick();
+  assert.deepEqual(ui.errors, []);
+  assert.deepEqual(ui.restored, [older]);
+  assert.deepEqual(ui.titles, ['older']);
+  assert.equal(ui.dialog.open, false);
 });

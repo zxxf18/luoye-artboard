@@ -63,7 +63,7 @@ export function mountGallery({ engine, run, toast, getTitle, setTitle, storage }
     </section>`;
   document.body.append(dialog);
 
-  const { galleryList, galleryPut, galleryGet, galleryTrash, writeDraft } = storage;
+  const { galleryList, galleryPut, galleryGet, galleryFallback, galleryTrash, writeDraft } = storage;
   const folderInput = dialog.querySelector('#gallery-folder');
   const trashToggle = dialog.querySelector('#gallery-trash');
   const itemsList = dialog.querySelector('#gallery-items');
@@ -101,10 +101,18 @@ export function mountGallery({ engine, run, toast, getTitle, setTitle, storage }
     const saved = await galleryGet(id);
     if (!saved) throw new Error('作品不存在');
     await backup();
-    await engine.restore(saved.project);
-    setTitle(saved.project.title);
+    let project = saved.project;
+    try {
+      await engine.restore(project);
+    } catch (error) {
+      if (!saved.fallbackKey) throw error;
+      project = await galleryFallback(id);
+      if (!project) throw error;
+      await engine.restore(project);
+    }
+    setTitle(project.title);
     dialog.close();
-    toast('画夹作品已打开');
+    toast(project === saved.project ? '画夹作品已打开' : '已恢复上一份可用草稿');
   }
 
   async function moveDrawing(id, toTrash) {
