@@ -57,7 +57,13 @@ export function* paperEffectSteps(engine, callback) {
   }
   // Any unexpected concurrent edit invalidates the transaction rather than overwriting it.
   if(engine.layers.length!==before.length||engine.layers.some((l,i)=>l!==before[i]))throw Error('画面已变化，请重新应用效果。');
-  engine.layers=next;engine.history.push({bytes:[...before,...next].reduce((n,l)=>n+engine.layerPixels(l)*4,0),undo:()=>{engine.layers=before;},redo:()=>{engine.layers=next;}});engine.changed();
+  engine.restoreLayerStack(next);
+  engine.history.push({
+    bytes: [...before, ...next].reduce((n, layer) => n + engine.layerPixels(layer) * 4, 0),
+    undo: () => engine.restoreLayerStack(before),
+    redo: () => engine.restoreLayerStack(next),
+  });
+  engine.changed();
 }
 export function runPaperEffect(engine, callback) {
   const steps=paperEffectSteps(engine,callback);

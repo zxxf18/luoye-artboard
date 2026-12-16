@@ -124,6 +124,12 @@ async function checkTools(doc){
   assert(stampPanel&&stampAssets&&stampPager&&stampAssets.getBoundingClientRect().bottom<=stampPanel.getBoundingClientRect().bottom+1,'魔法袋素材卡片溢出素材区');
   assert(stampAssets.getBoundingClientRect().bottom<=stampParameters.getBoundingClientRect().top+1,'魔法袋素材卡片与参数区重叠');
   assert(inside(stampPager,stampParameters),'魔法袋翻页控件未位于参数区');
+  const heading = doc.querySelector('.classic-left > h2');
+  const stampTitle = heading.textContent;
+  firstStampAsset.click();
+  for (let i = 0; i < 100 && doc.body.hasAttribute('aria-busy'); i++) await pause(20);
+  assert(firstStampAsset.getAttribute('aria-pressed') === 'true', '魔法袋图案未选中');
+  assert(heading.textContent === stampTitle, '选择图案后魔法袋题头被覆盖');
  }
  // Switching from the fairy shelf to 图库 must clear the fairy-only size
  // control while keeping the gallery inside the normal dock height.

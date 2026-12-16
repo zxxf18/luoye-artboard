@@ -158,13 +158,13 @@ export class PaintEngine {
     return layers.reduce((count, layer) => count + (layer.sprites?.length || 0), 0);
   }
   assertSceneCapacity(planned){
+    if (planned.length > MAX_LAYERS) throw new Error(`当前版本最多支持 ${MAX_LAYERS} 个图层。`);
     if (this.sceneSpriteCount(planned) > MAX_PROJECT_SPRITES) throw new Error('一幅画最多支持 500,000 个动态图案。');
     const eraseReserve=planned.reduce((n,l)=>n+(!l.eraseMask?l.width*l.height:0),0);
     if(this.scenePixels(planned)+eraseReserve>90000000)throw new Error('图层和动画已接近内存预算，请先擦除或移走一些内容。已为橡皮保留空间。');
   }
   addLayer(name = '新的图层', canvas = makeCanvas(this.width, this.height), record = true, extra = {}) {
     this.assertSceneCapacity([...this.layers,{width:canvas.width,height:canvas.height,...extra}]);
-    if (this.layers.length >= MAX_LAYERS) throw new Error(`当前版本最多支持 ${MAX_LAYERS} 个图层。`);
     const previous = this.activeId;
     const { insertAt = this.layers.length, ...properties } = extra;
     const layer = { id: crypto.randomUUID(), name, canvas, width: canvas.width, height: canvas.height,
@@ -192,6 +192,12 @@ export class PaintEngine {
       redo: () => { this.layers = this.layers.filter(l => l.id !== layer.id); this.activeId = this.layers.at(-1).id; } });
     this.changed();
   }
+  restoreLayerStack(layers, activeId = this.activeId) {
+    // Inserts, removals and reordering splice the live list. Keep the saved
+    // order isolated while preserving the objects referenced by pixel edits.
+    this.layers = layers.slice();
+    this.activeId = activeId;
+  }
   clearAnimated(){
     this.end();const before=this.layers.slice(),previous=this.activeId;
     const removed=before.filter(l=>l.role!=='background'&&(l.sprites||l.frames?.length));if(!removed.length)return;
@@ -199,7 +205,12 @@ export class PaintEngine {
     if(!this.layers.length)this.addLayer('我的画笔',makeCanvas(this.width,this.height),false);
     this.activeId=this.layers.some(l=>l.id===previous)?previous:this.layers.at(-1).id;
     const after=this.layers.slice(),active=this.activeId;
-    this.history.push({bytes:this.scenePixels(removed)*4,undo:()=>{this.layers=before;this.activeId=previous;},redo:()=>{this.layers=after;this.activeId=active;}});this.changed();
+    this.history.push({
+      bytes: this.scenePixels(removed) * 4,
+      undo: () => this.restoreLayerStack(before, previous),
+      redo: () => this.restoreLayerStack(after, active),
+    });
+    this.changed();
   }
   reorder(delta) {
     const layer = this.active, from = this.layers.indexOf(layer), to = from + delta;
@@ -327,7 +338,8 @@ export class PaintEngine {
    * go stale mid-stroke).
    */
   scenePrefixFor(hasPlayingDynamic, gestureLayer = null) {
-    if (!hasPlayingDynamic) return null;
+    // Paper erases and warps edit multiple layers, including the prefix.
+    if (!hasPlayingDynamic || this.gesture?.targets) return null;
     let first = -1;
     for (let index = 0; index < this.layers.length; index++) {
       if (hasVisibleAnimation(this.layers[index])) { first = index; break; }
@@ -423,9 +435,9 @@ export class PaintEngine {
       redo: () => { for (const t of tiles.values()) context.putImageData(t.after, t.x, t.y); } });
   }
   begin(point, options) {
-    let layer = this.active;
-    // 去掉刮刮画后仍停在刮刮画工具上：下一次落笔先重新盖一层，
-    // 避免刮刮画笔直接画（擦）到普通画面图层上。
+    const layer = this.active;
+    // Scratch strokes use destination-out and must never target the artwork.
+    if (options.tool === 'scratch' && layer?.role !== 'scratch') return;
     if (!layer?.visible) throw new Error('先显示当前图层，或选择另一个图层。');
     if ((layer.frames?.length || layer.sprites) && options.tool !== 'move') throw new Error('动画图层请用移动工具编辑；绘画时新建一个图层。');
     const local = toLayerPoint(point, layer);
@@ -664,8 +676,8 @@ export class PaintEngine {
       this.activeId = this.layers.find(layer => layer.id === previous)?.id || this.layers.at(-1).id;
       const after = this.layers.slice(), active = this.activeId;
       this.history.push({ bytes: [...before.filter(layer => !after.includes(layer)), background].reduce((n, layer) => n + layer.width * layer.height * 4, 0),
-        undo: () => { this.layers = before.slice(); this.activeId = previous; },
-        redo: () => { this.layers = after.slice(); this.activeId = active; } });
+        undo: () => this.restoreLayerStack(before, previous),
+        redo: () => this.restoreLayerStack(after, active) });
       this.changed(); return background;
   }
   isReusableDrawingLayer(layer) {

@@ -273,7 +273,11 @@ class MainActivity : Activity() {
                     "exit" -> finishApproved()
                     "cancel" -> closeInFlight = false
                     "save" -> {
-                        val project = value.getJSONObject("payload").toString().toByteArray(StandardCharsets.UTF_8)
+                        // The close snapshot also carries a preview and draft metadata.
+                        // A .luoyex file contains just the editable project.
+                        val project = value.getJSONObject("payload").getJSONObject("project")
+                            .toString().toByteArray(StandardCharsets.UTF_8)
+                        if (project.size > MAX_PROJECT_BYTES) throw IOException("工程超过当前支持的 128 MiB 上限。")
                         pendingSave = PendingSave(null, "我的画.luoyex", "application/json", project, closeAfter = true)
                         launchSave(pendingSave!!)
                     }
@@ -315,7 +319,9 @@ class MainActivity : Activity() {
         // Android may reclaim the WebView process while the app is backgrounded.
         // The page owns the transactional draft/recording flush, so trigger it
         // without blocking the Activity lifecycle callback.
-        if (::webView.isInitialized) {
+        // Never recreate a discarded draft during finish(). The Save & Exit
+        // file picker also follows an already completed page flush.
+        if (::webView.isInitialized && !isFinishing && pendingSave?.closeAfter != true) {
             webView.evaluateJavascript(
                 "(window.LUOYEFlushBeforeClose?.() ?? Promise.resolve()).catch(()=>{})",
                 null,
@@ -373,6 +379,7 @@ class MainActivity : Activity() {
     companion object {
         private const val REQUEST_OPEN = 4101
         private const val REQUEST_SAVE = 4102
+        private const val MAX_PROJECT_BYTES = 128L * 1024 * 1024
         private const val MAX_FILE_BYTES = 180L * 1024 * 1024
         private const val FULLSCREEN_FLAGS =
             View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or

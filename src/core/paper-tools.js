@@ -23,7 +23,7 @@ export function beginPaperErase(engine, point, options) {
   // after this gesture actually intersects the layer. A paper eraser spans
   // the scene, so eager allocation scales with every visible layer even for a
   // small local stroke.
-  const targets=editable.map(layer=>({layer,before:layer.eraseMask,canvas:null,tiles:new Map(),last:toLayerPoint(point,layer)}));
+  const targets=editable.map(layer=>({layer,before:layer.eraseMask,canvas:null,last:toLayerPoint(point,layer)}));
   engine.gesture={kind:'paper-erase',targets,options,start:point,end:point};
   updatePaperErase(engine,point);
 }
@@ -42,39 +42,47 @@ export function updatePaperErase(engine,point) {
     t.last=next;
     if(bounds.width<=0||bounds.height<=0||bounds.x+bounds.width<=0||bounds.y+bounds.height<=0||bounds.x>=layer.width||bounds.y>=layer.height)continue;
     materializeEraseMask(t);layer.canvas=t.canvas;
-    engine.captureTiles(layer,bounds,t.tiles);
+    // Undo swaps whole masks. Save pixels only to clip this stroke to a selection.
+    const selection = engine.layerMask(layer);
+    if (selection) engine.captureTiles(layer, bounds, t.tiles ??= new Map());
     if(g.options.eraserMode==='shape'){
       gBrush.shapeStarted=t.shapeStarted;gBrush.shapeTravel=t.shapeTravel;
       shapeEraserSegment(t.canvas.getContext('2d'),gBrush,previous,next);
       t.shapeStarted=gBrush.shapeStarted;t.shapeTravel=gBrush.shapeTravel;
     }else brushSegment(t.canvas.getContext('2d'),gBrush,previous,next);
-    engine.maskTiles(layer,t.tiles,engine.layerMask(layer),bounds);
+    if (selection) engine.maskTiles(layer, t.tiles, selection, bounds);
   }
   engine.render();
 }
 export function endPaperErase(engine,cancel) {
   const g=engine.gesture;
-  if(g.options.eraserMode==='rect'&&!cancel){
+  const left = Math.min(g.start.x, g.end.x), right = Math.max(g.start.x, g.end.x);
+  const top = Math.min(g.start.y, g.end.y), bottom = Math.max(g.start.y, g.end.y);
+  const rectangle = g.options.eraserMode === 'rect' && !cancel && left < right && top < bottom;
+  if (rectangle) {
     for(const t of g.targets){
       const layer={...t.layer,canvas:t.canvas};
       const halfWidth=layer.width*layer.scale/2,halfHeight=layer.height*layer.scale/2,angle=layer.rotation*Math.PI/180;
       const radiusX=Math.abs(Math.cos(angle))*halfWidth+Math.abs(Math.sin(angle))*halfHeight;
       const radiusY=Math.abs(Math.sin(angle))*halfWidth+Math.abs(Math.cos(angle))*halfHeight;
-      const left=Math.min(g.start.x,g.end.x),right=Math.max(g.start.x,g.end.x),top=Math.min(g.start.y,g.end.y),bottom=Math.max(g.start.y,g.end.y);
       if(layer.x+radiusX<=left||layer.x-radiusX>=right||layer.y+radiusY<=top||layer.y-radiusY>=bottom)continue;
       materializeEraseMask(t);layer.canvas=t.canvas;
       const ctx=t.canvas.getContext('2d');
-      engine.captureTiles(layer,{x:0,y:0,width:layer.width,height:layer.height},t.tiles);
+      const selection = engine.layerMask(layer);
+      const tiles = selection && new Map();
+      if (selection) engine.captureTiles(layer, {x:0,y:0,width:layer.width,height:layer.height}, tiles);
       // Map a rectangle on the paper to each rotated/scaled layer.
       ctx.save();ctx.translate(layer.width/2,layer.height/2);ctx.scale((layer.flipX?-1:1)/layer.scale,(layer.flipY?-1:1)/layer.scale);ctx.rotate(-layer.rotation*Math.PI/180);ctx.translate(-layer.x,-layer.y);
-      ctx.globalCompositeOperation='destination-out';ctx.fillRect(Math.min(g.start.x,g.end.x),Math.min(g.start.y,g.end.y),Math.abs(g.end.x-g.start.x),Math.abs(g.end.y-g.start.y));ctx.restore();engine.maskTiles(layer,t.tiles);
+      ctx.globalCompositeOperation='destination-out';ctx.fillRect(left,top,right-left,bottom-top);ctx.restore();
+      if (selection) engine.maskTiles(layer, tiles, selection);
     }
   }
-  const modified=g.targets.filter(t=>t.tiles.size);
+  // Only the old and new masks survive the gesture. Leave selection tiles
+  // and untouched layers out of the history entry.
+  const modified = g.targets.filter(t => t.canvas).map(({ layer, before, canvas }) => ({ layer, before, canvas }));
   // A fully covered animated stamp has no visible pixels left. Remove that
   // instance as well as masking partial overlaps, so erasing frees capacity.
-  if(!cancel&&g.options.eraserMode==='rect'&&!engine.selectionCanvas){
-    const left=Math.min(g.start.x,g.end.x),right=Math.max(g.start.x,g.end.x),top=Math.min(g.start.y,g.end.y),bottom=Math.max(g.start.y,g.end.y);
+  if (rectangle && !engine.selectionCanvas) {
     for(const t of modified)if(t.layer.sprites){
       const l=t.layer,angle=l.rotation*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle);
       t.beforeSprites=l.sprites;t.afterSprites=l.sprites.filter(item=>{
@@ -83,10 +91,22 @@ export function endPaperErase(engine,cancel) {
       });l.sprites=t.afterSprites;
     }
   }
-  const restore=()=>{for(const t of g.targets){t.layer.eraseMask=t.before;if(t.beforeSprites)t.layer.sprites=t.beforeSprites;}};
-  if(cancel)restore();else{
-    for(const t of g.targets)if(!t.tiles.size)t.layer.eraseMask=t.before;
-    if(modified.length)engine.history.push({bytes:modified.reduce((n,t)=>n+t.canvas.width*t.canvas.height*4+(t.beforeSprites?.length||0)*48,0),undo:restore,redo:()=>{for(const t of modified){t.layer.eraseMask=t.canvas;if(t.afterSprites)t.layer.sprites=t.afterSprites;}}});
+  const undo = () => {
+    for (const t of modified) {
+      t.layer.eraseMask = t.before;
+      if (t.beforeSprites) t.layer.sprites = t.beforeSprites;
+    }
+  };
+  if (cancel) undo();
+  else if (modified.length) {
+    const bytes = modified.reduce((n, t) => n + t.canvas.width * t.canvas.height * 4 + (t.beforeSprites?.length || 0) * 48, 0);
+    const redo = () => {
+      for (const t of modified) {
+        t.layer.eraseMask = t.canvas;
+        if (t.afterSprites) t.layer.sprites = t.afterSprites;
+      }
+    };
+    engine.history.push({ bytes, undo, redo });
   }
   engine.gesture=null;engine.changed();
 }

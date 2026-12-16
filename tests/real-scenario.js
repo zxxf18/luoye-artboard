@@ -293,7 +293,7 @@ try {
   let recoveredDraftTitle;
   for (let attempt = 0; attempt < 30 && recoveredDraftTitle !== draftTitle; attempt++) {
     await pause(100);
-    recoveredDraftTitle = (await readDraftsForRecovery())[0]?.title;
+    recoveredDraftTitle = (await readDraftsForRecovery({ includeActive: true }))[0]?.title;
   }
   check(recoveredDraftTitle === draftTitle, '画夹自动备份后继续编辑仍可自动保存草稿');
 

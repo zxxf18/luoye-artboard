@@ -9,12 +9,12 @@ COPY src ./src
 COPY tools ./tools
 COPY LICENSE ./LICENSE
 
-RUN npm run build -- --store && npm run build:web:offline -- --store
+RUN node tools/build-docker.mjs
 
 FROM nginx:1.27-alpine AS runtime
 COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
-COPY --from=build /workspace/dist/ /usr/share/nginx/html/
-COPY --from=build /workspace/build/offline/ /usr/share/nginx/html/offline/
+# A single COPY preserves hard links between the online and offline trees.
+COPY --from=build /workspace/build/client/docker/ /usr/share/nginx/html/
 
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \

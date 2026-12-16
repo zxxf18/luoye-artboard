@@ -1,6 +1,7 @@
 import { runPaperEffect } from './animated-effects.js';
 import { PaintEngine, makeCanvas, loadImage } from './engine.js';
-import { closedFloodFill, toLayerPoint } from './core.js';
+import { toLayerPoint } from './core.js';
+import { closedRegionMask, paintConnectedRegion, paintRegion } from './regions.js';
 import { regionMask, combineMasks, blendMasked, applyEffect, rgb } from './pixels.js';
 import { shapePath } from './geometry.js';
 
@@ -171,8 +172,15 @@ export class EditorEngine extends PaintEngine {
     const before=this.layers.slice(),activeId=this.activeId,c=this.layerOnPaper(bottom),ctx=c.getContext('2d');ctx.globalAlpha=layer.opacity;this.transform(ctx,layer);this.drawLayer(ctx,layer);
     const merged={...bottom,canvas:c,width:this.width,height:this.height,x:this.width/2,y:this.height/2,scale:1,rotation:0,flipX:false,flipY:false,opacity:1,visible:true};
     delete merged.eraseMask;
-    const after=[merged,...this.layers.slice(1).filter(l=>l!==layer)];this.layers=after;this.activeId=merged.id;
-    this.history.push({bytes:(c.width*c.height+bottom.width*bottom.height+layer.width*layer.height)*4,undo:()=>{this.layers=before;this.activeId=activeId;},redo:()=>{this.layers=after;this.activeId=merged.id;}});this.changed();
+    const after = [merged, ...before.slice(1).filter(l => l !== layer)];
+    const redo = () => this.restoreLayerStack(after, merged.id);
+    redo();
+    this.history.push({
+      bytes: (c.width * c.height + bottom.width * bottom.height + layer.width * layer.height) * 4,
+      undo: () => this.restoreLayerStack(before, activeId),
+      redo,
+    });
+    this.changed();
   }
   freezeAnimation(){
     const layer=this.active;if(!layer.frames?.length&&!layer.sprites)return;
@@ -206,22 +214,30 @@ export class EditorEngine extends PaintEngine {
   drawShape(ctx,g){const o=g.options,paint=o.fillSource==='texture'&&this.paintTexture?ctx.createPattern(this.paintTexture.canvas,'repeat'):o.color;ctx.strokeStyle=paint;ctx.fillStyle=paint;ctx.lineWidth=o.size/g.layer.scale;ctx.globalAlpha*=o.opacity;ctx.lineCap='round';ctx.setLineDash(o.dashed?[ctx.lineWidth*3,ctx.lineWidth*2]:[]);const path=shapePath(o.tool,g.start,g.end,g.points);if(o.filled&&!['line','bezier'].includes(o.tool))ctx.fill(path);else ctx.stroke(path);}
   fillAt(point,options,end=point){
     const layer=this.active,start=toLayerPoint(point,layer),finish=toLayerPoint(end,layer),mode=options.fillMode||'region';
-    const composite=this.paperMode?makeCanvas(this.width,this.height):null;if(composite)this.paint(composite.getContext('2d'));
+    const needsBoundary = mode === 'closed' || mode.startsWith('region');
+    const composite = this.paperMode && needsBoundary ? makeCanvas(this.width, this.height) : null;
+    if (composite) this.paint(composite.getContext('2d'));
     const color=rgb(options.color||'#285b49'),background=rgb(options.background||'#ffffff'),alpha=Math.round((options.opacity??1)*255);
-    if(mode==='closed'){
-      const sourceCanvas=composite||layer.canvas,sourceImage=sourceCanvas.getContext('2d').getImageData(0,0,sourceCanvas.width,sourceCanvas.height),source=sourceImage.data;
-      const sx=Math.floor(start.x),sy=Math.floor(start.y);
-      if(sx<0||sy<0||sx>=sourceImage.width||sy>=sourceImage.height)return {count:0};
-      const seed=(sy*sourceImage.width+sx)*4,target=source.slice(seed,seed+4),marker=[target[0]^255,target[1]^255,target[2]^255,255],probe=new Uint8ClampedArray(source);
-      const result=closedFloodFill(probe,sourceImage.width,sourceImage.height,sx,sy,marker,options.tolerance??20,{maxGap:Math.max(1,Math.min(8,Math.round((options.size||12)/6)))});
-      if(result.open)this.notice?.('边界缺口太大，已停止填色，避免涂到画纸外。');
-      if(result.count&&!result.open)this.mutatePixels((data,w,h)=>{for(let n=0;n<w*h&&n*4<source.length;n++){const p=n*4;if(probe[p]!==source[p]||probe[p+1]!==source[p+1]||probe[p+2]!==source[p+2]||probe[p+3]!==source[p+3]){data[p]=color[0];data[p+1]=color[1];data[p+2]=color[2];data[p+3]=alpha;}}return data;});
+    if (mode === 'closed') {
+      const canvas = composite || layer.canvas;
+      const { width, height } = canvas;
+      const source = canvas.getContext('2d').getImageData(0, 0, width, height).data;
+      const maxGap = Math.max(1, Math.min(8, Math.round((options.size || 12) / 6)));
+      const { mask, ...result } = closedRegionMask(source, width, height, start.x, start.y, options.tolerance ?? 20, { maxGap });
+      if (result.open) this.notice?.('边界缺口太大，已停止填色，避免涂到画纸外。');
+      if (result.count) this.mutatePixels(data => paintRegion(data, mask, [...color, alpha]));
       return result;
     }
     this.mutatePixels((data,w,h)=>{
-      const selected=mode.startsWith('region')?regionMask(composite?composite.getContext('2d').getImageData(0,0,w,h).data:data,w,h,start.x,start.y,options.tolerance??20):null;
+      const texture = options.fillSource === 'texture' ? this.paintTexture : null;
+      const source = composite ? composite.getContext('2d').getImageData(0, 0, w, h).data : data;
+      const tolerance = options.tolerance ?? 20;
+      if (mode === 'region' && !texture && !options.gradient) {
+        paintConnectedRegion(source, data, w, h, start.x, start.y, [...color, alpha], tolerance);
+        return data;
+      }
+      const selected = mode.startsWith('region') ? regionMask(source, w, h, start.x, start.y, tolerance) : null;
       const dx=finish.x-start.x,dy=finish.y-start.y,length=dx*dx+dy*dy;
-      const texture=options.fillSource==='texture'?this.paintTexture:null;
       for(let y=0;y<h;y++)for(let x=0;x<w;x++){
         const n=y*w+x;if(selected&&!selected[n])continue;
         if(mode==='rect'&&(x<Math.min(start.x,finish.x)||x>Math.max(start.x,finish.x)||y<Math.min(start.y,finish.y)||y>Math.max(start.y,finish.y)))continue;

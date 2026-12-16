@@ -48,6 +48,27 @@ await check('带选区变换的图层保存重开，编辑像素一致',async()=
  editor.active.scale=.8;editor.active.rotation=15;const saved=await editor.serialize('完整编辑');const before=editor.active.canvas.toDataURL();
  await editor.restore(saved);assert(editor.active.canvas.toDataURL()===before&&editor.active.rotation===15,'工程往返失败');assert(editor.selection===null,'旧选区没有清理');
 });
+await check('不出界填色使用整张画纸的轮廓，保留选区外和缺口处的像素', () => {
+  const engine = new DrawingEngine(makeCanvas(32, 32), () => {});
+  clearInterval(engine.animationTimer);
+  engine.reset(32, 32);
+  engine.paperMode = true;
+  const outline = engine.active.canvas.getContext('2d');
+  outline.fillRect(4, 4, 24, 24);
+  outline.clearRect(5, 5, 22, 22);
+  outline.clearRect(10, 4, 1, 1);
+  const target = engine.addLayer('填色').canvas;
+  engine.selectShape('rect', { x: 0, y: 0 }, { x: 16, y: 32 });
+  const result = engine.fillAt({ x: 8, y: 8 }, { fillMode: 'closed', color: '#ff0000', size: 12, tolerance: 0 });
+  assert(result.count > 0 && result.bridged === 1, '未闭合缺口');
+  assert(eq(pixel(target, 8, 8), [255, 0, 0, 255]), '内部没有填色');
+  for (const [x, y] of [[10, 4], [4, 8], [2, 8], [20, 8]]) assert(pixel(target, x, y)[3] === 0, '填色越界');
+  const filled = target.toDataURL();
+  engine.undo();
+  assert(pixel(target, 8, 8)[3] === 0, '撤销没有清空填色');
+  engine.redo();
+  assert(target.toDataURL() === filled, '重做不一致');
+});
 await check('九类笔具有不同笔迹，随机笔触可重现，直线笔和软橡皮可撤销',()=>{
  const images=new Set();for(const brush of ['pencil','spray','watercolor','brush','marker','crayon','chalk','tube','effect']){editor.reset(64,64);editor.begin({x:8,y:32},{tool:'pen',brush,size:16,ratio:.7,opacity:1,color:'#ff0000',seed:9});editor.update({x:56,y:32});editor.end();images.add(editor.active.canvas.toDataURL());}
  assert(images.size===9,'笔种输出没有差异');
@@ -67,6 +88,32 @@ await check('多边形与 Bezier 可以取消和确认；清空整层不受选�
  editor.selectShape('rect',{x:0,y:0},{x:4,y:4});editor.clearLayer();assert(pixel(editor.active.canvas,20,8)[3]===0,'整层清空被选区限制');editor.undo();assert(pixel(editor.active.canvas,20,8)[3]===255,'整层清空撤销失败');
  editor.reset(32,32);const curve=[{x:4,y:24},{x:4,y:4},{x:28,y:4},{x:28,y:24}];for(const point of curve)editor.addVertex(point,{...o,tool:'bezier',filled:false});editor.finishPath();assert(pixel(editor.active.canvas,16,9)[3]>0,'Bezier 曲线未生成');editor.undo();assert(pixel(editor.active.canvas,16,9)[3]===0,'Bezier 撤销失败');
  for(const point of curve)editor.addVertex(point,{...o,tool:'select-bezier'});editor.finishPath();assert(editor.selection[16*32+16]===255&&editor.selection[0]===0,'Bezier 选区错误');
+});
+await check('移除刮刮画后再次落笔不会误擦原作，录像能逐像素回放', async () => {
+  const engine = new DrawingEngine(makeCanvas(32, 32), () => {});
+  clearInterval(engine.animationTimer);
+  engine.reset(32, 32);
+  engine.paperMode = true;
+  const artwork = engine.active.canvas;
+  const ctx = artwork.getContext('2d');
+  ctx.fillStyle = '#008080';
+  ctx.fillRect(0, 0, 32, 32);
+  const original = artwork.toDataURL();
+  const recorder = new Recorder(engine);
+  await recorder.start(0, '刮刮画');
+  engine.prepareScratchCard();
+  engine.setScratchStyle({ color: '#123456', secondaryColor: '' });
+  engine.removeScratchCard();
+  engine.begin({ x: 8, y: 8 }, { tool: 'scratch', size: 8, opacity: 1 });
+  engine.update({ x: 24, y: 24 });
+  engine.end();
+  recorder.stop();
+  assert(artwork.toDataURL() === original, '原作被刮笔擦除');
+  assert(pixel(engine.active.canvas, 16, 16)[3] === 0, '没有刮开新覆盖层');
+  recorder.import(JSON.parse(JSON.stringify(recorder.export())));
+  const output = makeCanvas(32, 32);
+  await recorder.replay(0, Infinity, output);
+  assert(output.toDataURL() === engine.exportPNG(), '回放与刮刮画不一致');
 });
 await check('五段命令录像重现笔迹、素材、暗房与图层变换，改色不污染原作',async()=>{
  editor.reset(64,64);const rec=new Recorder(editor);await rec.start(0,'录像测试');

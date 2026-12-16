@@ -48,3 +48,16 @@ test('gallery metadata never carries the full project payload', () => {
   assert.equal(metadata.title, project.title);
   assert.equal(metadata.storageVersion, DRAFT_STORAGE_VERSION);
 });
+
+test('file import recognizes previous Android close payloads without accepting them as projects', async () => {
+  const { projectFromFile } = await import('../src/core/storage-format.js');
+  const { validateProject } = await import('../src/core/core.js');
+  const project = { format: 'luoye-studio', title: '旧手机画的鱼', version: 3 };
+  const old = { sessionId: 'old', revision: 1, png: 'data:image/png;base64,aA==', project };
+  assert.equal(projectFromFile(project), project);
+  assert.equal(projectFromFile(old), project);
+  assert.throws(() => validateProject(projectFromFile(old)), /版本|工程/);
+  for (const raw of [{ ...old, format: 'unsupported' }, { ...old, revision: null }, { project }, null]) {
+    assert.equal(projectFromFile(raw), raw);
+  }
+});

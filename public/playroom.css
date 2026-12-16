@@ -153,8 +153,17 @@
 .playroom #selection-reset{background:#ffe0a2;border-color:#b46f38;font-size:13px}
 .playroom #selection-reset span{text-align:left}
 
-/* Direct paper controls: two mutually exclusive illustrated stroke buttons. */
-#toast{display:none!important}
+.playroom #toast:not(.visible) { display: none; }
+.playroom #toast.visible {
+  width: max-content;
+  max-width: min(90vw, 36em);
+  padding: 8px 14px;
+  background: var(--theme-panel, var(--paper));
+  border-color: var(--theme-border, var(--line));
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
 
 #library-groups{display:none}
 .playroom.library-open #library-groups:not(:empty){display:flex;flex-direction:column;gap:7px;min-height:0;overflow:auto;flex:1}
@@ -1245,6 +1254,11 @@
     width: auto;
     overflow-x: auto;
     overflow-y: hidden;
+    gap: 5px;
+  }
+  .playroom[data-mobile-panel="brushes"] .classic-left .fairy-modes {
+    display: flex;
+    flex: none;
     gap: 5px;
   }
   .playroom[data-mobile-panel="brushes"] .classic-left .subtool-card {
@@ -2857,6 +2871,7 @@
 .playroom #gallery-close {
   flex: none;
   inline-size: 44px;
+  min-height: 44px;
   padding: 0;
   font-size: 24px;
   line-height: 1;
@@ -2895,12 +2910,56 @@
   font-size: 1em;
 }
 .playroom .gallery-list-heading label {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
   gap: 6px;
   margin: 0;
 }
 .playroom #gallery-trash {
   flex: none;
   margin: 0;
+  width: 22px;
+  height: 22px;
+}
+.playroom .gallery-feedback {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+.playroom .gallery-feedback[data-state="success"],
+.playroom .gallery-feedback[data-state="error"] {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 6px 10px;
+  margin-block: 4px 8px;
+  border: 1px solid var(--theme-accent);
+  border-radius: 12px;
+  background: var(--theme-surface);
+  color: var(--theme-strong);
+}
+.playroom .gallery-feedback[data-state="success"]::before {
+  content: '✓';
+}
+.playroom .gallery-feedback[data-state="error"]::before {
+  content: '!';
+  font-weight: bold;
+}
+.playroom #gallery-status {
+  flex: 1 1 8em;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.playroom #gallery-undo {
+  min-height: 44px;
+  gap: 6px;
+}
+.playroom #gallery-undo .playful-icon {
+  width: 24px;
+  height: 24px;
+  flex: none;
 }
 .playroom #gallery-dialog .gallery-empty,
 .playroom .gallery-card {
@@ -2928,13 +2987,26 @@
   gap: 10px;
   overflow-wrap: anywhere;
 }
-.playroom .gallery-card img {
-  display: block;
+.playroom .gallery-card:focus-within {
+  outline: 2px solid var(--theme-accent);
+  outline-offset: -2px;
+}
+.playroom .gallery-preview {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--theme-surface, var(--white));
+}
+.playroom .gallery-preview img {
   inline-size: 100%;
   aspect-ratio: 4 / 3;
   object-fit: contain;
-  border-radius: 8px;
-  background: var(--theme-surface, var(--white));
+}
+.playroom .gallery-preview .playful-icon {
+  width: 50%;
+  height: auto;
 }
 .playroom .gallery-card small,
 .playroom .gallery-card-actions {
@@ -2949,6 +3021,7 @@
   margin-top: 6px;
 }
 .playroom .gallery-card-actions button {
+  min-height: 44px;
   padding-inline: 10px;
 }
 .playroom[data-theme] .theme-dialog {

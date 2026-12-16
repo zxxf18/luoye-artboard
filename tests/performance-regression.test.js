@@ -117,3 +117,22 @@ test('弹窗背景不再使用 backdrop-filter 模糊', () => {
     assert.doesNotMatch(read(file), /backdrop-filter:\s*blur/, `${file} 不应保留模糊滤镜`);
   }
 });
+
+test('纸面橡皮和变形跨层编辑时逐帧重绘动画下方的内容', () => {
+  const frame = new CanvasDouble(20, 20);
+  engine.addLayer('动画', frame, false, { frames: [frame], frameDuration: 120 });
+  try {
+    assert.ok(engine.scenePrefixFor(true));
+    for (const kind of ['paper-erase', 'paper-warp']) {
+      engine.gesture = { kind, targets: engine.layers.map(layer => ({ layer })) };
+      assert.equal(engine.scenePrefixFor(true), null);
+    }
+    engine.gesture = null;
+    assert.ok(engine.scenePrefixFor(true));
+  } finally {
+    engine.gesture = null;
+    engine.layers.pop();
+    engine.activeId = engine.layers[0].id;
+    engine.changed();
+  }
+});

@@ -188,6 +188,43 @@ function checkLibraryDrawer(doc) {
   if (instruction && visible(instruction)) { assert(inside(instruction, library), '素材提示超出图库'); noOverlap([...instruction.children], '素材提示内容'); }
   assertScrollReachable(library, library.querySelector('.panel-heading'), assets.at(-1), '图库内容');
 }
+async function checkPenReturn(doc) {
+  const painting = doc.getElementById('painting');
+  const focus = doc.querySelector('.mobile-focus-command');
+  const size = doc.getElementById('size'), opacity = doc.getElementById('opacity');
+  size.value = '12';
+  opacity.value = '74';
+  await clickPanel(doc, 'tools');
+  doc.querySelector('.tool-button[data-tool="stamp"]').click();
+  assert(doc.body.dataset.mobilePanel === 'library' && size.value === '160', '魔法袋没有使用自己的图案大小');
+  focus.click();
+  assert(doc.body.dataset.mobilePanel === 'focus' && painting.dataset.tool === 'stamp', '收起魔法袋误切换了工具');
+  assert(focus.dataset.action === 'return-pen', '缺少回画笔入口');
+  await clickPanel(doc, 'brushes');
+  const animated = doc.querySelector('.fairy-modes .subtool-card:last-child');
+  assert(visible(animated), '印章子工具中找不到会动图案');
+  animated.click();
+  await pause(40);
+  assert(doc.body.dataset.mobilePanel === 'library', '切换会动图案后未打开素材抽屉');
+  const library = assertDrawerFrame(doc, 'library');
+  assert(visible(library.querySelector('#library-groups [data-fairy-mode="dynamic"][aria-pressed="true"]')), '会动图案未选中');
+  assert(visible(library.querySelector('#asset-grid .asset')), '会动图案卡片被抽屉隐藏');
+  focus.click();
+  assert(focus.dataset.action === 'return-pen' && painting.dataset.tool === 'stamp', '收起会动图案后工具不正确');
+  opacity.value = '42';
+  focus.click();
+  await pause(40);
+  assert(painting.dataset.tool === 'pen' && size.value === '12' && opacity.value === '74', '回画笔没有恢复原来的笔尖和透明度');
+
+  // New paper and recovery both activate mode-board while the shell is busy.
+  for (const panel of ['brushes', 'library']) {
+    await clickPanel(doc, panel);
+    doc.getElementById('mode-board').click();
+    await pause(40);
+    assert(doc.body.dataset.mobilePanel === 'focus' && !visible(doc.querySelector('.mobile-scrim')), '返回画纸后抽屉仍盖着画布');
+    assert(!doc.body.classList.contains('library-open'), '返回画纸后仍保留图库打开标记');
+  }
+}
 function checkAssistDialog(doc) {
   const open = doc.querySelector('#assist-open');
   assert(open && visible(open), '辅助入口不可见');
@@ -229,6 +266,7 @@ async function runCase(width, height) {
     await pause(40);
     assert(doc.body.dataset.mobilePanel === 'focus', `${panel} 抽屉关闭后未回到画布`);
   }
+  await checkPenReturn(doc);
   checkAssistDialog(doc);
   return { width, height, viewport: { width: Math.round(rect(viewport).width), height: Math.round(rect(viewport).height) } };
 }

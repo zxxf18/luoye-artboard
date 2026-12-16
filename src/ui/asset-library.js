@@ -1,0 +1,239 @@
+import { loadImage } from '../core/engine.js';
+import { playfulIcon } from './playful-icons.js';
+
+const assetCategories = [
+  ['background', '彩色背景', 'forest'], ['sticker', '小伙伴', 'friend'],
+  ['coloring', '涂色本', 'pen'], ['animation', '动画', 'butterfly'],
+  ['frame', '相框', 'select'], ['paper', '纸样', 'paper'],
+];
+const fairyModes = [
+  ['single', '单张图案', 'stamp'], ['static', '组合图案', 'friend'], ['dynamic', '会动图案', 'butterfly'],
+];
+const collectionNames = {
+  'bg-space': '太空', 'bg-countryside': '田园', 'bg-underwater': '海底', 'bg-city': '城市',
+  'bg-farm': '农场', 'bg-forest': '森林', 'bg-rivers': '河湖', 'bg-ocean': '海洋',
+  'bg-animals': '动物', 'bg-weather': '天气', 'bg-road': '道路', 'bg-mall': '商场',
+  'bg-outdoor-play': '室外', 'bg-indoor-play': '室内', 'bg-sports-pool': '健身', 'bg-school': '学校',
+  vehicles: '交通工具', 'road-signs': '交通标志', frame: '相框', paper: '纸样', texture: '纹理',
+  role0: '动物', role1: '海洋动物', role2: '飞鸟', role3: '植物', role4: '人物', role5: '物品', role6: '工具',
+  anim0: '陆地动物', anim1: '海洋动物', anim2: '飞鸟', anim3: '人物', anim4: '物品与天气',
+};
+const collectionCoverIds = { 'road-signs': 'road-sign-v178-sign-crosswalk', role3: 'role3-60' };
+
+function libraryPageSize() {
+  const width = document.querySelector('.studio')?.clientWidth || 600;
+  const cardWidth = Math.max(110, Math.min(184, window.innerWidth * .075));
+  return Math.max(3, Math.floor((width - 24) / cardWidth));
+}
+
+function librarySection(catalog, category, mode) {
+  const all = catalog.filter(asset => category === 'coloring' ? asset.coloring :
+    asset.category === category && !asset.coloring && (category !== 'fairy' || asset.fairyMode === mode));
+  const collections = new Map();
+  for (const asset of all) {
+    if (!collections.has(asset.collection)) collections.set(asset.collection, []);
+    collections.get(asset.collection).push(asset);
+  }
+  return { all, collections };
+}
+
+function assetThumbnail(asset) {
+  const img = document.createElement('img');
+  img.alt = '';
+  img.loading = 'lazy';
+  img.decoding = 'async';
+  img.src = asset.thumbnail || asset.src;
+  return img;
+}
+
+function libraryButton(label, picture, onClick) {
+  const button = document.createElement('button');
+  button.innerHTML = playfulIcon(picture) + '<span>' + label + '</span>';
+  button.onclick = onClick;
+  return button;
+}
+
+function markLibraryChoice(container, key, value) {
+  for (const button of container.children) {
+    const pressed = String(button.dataset[key] === value);
+    if (button.getAttribute('aria-pressed') !== pressed) button.setAttribute('aria-pressed', pressed);
+  }
+}
+
+function createLibraryControls(turnPage) {
+  const pager = document.createElement('div');
+  pager.id = 'library-pagination';
+  const previous = libraryButton('上一页', 'undo', () => turnPage(-1));
+  const next = libraryButton('下一页', 'redo', () => turnPage(1));
+  previous.setAttribute('aria-label', '上一页');
+  next.setAttribute('aria-label', '下一页');
+  const count = document.createElement('span');
+  pager.append(previous, count, next);
+  const instruction = document.createElement('div');
+  instruction.id = 'library-instruction';
+  document.querySelector('.classic-parameters').append(pager, instruction);
+
+  let instructionCategory;
+  return function update(page, pages, total, category) {
+    previous.disabled = page === 0;
+    next.disabled = page === pages - 1;
+    count.textContent = `${page + 1} / ${pages} · ${total} 个`;
+    document.getElementById('asset-count').textContent = `${total} 个灵感`;
+    if (instructionCategory === category) return;
+    instructionCategory = category;
+    const [picture, hint] = category === 'coloring' ? ['fill', '拿起油漆桶，给小故事涂上颜色'] :
+      category === 'fairy' ? ['stamp', '选好图案，拖一拖就能连续画'] : ['forest', '选一个喜欢的图案，放进你的画里'];
+    instruction.innerHTML = playfulIcon(picture) + '<span>' + hint + '</span>';
+  };
+}
+
+export function mountAssetLibrary({ catalog, engine, run, setTool, toast }) {
+  const categories = document.getElementById('categories');
+  const groups = document.getElementById('library-groups');
+  const grid = document.getElementById('asset-grid');
+  const sections = new Map();
+  const fairyCache = new Map();
+  let selectedAssetId = '';
+  let gallery = { category: 'background', collection: '', page: 0 };
+  let current, updateControls, resizeTimer;
+
+  async function fairyGroups(asset) {
+    if (fairyCache.has(asset.id)) return fairyCache.get(asset.id);
+    const decoded = await Promise.all(asset.fairyGroups.map(async group => ({
+      ...group, frames: await Promise.all(group.frames.map(loadImage)),
+    })));
+    fairyCache.set(asset.id, decoded);
+    if (fairyCache.size > 2) fairyCache.delete(fairyCache.keys().next().value);
+    return decoded;
+  }
+
+  function selectAsset(id) {
+    selectedAssetId = id;
+    markLibraryChoice(grid, 'assetId', id);
+  }
+
+  async function addAsset(asset) {
+    engine.end();
+    if (asset.fairyGroups) {
+      engine.setFairyGroups(await fairyGroups(asset), asset.fairyMode, asset.fairyBehavior);
+      engine.stampName = asset.name;
+      setTool('stamp');
+      toast(asset.name + '：调好大小，在画纸上拖一拖');
+    } else {
+      await engine.addAsset(asset);
+      const backdrop = ['background', 'paper', 'texture'].includes(asset.category);
+      setTool(backdrop || asset.category === 'frame' ? 'pen' : 'move');
+      toast(`${asset.name} ${backdrop ? '已换好，画里的小伙伴都还在' : '来到画里了'}`);
+    }
+    selectAsset(asset.id);
+  }
+
+  function assetCard(asset) {
+    const button = document.createElement('button');
+    button.className = 'asset';
+    button.title = asset.name;
+    button.dataset.assetId = asset.id;
+    button.setAttribute('aria-label', `加入${asset.name}`);
+    button.setAttribute('aria-pressed', selectedAssetId === asset.id);
+    const label = document.createElement('span');
+    label.textContent = asset.name;
+    const plus = document.createElement('span');
+    plus.className = 'asset-add';
+    plus.textContent = '+';
+    button.append(assetThumbnail(asset), label, plus);
+    button.onclick = () => run(() => addAsset(asset));
+    return button;
+  }
+
+  function fairyButton([mode, label, picture]) {
+    const button = libraryButton(label, picture, () => {
+      document.body.dataset.fairyMode = mode;
+      setTool('stamp');
+      show('fairy');
+    });
+    button.className = 'subtool-card';
+    button.dataset.fairyMode = mode;
+    return button;
+  }
+
+  function collectionButtons(category, { all, collections }) {
+    if (collections.size < 2) return [];
+    const keys = [...collections.keys()].sort((a, b) => Number(a === 'road-signs') - Number(b === 'road-signs'));
+    return ['', ...keys].map(key => {
+      const assets = key ? collections.get(key) : all;
+      const sample = assets.find(asset => asset.id === collectionCoverIds[key]) || assets[0];
+      const button = document.createElement('button');
+      button.className = 'subtool-card';
+      button.dataset.collection = key;
+      const label = document.createElement('span');
+      label.textContent = key ? (collectionNames[key] || key) : '全部图案';
+      button.append(assetThumbnail(sample), label);
+      button.onclick = () => show(category, key);
+      return button;
+    });
+  }
+
+  function turnPage(delta) {
+    show(current.category, current.collection, current.page + delta);
+  }
+
+  function show(category, collection = '', page = 0, pageSize = libraryPageSize()) {
+    const fairy = category === 'fairy';
+    const mode = fairy ? document.body.dataset.fairyMode || 'single' : '';
+    const key = fairy ? 'fairy-' + mode : category;
+    if (!sections.has(key)) sections.set(key, librarySection(catalog, category, mode));
+    const section = sections.get(key);
+    const items = collection ? section.collections.get(collection) || [] : section.all;
+    const pages = Math.max(1, Math.ceil(items.length / pageSize));
+    page = Math.max(0, Math.min(page, pages - 1));
+
+    if (current?.category !== category) {
+      document.body.dataset.librarySurface = fairy ? 'fairy' : 'gallery';
+      markLibraryChoice(categories, 'category', category);
+      groups.replaceChildren(...(fairy ? fairyModes.map(fairyButton) : collectionButtons(category, section)));
+    }
+    const heading = document.querySelector('.classic-left>h2');
+    if (heading && document.body.classList.contains('library-open')) heading.textContent = fairy ? '我的魔法袋' : '找一找图案';
+    markLibraryChoice(groups, fairy ? 'fairyMode' : 'collection', fairy ? mode : collection);
+    if (current?.items === items && current.page === page && current.pageSize === pageSize) return;
+    current = { category, collection, page, pageSize, items };
+    if (!fairy) gallery = current;
+
+    // The mobile shelf moves these nodes as soon as the opening event returns.
+    updateControls ??= createLibraryControls(turnPage);
+    updateControls(page, pages, items.length, category);
+    grid.style.setProperty('--shelf-columns', pageSize);
+    const start = page * pageSize;
+    grid.replaceChildren(...items.slice(start, start + pageSize).map(assetCard));
+  }
+
+  function restore(location) {
+    const { category, collection, items, page, pageSize } = location;
+    const size = libraryPageSize();
+    if (!pageSize || size === pageSize) return show(category, collection, page, size);
+    // Keep the selected card (or the first visible card) in view after resizing.
+    const start = page * pageSize;
+    const selected = items.slice(start, start + pageSize).findIndex(asset => asset.id === selectedAssetId);
+    show(category, collection, Math.floor((start + Math.max(0, selected)) / size), size);
+  }
+
+  function queueResize() {
+    if (!current || !document.body.classList.contains('library-open')) return;
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      if (document.body.classList.contains('library-open')) restore(current);
+    }, 100);
+  }
+
+  for (const [category, label, picture] of assetCategories) {
+    const button = libraryButton(label, picture, () => show(category));
+    button.dataset.category = category;
+    categories.append(button);
+  }
+  window.addEventListener('resize', queueResize);
+  document.addEventListener('uisizechange', queueResize);
+  document.addEventListener('fairymodechange', () => show('fairy'));
+  document.addEventListener('openfairy', () => show('fairy'));
+  document.addEventListener('opengallery', () => restore(gallery));
+  return { clearSelection: () => selectAsset('') };
+}

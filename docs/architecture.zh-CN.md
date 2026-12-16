@@ -7,6 +7,12 @@
 ```
 public/index.html          应用外壳：静态控件 + CSP + 资源清单
 src/platform/app.js        装配入口：创建引擎并按依赖顺序挂载各 mount*() 模块
+src/platform/drawing-session.js   跟踪编辑版本和手动保存基线
+src/platform/draft-autosave.js    处理延迟保存、笔画结束、重试和放弃
+src/platform/window-drafts.js     按窗口存储草稿并归档
+src/platform/recording-drafts.js  在同一事务内比对录像版本并写入
+src/ui/asset-library.js    图库和魔法袋，打开后才关联缩略图
+src/ui/paper-guide.js      首笔引导和误点新画纸后的找回操作
 src/core/engine.js         PaintEngine：图层模型、合成与缓存、采样合并、序列化
 src/core/editor.js         EditorEngine：选区、填充、回放命令（继承 PaintEngine）
 src/core/drawing.js        DrawingEngine：笔触/贴图/刮刮画/辅助对称（继承 EditorEngine）
@@ -22,31 +28,29 @@ UI 挂载模块                 classic-ui（编排）、classic-scratch（刮�
                            music/materials/display/theme-ui、tool-feedback 等
 ```
 
-挂载顺序有依赖：`src/platform/app.js` 先建 animation/pixel 编辑器再调 `mountClassic`，
-因为工具栏第三页通过 `features` 回调直接打开它们。
+编辑器入口把打开小动画和像素画的回调传给 `mountClassic`。首次点击工具时才挂载相应编辑器。图库打开时创建分类封面和当前页的卡片，隐藏时跳过窗口缩放引起的重排
 
-## 打包约束（最重要）
+## 作品保存与找回
 
-- `tools/bundle.mjs` 把所有模块**拼接进同一个 IIFE 作用域**并剥掉
-  import/export。因此：
-  - 新增 src 文件必须加入 files 列表，且排在依赖它的人之前；
-  - **任何两个模块不得声明同名顶层函数/常量**（历史事故：两个
-    `shapePath` 互相遮蔽，发布版几何工具全坏而源码测试全绿）。
-  - `tests/bundle-collision.test.js` 直接扫描打包产物守护这条规则，
-    新增模块后必须保持它通过。
-- `package.json` 的 version 变化会改变 `app.js?v=` 查询串；开发时浏览器
-  可能缓存旧脚本，验证界面行为时优先相信 `tools/browser-acceptance.mjs`
-  （每次全新 Chrome + 全新端口），而不是常驻标签页。
-- `npm run build` 生成网站资源并保留可选的远程统计脚本；
-  `tools/build-client.mjs` 生成客户端资源并在构建期移除该脚本。
-  macOS、Windows、Android 和 iOS 构建都必须使用客户端入口，不能依赖
-  WebView 运行时判断是否联网。
+- 每个窗口按会话 ID 存储当前和上一份草稿。共享的 `draft-owners` 只记录最近写入顺序。支持 Web Locks 时，启动恢复和归档都会跳过活跃窗口。无法判断窗口状态时先归档，同时保留五分钟内编辑过的草稿槽位，后续启动再清理
+- 画夹条目和列表索引在同一 IndexedDB 事务中更新。自动归档时，上一份副本单独保存在 `drafts`，主副本无法打开时才读取。兼容旧的 `current`、`previous` 和原有五段录像格式
+- 新建画纸前先完成备份。空白纸上的「找回」引用该备份 ID，连续新建不会改指向。新画作产生编辑后由常规撤销历史接管，备份仍可从画夹打开
+- 录像仍共享五个槽位。版本冲突时停止自动写入，退出前可回到录像面板导出。画作和录像分别确认，清理操作只处理本窗口写入的内容
+- `.luoyex` 文件只包含工程对象。旧 Android 客户端写出的退出消息在文件导入入口拆封，再走同一套工程格式、图层和图片校验
+
+## 打包约束
+
+- `tools/bundle.mjs` 从 `src/platform/app.js` 开始，递归解析单行、无别名的相对路径具名导入。每个模块按依赖顺序输出一次，循环依赖会中断构建
+- 各模块拼进同一个 IIFE，顶层函数和常量不能重名。新增模块后运行 `tests/bundle-collision.test.js` 和打包测试
+- `npm run build` 生成网站资源并保留可选的统计脚本。macOS、Windows、Android 和 iOS 均使用 `tools/build-client.mjs`，在构建期移除统计脚本
+- `tools/build-docker.mjs` 在 Docker 构建目录中组装在线版和离线版。同一路径且字节完全相同的文件使用硬链接，单次 COPY 保留链接关系。两个入口和离线预缓存清单独立生成，发布后不要就地改写共享文件
 
 ## 测试层次
 
 | 层 | 位置 | 说明 |
 | --- | --- | --- |
-| 单元/源码断言 | `tests/*.test.js`（`npm test`） | 纯逻辑 + 对源码正则断言（断言路径要跟随模块拆分更新） |
+| 单元与行为测试 | `tests/*.test.js`（`npm test`） | 直接执行引擎、自动保存、关闭和工具切换逻辑，静态断言覆盖界面与平台接线 |
+| IndexedDB 兼容性 | `tests/storage.html` | 在隔离的临时数据库中验证多窗口、版本升级、回退副本和录像冲突 |
 | 浏览器验收 | `tests/*.html` + `tools/browser-acceptance.mjs` | 真实浏览器里驱动打包产物与源码两套路径 |
 | 模拟画布 | `tests/helpers/canvas-double.js` | node 侧构造引擎的共享器具；animation-editor 的像素传递模拟是刻意独立的另一套 |
 

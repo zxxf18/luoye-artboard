@@ -1,4 +1,4 @@
-import { PROJECT_VERSION } from './document.js';
+import { PROJECT_FORMAT, PROJECT_VERSION } from './document.js';
 // Drafts travel with the project document: one level, one bump.
 export const DRAFT_STORAGE_VERSION = PROJECT_VERSION;
 
@@ -41,4 +41,15 @@ export function storageErrorMessage(error, operation = '保存') {
     case 'unavailable': return `${operation}失败：本机存储暂时不可用，请关闭其他画板窗口后重试。`;
     default: return `${operation}失败，请重试。`;
   }
+}
+
+// Old Android "save and exit" files contain the entire host message.
+// Unwrap only that envelope at file import. The normal project validator and
+// image limits still run in engine.restore, including for recovered files.
+export function projectFromFile(raw) {
+  if (raw && !Object.hasOwn(raw, 'format') && typeof raw.sessionId === 'string' &&
+      Number.isSafeInteger(raw.revision) && raw.revision >= 0 &&
+      typeof raw.png === 'string' && raw.png.startsWith('data:image/png;base64,') &&
+      raw.project?.format === PROJECT_FORMAT) return raw.project;
+  return raw;
 }
