@@ -7,7 +7,26 @@ export function mountRecorder({engine,run,toast,getColor,getTitle,storage}){
   const button=document.createElement('button');button.id='recordings';button.textContent='绘画录像';document.querySelector('.edit-commands').append(button);
   const dialog=document.createElement('dialog');dialog.id='recording-dialog';dialog.className='wide-dialog';dialog.innerHTML=`<h2>绘画录像</h2><p>保存每一步笔触和编辑。五个录像段分别保留；导出录像后可再次打开。</p><div class="record-controls"><label>录像段 <select id="record-slot" aria-label="录像段">${[1,2,3,4,5].map(i=>`<option value="${i-1}">第 ${i} 段</option>`).join('')}</select></label><button id="record-start">开始新录制</button><button id="record-stop">结束录制</button><button id="record-export">导出录像</button><button id="record-import">导入录像</button></div><p id="record-state" role="status"></p><div id="record-preview"><canvas width="1920" height="1080" aria-label="录像预览"></canvas></div><div class="record-controls"><button id="record-first">起点</button><button id="record-prev">上一步</button><input id="record-position" type="range" aria-label="录像进度" min="0" max="0" value="0"><button id="record-next">下一步</button><button id="record-last">终点</button></div><div class="record-controls"><label><input id="record-current-color" type="checkbox">用当前颜色／透明度播放</label><button id="record-play">播放</button><button id="record-pause">停止</button><button id="record-truncate">截去当前位置以后</button></div><p class="muted">预览不修改当前作品。撤销、恢复或更换作品会结束本段录制。再次开始会替换所选录像段。</p><div class="dialog-actions"><button id="record-close">关闭</button></div><input id="record-file" type="file" hidden>`;document.body.append(dialog);
   const el=id=>document.getElementById(id),slot=()=>Number(el('record-slot').value);let controller=null,previewBusy=false,draftTimer;
-  const recorder=new Recorder(engine,reason=>{const count=recorder?.slots[slot()]?.events.length||0;el('record-state').textContent=recorder.recording?`正在录制第 ${recorder.slot+1} 段 · ${count} 个操作`:`第 ${slot()+1} 段 · ${count} 个操作`;button.textContent=recorder.recording?'● 正在录制':'绘画录像';el('record-start').disabled=recorder.recording;el('record-stop').disabled=!recorder.recording;el('record-position').max=count;if(reason)toast(reason);clearTimeout(draftTimer);draftTimer=setTimeout(()=>writeRecordingDraft(recorder.export()).catch(()=>toast('录像草稿保存失败，请导出录像文件')),600);});
+  async function autosaveRecording() {
+    let recording;
+    try { recording = recorder.export(); }
+    catch (error) { toast(error.message); return; }
+    try { await writeRecordingDraft(recording); }
+    catch { toast('录像草稿保存失败，请导出录像文件'); }
+  }
+  const recorder = new Recorder(engine, reason => {
+    const count = recorder.slots[slot()]?.events.length || 0;
+    el('record-state').textContent = recorder.recording
+      ? `正在录制第 ${recorder.slot + 1} 段 · ${count} 个操作`
+      : `第 ${slot() + 1} 段 · ${count} 个操作`;
+    button.textContent = recorder.recording ? '● 正在录制' : '绘画录像';
+    el('record-start').disabled = recorder.recording;
+    el('record-stop').disabled = !recorder.recording;
+    el('record-position').max = count;
+    if (reason) toast(reason);
+    clearTimeout(draftTimer);
+    draftTimer = setTimeout(autosaveRecording, 600);
+  });
   async function preview(count,animate=false){
     if(previewBusy)return;previewBusy=true;controller=new AbortController();for(const e of dialog.querySelectorAll('button,input,select'))if(!['record-pause','record-close'].includes(e.id))e.disabled=true;
     el('record-position').value=0;
