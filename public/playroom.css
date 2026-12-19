@@ -1433,8 +1433,8 @@
   .playroom[data-mobile-panel="library"] .tool-dock .panel-heading { flex: 0 0 auto; min-height: 34px; }
   .playroom[data-mobile-panel="library"] .tool-dock .panel-heading h2 { font-size: 17px; }
   .playroom[data-mobile-panel="library"] .tool-dock .panel-description { flex: 0 0 auto; margin: 2px 0 5px; font-size: 12px; }
-  .playroom[data-mobile-panel="library"] #library-groups {
-    display: flex !important;
+  .playroom.library-open[data-mobile-panel="library"][data-library-surface="gallery"] #library-groups:not(:empty) {
+    flex-direction: row;
     flex: 0 0 64px;
     align-items: stretch;
     gap: 5px;
@@ -1449,11 +1449,13 @@
     flex: 0 0 112px;
     min-width: 112px;
     min-height: 58px;
+    gap: 5px;
     padding: 3px 5px;
     font-size: 11px;
     line-height: 1.1;
     white-space: nowrap;
   }
+  .playroom[data-mobile-panel="library"] #library-groups img { width: 46px; }
   .playroom[data-mobile-panel="library"][data-library-surface="fairy"] #library-groups {
     display: grid !important;
     flex: 0 0 auto;

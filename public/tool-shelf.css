@@ -480,7 +480,9 @@
   .playroom #library-pagination > span { display: none; }
   .playroom #library-pagination { width: auto; min-width: 82px; justify-content: flex-end; }
 }
+.playroom.library-open .classic-parameters:has(#brush-options[hidden]) { grid-template-columns: auto minmax(0, 1fr); }
 .playroom.library-open .classic-parameters:has(#brush-options[hidden]) #library-instruction { display: flex; gap: 8px; align-items: center; min-width: 0; font-size: 14px; }
+.playroom #library-instruction span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .playroom #library-instruction .playful-icon { width: 26px; height: 26px; }
 .playroom.library-open[data-library-surface="gallery"] #brush-options { display: none !important; }
 @media (min-width: 861px) and (min-height: 601px) {
@@ -587,6 +589,69 @@
 .playroom .tool-dock .asset-grid { padding: 0 2px 2px; }
 .playroom .tool-dock .asset img { min-height: 24px; }
 .playroom .tool-dock .asset span { font-size: 12px; line-height: 1.2; }
+
+/* Keep the star out of both the thumbnail and a wrapped two-line title. */
+.playroom .asset-tile {
+  --star-size: clamp(32px, 3vw, 44px);
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+.playroom .asset-tile .asset { width: 100%; height: 100%; }
+.playroom .tool-dock .asset-tile .asset :is(img, span) {
+  align-self: flex-start;
+  max-width: calc(100% - var(--star-size));
+  width: 100%;
+}
+.playroom .asset-tile .asset-favorite {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: var(--star-size);
+  height: var(--star-size);
+  min-width: 0;
+  min-height: 0;
+  padding: 3px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+}
+.playroom .asset-favorite .playful-icon { width: 100%; height: 100%; }
+.playroom .asset-favorite[aria-pressed=false] path { fill: none; stroke: currentColor; }
+.playroom .asset-favorite[aria-pressed=true] { background: var(--theme-selected, #ffdb97); }
+.playroom .asset-tile button:focus-visible { outline-offset: -3px; }
+.playroom .asset-empty {
+  grid-column: 1 / -1;
+  min-width: 0;
+  height: 100%;
+  font-size: 14px;
+  white-space: normal;
+  background: var(--theme-surface, #fff9e9);
+}
+.playroom .asset-empty .playful-icon { width: 28px; height: 28px; }
+.playroom #library-pagination [data-shelf] { white-space: nowrap; }
+.playroom #library-pagination [data-shelf][aria-pressed=true] {
+  background: var(--theme-selected, #ffdb97);
+  border-color: var(--theme-accent, #bb6b39);
+}
+@container (max-width: 840px) {
+  .playroom #library-pagination button:not([data-shelf]) span { display: none; }
+  .playroom #library-pagination > span { display: none; }
+}
+@container (min-width: 340px) and (max-width: 640px) {
+  .playroom[data-mobile-panel=library] #library-pagination button[data-shelf] {
+    font-size: 12px;
+    padding-inline: 5px;
+    gap: 3px;
+  }
+  .playroom[data-mobile-panel=library] #library-pagination button[data-shelf] span {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
 
 /* Selection choices and common actions remain directly on the shelf. */
 .playroom .classic-parameters:has(#selection-combination:not([hidden])) { grid-template-columns: repeat(6, minmax(0, 1fr)); }

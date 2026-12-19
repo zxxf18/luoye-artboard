@@ -12,7 +12,7 @@ try{
  const coloringButton=document.querySelector('#asset-grid [data-asset-id]');const coloringId=coloringButton.dataset.assetId;coloringButton.click();await idle();
  let project=await snapshot();check(project.layers.some(l=>l.sourceId===coloringId&&l.role==='background'),'新绘涂色底稿能在原生客户端加载');
  check(document.querySelector('.classic-left>h2').textContent==='找一找图案','选好底稿仍显示正确分类标题');
- document.querySelector('[data-category="background"]').click();check(![...$('asset-grid').children].some(b=>b.dataset.assetId.startsWith('color0-')||b.dataset.assetId.startsWith('coloring-')),'彩色背景入口不混入涂色底稿');
+ document.querySelector('[data-category="background"]').click();check(![...$('asset-grid').querySelectorAll('[data-asset-id]')].some(b=>b.dataset.assetId.startsWith('color0-')||b.dataset.assetId.startsWith('coloring-')),'彩色背景入口不混入涂色底稿');
  document.querySelector('[data-category="frame"]').click();
  for(const id of ['frame-autumn','frame-garden','frame-space','frame-ocean']){
   document.querySelector(`[data-asset-id="${id}"]`).click();await idle();project=await snapshot();const frame=project.layers.find(l=>l.sourceId===id);

@@ -1,4 +1,6 @@
 const art={
+ favorite:'<path d="M32 5 41 22 60 25 46 39 49 58 32 49 15 58 18 39 4 25 23 22Z" fill="#ffcf55" stroke-width="4"/>',
+ recent:'<circle cx="32" cy="32" r="27" fill="#a5d7cf" stroke-width="3"/><circle cx="32" cy="32" r="21" fill="#fffae9"/><path d="M32 17v15l10 7" fill="none" stroke-width="5"/>',
  'new-paper':'<path d="M12 5h28l12 12v42H12Z" fill="#fff3d5"/><path d="M40 5v13h12" fill="#e9c793"/><circle cx="46" cy="46" r="16" fill="#a5cbaa"/><path d="M38 46h16m-8-8v16" stroke-width="4"/>',
  'reset-settings':'<g data-reset-symbol="sliders"><rect x="8" y="8" width="48" height="48" rx="12" fill="#c5d9c4"/><path d="M18 19h29M18 32h29M18 45h29" stroke-width="3"/><circle cx="26" cy="19" r="5" fill="#fff4d6"/><circle cx="40" cy="32" r="5" fill="#edb58a"/><circle cx="26" cy="45" r="5" fill="#fff4d6"/></g>',
 

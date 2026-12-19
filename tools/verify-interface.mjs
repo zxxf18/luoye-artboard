@@ -119,10 +119,10 @@ try{
    for(const cat of [...document.querySelectorAll('#categories button')].map(b=>b.dataset.category)){
     await click(document.querySelector(`[data-category="${cat}"]`));categories.push(cat);
     const names=[...document.querySelectorAll('#library-groups button')].map(b=>b.textContent);for(const name of names)await click([...document.querySelectorAll('#library-groups button')].find(b=>b.textContent===name));if(names.length)await click(document.querySelector('#library-groups button'));
-    for(;;){const cards=[...document.querySelectorAll('#asset-grid button')];for(const card of cards){const id=card.dataset.assetId;await click(card);if(card.getAttribute('aria-pressed')!=='true')throw Error('素材没有加载：'+id+' '+document.getElementById('tool-hint').textContent);seen.add(id);await click(document.getElementById('undo'));if(seen.size%100===0)console.log('AUDIT 已检查素材 '+seen.size);}
-      const next=document.querySelector('#library-pagination button:last-child');if(next.disabled)break;await click(next);
+    for(;;){const cards=[...document.querySelectorAll('#asset-grid [data-asset-id]')];for(const card of cards){const id=card.dataset.assetId;await click(card);if(card.getAttribute('aria-pressed')!=='true')throw Error('素材没有加载：'+id+' '+document.getElementById('tool-hint').textContent);seen.add(id);await click(document.getElementById('undo'));if(seen.size%100===0)console.log('AUDIT 已检查素材 '+seen.size);}
+      const next=document.querySelector('#library-pagination [data-page-action=next]');if(next.disabled)break;await click(next);
     }
-    const prev=document.querySelector('#library-pagination button:first-child');if(!prev.disabled)await click(prev);
+    const prev=document.querySelector('#library-pagination [data-page-action=previous]');if(!prev.disabled)await click(prev);
    }
    document.dispatchEvent(new Event('openfairy'));
    for(const mode of ['single','static','dynamic']){
@@ -132,7 +132,7 @@ try{
       await click(card);if(card.getAttribute('aria-pressed')!=='true')throw Error('魔法袋素材没有加载：'+card.dataset.assetId);
       seen.add(card.dataset.assetId);
      }
-     const next=document.querySelector('#library-pagination button:last-child');if(next.disabled)break;await click(next);
+     const next=document.querySelector('#library-pagination [data-page-action=next]');if(next.disabled)break;await click(next);
     }
    }
    const missing=window.LUOYE_ASSETS.filter(a=>a.category!=='texture'&&!seen.has(a.id)).map(a=>a.id);return {assets:seen.size,categories,missing};

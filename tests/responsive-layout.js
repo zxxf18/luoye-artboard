@@ -161,7 +161,8 @@ function checkLibraryDrawer(doc) {
   const panel = drawer.querySelector('.right-panel'), library = drawer.querySelector('.library'), grid = drawer.querySelector('#asset-grid');
   assert(panel && library && grid && visible(panel), '素材抽屉内容不可见');
   assert(grid.scrollWidth <= grid.clientWidth + 2, '素材卡片横向溢出');
-  const sections = [library.querySelector('.panel-heading'), library.querySelector('.panel-description'), library.querySelector('.categories'), grid, library.querySelector('.library-tip'), library.querySelector('#library-pagination'), library.querySelector('#library-instruction')];
+  const groups = library.querySelector('#library-groups');
+  const sections = [groups, library.querySelector('.panel-heading'), library.querySelector('.panel-description'), library.querySelector('.categories'), grid, library.querySelector('.library-tip'), library.querySelector('#library-pagination'), library.querySelector('#library-instruction')];
   noOverlap(sections, '素材抽屉分区');
   for (const section of sections.filter(visible)) assert(horizontallyInside(section, library), '素材抽屉分区横向溢出');
   const categories = [...library.querySelectorAll('.categories button')].filter(visible);
@@ -175,18 +176,40 @@ function checkLibraryDrawer(doc) {
     const image = asset.querySelector('img'), label = asset.querySelector('span:not(.asset-add)');
     if (image && visible(image)) assert(inside(image, asset), '素材缩略图超出卡片');
     if (label && visible(label)) assert(inside(label, asset), '素材名称超出卡片');
+    const star = asset.parentElement.querySelector('.asset-favorite');
+    assert(visible(star) && inside(star, asset.parentElement), '素材收藏按钮不可见或越界');
+    assert(rect(star).width >= 32 && rect(star).height >= 32, '素材收藏按钮过小');
+    noOverlap([image, label, star], '素材缩略图、名称与收藏按钮');
   }
   const pager = library.querySelector('#library-pagination'), instruction = library.querySelector('#library-instruction');
   if (pager && visible(pager)) {
     const narrow = frame.contentWindow.innerWidth <= 640 || frame.contentWindow.innerHeight <= 500;
     if (narrow) assert(horizontallyInside(pager, drawer), '素材分页横向超出抽屉'); else inViewport(pager, '素材分页超出窗口');
     noOverlap([...pager.querySelectorAll('button')], '素材分页按钮');
+    for (const shelf of ['favorites', 'recent']) {
+      const filter = pager.querySelector(`[data-shelf="${shelf}"]`);
+      assert(visible(filter) && horizontallyInside(filter, pager), '素材快捷入口被裁切');
+    }
     // At the narrowest height the page count may be visually collapsed to
     // preserve the two touch buttons; the buttons and their scroll container
     // are the actionable contract we verify here.
   }
   if (instruction && visible(instruction)) { assert(inside(instruction, library), '素材提示超出图库'); noOverlap([...instruction.children], '素材提示内容'); }
   assertScrollReachable(library, library.querySelector('.panel-heading'), assets.at(-1), '图库内容');
+  for (const category of ['background', 'sticker', 'frame', 'paper']) {
+    library.querySelector('[data-category="' + category + '"]').click();
+    if (category === 'frame' || category === 'paper') {
+      assert(!visible(groups), category + ' 留下了空的素材分类栏');
+      continue;
+    }
+    const buttons = [...groups.children];
+    assert(visible(groups) && buttons.length > 1, category + ' 缺少子分类');
+    assert(buttons.every(button => Math.abs(rect(button).top - rect(buttons[0]).top) < 1), category + ' 的子分类没有横向排列');
+    groups.scrollLeft = groups.scrollWidth;
+    assert(inside(buttons.at(-1), groups), category + ' 的末项无法滚动到');
+    groups.scrollLeft = 0;
+  }
+  library.querySelector('[data-category="background"]').click();
 }
 async function checkPenReturn(doc) {
   const painting = doc.getElementById('painting');
@@ -208,6 +231,8 @@ async function checkPenReturn(doc) {
   assert(doc.body.dataset.mobilePanel === 'library', '切换会动图案后未打开素材抽屉');
   const library = assertDrawerFrame(doc, 'library');
   assert(visible(library.querySelector('#library-groups [data-fairy-mode="dynamic"][aria-pressed="true"]')), '会动图案未选中');
+  const modes = library.querySelector('#library-groups');
+  assert(modes.children.length === 3 && [...modes.children].every(button => inside(button, modes)), '魔法袋三种模式未同时显示');
   assert(visible(library.querySelector('#asset-grid .asset')), '会动图案卡片被抽屉隐藏');
   focus.click();
   assert(focus.dataset.action === 'return-pen' && painting.dataset.tool === 'stamp', '收起会动图案后工具不正确');

@@ -16,7 +16,7 @@ try {
  $('undo').click();await idle();check((await snapshot()).project.layers[0].sourceId==='bg170-space-comic-01','背景替换撤销');$('redo').click();await idle();
  chooseTool('eraser');$('eraser-mode').value='rect';$('eraser-mode').dispatchEvent(new Event('change',{bubbles:true}));
  check(!visible($('size'))&&!visible($('opacity')),'矩形清除隐藏无关宽度和透明度');
- chooseTool('stamp');const count=(await snapshot()).project.layers.length;$('asset-grid').children[0].click();await idle();
+ chooseTool('stamp');const count=(await snapshot()).project.layers.length;$('asset-grid').querySelector('[data-asset-id]').click();await idle();
  check((await snapshot()).project.layers.length===count,'选仙女袋图案不立即放到画布');
  $('size').value=96;$('size').dispatchEvent(new Event('input',{bubbles:true}));
  const paper=$('painting'),rect=paper.getBoundingClientRect(),x=rect.left+rect.width*.35,y=rect.top+rect.height*.45;
@@ -25,8 +25,8 @@ try {
  const capture=paper.setPointerCapture;paper.setPointerCapture=()=>{};
  pointer('pointerdown');pointer('pointermove',x+80,y+20);pointer('pointerup',x+80,y+20);await idle();
  check((await snapshot()).png!==saved.png,'点击并拖动会留下仙女袋笔迹');
- const sizeBefore=$('size').value;$('asset-grid').children[1].click();await idle();check($('size').value===sizeBefore,'更换素材保留调整后的大小');
- [...document.querySelectorAll('.subtool-card')].find(b=>b.textContent.includes('会动图案')).click();$('asset-grid').children[0].click();await idle();
+ const sizeBefore=$('size').value;$('asset-grid').querySelectorAll('[data-asset-id]')[1].click();await idle();check($('size').value===sizeBefore,'更换素材保留调整后的大小');
+ [...document.querySelectorAll('.subtool-card')].find(b=>b.textContent.includes('会动图案')).click();$('asset-grid').querySelector('[data-asset-id]').click();await idle();
  const dynamicBefore=(await snapshot()).project.layers.length;pointer('pointerdown');await pause(750);pointer('pointerup');await idle();
  project=(await snapshot()).project;const dynamic=project.layers.at(-1);
  check(project.layers.length===dynamicBefore+1&&dynamic.sprites?.length>=4,'鼠标不松开持续盖章，整笔归为一个动画图层');

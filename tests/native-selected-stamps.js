@@ -1,7 +1,7 @@
 const $=id=>document.getElementById(id),pause=ms=>new Promise(r=>setTimeout(r,ms));
 const idle=async()=>{for(let n=0;n<600&&document.body.hasAttribute('aria-busy');n++)await pause(20);};
 const tool=id=>{if(!document.querySelector('#tools [data-tool="'+id+'"]'))$('tool-page').click();document.querySelector('#tools [data-tool="'+id+'"]').click();};
-tool('stamp');$('asset-grid').children[0].click();await idle();$('select-all').click();await idle();
+tool('stamp');$('asset-grid').querySelector('[data-asset-id]').click();await idle();$('select-all').click();await idle();
 $('size').value=64;$('size').dispatchEvent(new Event('input'));
 const canvas=$('painting'),r=canvas.getBoundingClientRect();canvas.setPointerCapture=()=>{};
 const send=(type,x,y)=>canvas.dispatchEvent(new PointerEvent(type,{bubbles:true,pointerId:91,pointerType:'mouse',button:0,buttons:type==='pointerup'?0:1,clientX:r.x+x*r.width,clientY:r.y+y*r.height}));
