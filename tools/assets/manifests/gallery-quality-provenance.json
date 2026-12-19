@@ -19,15 +19,19 @@
   },
   {
     "id": "frame-0",
-    "method": "original-drawing",
-    "theme": "star",
-    "edgeStyle": "wood"
+    "method": "built-in-imagegen-text-only",
+    "generationFile": "exec-3c06b94f-c475-40b5-8794-046ee233f5e2.png",
+    "prompt": "Use case: illustration-story. One original rectangular picture-frame OVERLAY, wide landscape exactly 16:9, 1672 by 941, true RGBA transparent opening for a children's painting app. Everything is on the narrow perimeter, the enormous empty center has no paint or background at all. The narrow continuous painted ribbon runs flush along all four outer edges of the image, no outside padding. On the middle of any side the ribbon is just 4 to 6 percent thick. Restrict the charming larger illustrations to corners up to 12 percent of canvas height. Keep the entire inner 80% width by 75% height completely transparent at zero alpha. Bright, sophisticated children's watercolor and gouache with visible brush strokes, luminous colors, tactile edges, bold simple unbroken silhouettes legible at thumbnail size. Only a few carefully observed accents. Objects are natural, no cartoon faces on objects. No words, signatures, shadows, text, brands, lettering, square checker pattern, mockup or scenery inside the opening. All ornaments must stay inside narrow edge strips. The largest motifs must be SMALL, diameter no more than 150 pixels, tightly nestled INTO the corners. Starry wood: thin warm honey pine wood frame and winding navy blue thread. A cluster of three small, golden yellow, five-point wooden stars nestles right on the top-left wood corner, deep blue bow on lower right corner. Small star inlays. No telescope. Simple and bold.",
+    "masterSha256": "e838e6ee6792ecb183d86eda4f2b31d1f9bbc40bd27522e61dcc1b79385d0114",
+    "spriteSha256": "0cfb15143de11d0012d9e5ef5240a4f10628579a816881aee056c9bdaa934506"
   },
   {
     "id": "frame-1",
-    "method": "original-drawing",
-    "theme": "lemon",
-    "edgeStyle": "tile"
+    "method": "built-in-imagegen-text-only",
+    "generationFile": "exec-4d1f2621-bd33-4f59-8f6f-f43899d70645.png",
+    "prompt": "Use case: illustration-story. One original rectangular picture-frame OVERLAY, wide landscape exactly 16:9, 1672 by 941, true RGBA transparent opening for a children's painting app. Everything is on the narrow perimeter, the enormous empty center has no paint or background at all. The narrow continuous painted ribbon runs flush along all four outer edges of the image, no outside padding. On the middle of any side the ribbon is just 4 to 6 percent thick. Restrict the charming larger illustrations to corners up to 15 percent of canvas height. Keep the entire inner 80% width by 75% height completely transparent at zero alpha. Bright, sophisticated children's watercolor and gouache with visible brush strokes, luminous colors, tactile edges, bold simple unbroken silhouettes legible at thumbnail size. Only a few carefully observed accents. Objects are natural, no cartoon faces on objects. No words, signatures, shadows, text, brands, lettering, square checker pattern, mockup or scenery inside the opening. Sunny Sicilian lemon garden. Vibrant golden yellow lemons with rich dark green waxy leaves in the upper left and lower right corners, little white citrus blossoms on a slender winding green twig along each border. A cut lemon half reveals translucent segments. Tender fresh spring sunlight.",
+    "masterSha256": "1599b8b916744f1ac9580efdeb54b72394535a7cac61d4646cee707a59209e50",
+    "spriteSha256": "6ad0d176c63b5aa5c5f7829dd882cbe7738e99990d5e2d4c73d2e42a06060c9d"
   },
   {
     "id": "frame-2",
@@ -39,87 +43,115 @@
   },
   {
     "id": "frame-3",
-    "method": "original-drawing",
-    "theme": "fern",
-    "edgeStyle": "wood"
+    "method": "built-in-imagegen-text-only",
+    "generationFile": "exec-64a5cbce-aba9-414f-8af9-72b551f44f2d.png",
+    "prompt": "Use case: illustration-story. One original rectangular picture-frame OVERLAY, wide landscape exactly 16:9, 1672 by 941, true RGBA transparent opening for a children's painting app. Everything is on the narrow perimeter, the enormous empty center has no paint or background at all. The narrow continuous painted ribbon runs flush along all four outer edges of the image, no outside padding. On the middle of any side the ribbon is just 4 to 6 percent thick. Restrict the charming larger illustrations to corners up to 12 percent of canvas height. Keep the entire inner 80% width by 75% height completely transparent at zero alpha. Bright, sophisticated children's watercolor and gouache with visible brush strokes, luminous colors, tactile edges, bold simple unbroken silhouettes legible at thumbnail size. Only a few carefully observed accents. Objects are natural, no cartoon faces on objects. No words, signatures, shadows, text, brands, lettering, square checker pattern, mockup or scenery inside the opening. All ornaments must stay inside narrow edge strips. The largest motifs must be SMALL, diameter no more than 150 pixels, tightly nestled INTO the corners. Fern trail: gentle moss, lush curling green fern fronds and two little red toadstools with ivory dots in the bottom left, tiny spotted ladybird in the top right. A slender chestnut twig is the frame.",
+    "masterSha256": "7375219fc0b764401f0e25a9ab2fb4310d5d05ce0ff00ccf4ca795b3984b83a6",
+    "spriteSha256": "82de0313430e7a1c154e9b87341277008712ae10d5523cafea8777d5fde2d75c"
   },
   {
     "id": "frame-4",
-    "method": "original-drawing",
-    "theme": "river",
-    "edgeStyle": "wave"
+    "method": "built-in-imagegen-text-only",
+    "generationFile": "exec-2fee4634-72e9-4319-b39c-b85a2925a146.png",
+    "prompt": "Use case: illustration-story. One original rectangular picture-frame OVERLAY, wide landscape exactly 16:9, 1672 by 941, true RGBA transparent opening for a children's painting app. Everything is on the narrow perimeter, the enormous empty center has no paint or background at all. The narrow continuous painted ribbon runs flush along all four outer edges of the image, no outside padding. On the middle of any side the ribbon is just 4 to 6 percent thick. Restrict the charming larger illustrations to corners up to 12 percent of canvas height. Keep the entire inner 80% width by 75% height completely transparent at zero alpha. Bright, sophisticated children's watercolor and gouache with visible brush strokes, luminous colors, tactile edges, bold simple unbroken silhouettes legible at thumbnail size. Only a few carefully observed accents. Objects are natural, no cartoon faces on objects. No words, signatures, shadows, text, brands, lettering, square checker pattern, mockup or scenery inside the opening. All ornaments must stay inside narrow edge strips. The largest motifs must be SMALL, diameter no more than 150 pixels, tightly nestled INTO the corners. Duckling brook: clear teal playful ripples tracing the frame, a mother mallard duck and two small warm yellow ducklings swim along the very bottom right edge. Thin willow tips brush the upper left corner.",
+    "masterSha256": "ee8a944344e7190cf98d5d28404bd75355493b941d7f8848ac3fe69cb5db7ebf",
+    "spriteSha256": "954d75fcb8a124afe5d08d6f815b5d5bf383d7890c670c0f1c77124924e1d91f"
   },
   {
     "id": "frame-5",
-    "method": "original-drawing",
-    "theme": "filigree",
-    "edgeStyle": "gilt"
+    "method": "built-in-imagegen-text-only",
+    "generationFile": "exec-60ac28fd-112f-4f11-8521-bcae9c7dabe8.png",
+    "prompt": "Use case: illustration-story. One original rectangular picture-frame OVERLAY, wide landscape exactly 16:9, 1672 by 941, true RGBA transparent opening for a children's painting app. Everything is on the narrow perimeter, the enormous empty center has no paint or background at all. The narrow continuous painted ribbon runs flush along all four outer edges of the image, no outside padding. On the middle of any side the ribbon is just 4 to 6 percent thick. Restrict the charming larger illustrations to corners up to 12 percent of canvas height. Keep the entire inner 80% width by 75% height completely transparent at zero alpha. Bright, sophisticated children's watercolor and gouache with visible brush strokes, luminous colors, tactile edges, bold simple unbroken silhouettes legible at thumbnail size. Only a few carefully observed accents. Objects are natural, no cartoon faces on objects. No words, signatures, shadows, text, brands, lettering, square checker pattern, mockup or scenery inside the opening. All ornaments must stay inside narrow edge strips. The largest motifs must be SMALL, diameter no more than 150 pixels, tightly nestled INTO the corners. A royal treasure: elegant antique gold thin embossed frame with star glints, small blue sapphire cut stones with gold filigree at the four corners, miniature golden crown set on the top edge, luxurious and sweet.",
+    "masterSha256": "c5d326f2d0a31ef8ba8d542dc09dfa7f8103854d237d10ebcff84f409adcba68",
+    "spriteSha256": "dda5225f54241e0133a1a12c2860d8f191e403adeaa3632dc61cdfbf95cad806"
   },
   {
     "id": "frame-6",
-    "method": "original-drawing",
-    "theme": "lavender",
-    "edgeStyle": "vine"
+    "method": "built-in-imagegen-text-only",
+    "generationFile": "exec-1384a8b6-ddd7-42da-855a-3923c597e202.png",
+    "prompt": "Use case: illustration-story. One original rectangular picture-frame OVERLAY, wide landscape exactly 16:9, 1672 by 941, true RGBA transparent opening for a children's painting app. Everything is on the narrow perimeter, the enormous empty center has no paint or background at all. The narrow continuous painted ribbon runs flush along all four outer edges of the image, no outside padding. On the middle of any side the ribbon is just 4 to 6 percent thick. Restrict the charming larger illustrations to corners up to 12 percent of canvas height. Keep the entire inner 80% width by 75% height completely transparent at zero alpha. Bright, sophisticated children's watercolor and gouache with visible brush strokes, luminous colors, tactile edges, bold simple unbroken silhouettes legible at thumbnail size. Only a few carefully observed accents. Objects are natural, no cartoon faces on objects. No words, signatures, shadows, text, brands, lettering, square checker pattern, mockup or scenery inside the opening. All ornaments must stay inside narrow edge strips. The largest motifs must be SMALL, diameter no more than 150 pixels, tightly nestled INTO the corners. Lavender field. Slim lilac sprigs and soft sage foliage along each side, a tiny lavender bouquet at lower left tied together by a periwinkle bow. One small bumblebee on the upper right sprig. Delicate loose watercolors.",
+    "masterSha256": "550005bf066a1a5b6cdc7afa4704a7a24a134ff716d53d6a937e3adc8eccc247",
+    "spriteSha256": "2d69eba2d095b508e40f57118b0929445e17e906a4eaa0d299816ce2dda49134"
   },
   {
     "id": "frame-7",
-    "method": "original-drawing",
-    "theme": "bubble",
-    "edgeStyle": "wave"
+    "method": "built-in-imagegen-text-only",
+    "generationFile": "exec-fd339994-0809-41a0-97cb-aae9889bc8f9.png",
+    "prompt": "Use case: illustration-story. One original rectangular picture-frame OVERLAY, wide landscape exactly 16:9, 1672 by 941, true RGBA transparent opening for a children's painting app. Everything is on the narrow perimeter, the enormous empty center has no paint or background at all. The narrow continuous painted ribbon runs flush along all four outer edges of the image, no outside padding. On the middle of any side the ribbon is just 4 to 6 percent thick. Restrict the charming larger illustrations to corners up to 12 percent of canvas height. Keep the entire inner 80% width by 75% height completely transparent at zero alpha. Bright, sophisticated children's watercolor and gouache with visible brush strokes, luminous colors, tactile edges, bold simple unbroken silhouettes legible at thumbnail size. Only a few carefully observed accents. Objects are natural, no cartoon faces on objects. No words, signatures, shadows, text, brands, lettering, square checker pattern, mockup or scenery inside the opening. All ornaments must stay inside narrow edge strips. The largest motifs must be SMALL, diameter no more than 150 pixels, tightly nestled INTO the corners. Bubble bath: a few translucent iridescent blue and pink soap bubbles in frothy turquoise soap suds along each edge. One small cheerful yellow rubber bath duck at the bottom right corner, round rainbow highlights.",
+    "masterSha256": "5040b76b21bc26edec2980dc3f6366b429c66f7e32833334c4ea7fad251e6bbc",
+    "spriteSha256": "92d0a8e419b0940e6c27ace08a4a4897ac4189d9c58283bfafc98ef6c831c6f7"
   },
   {
     "id": "frame-8",
-    "method": "original-drawing",
-    "theme": "filigree",
-    "edgeStyle": "wave"
+    "method": "built-in-imagegen-text-only",
+    "generationFile": "exec-cf978616-2091-44ca-8fe5-5a3e9b34cb7c.png",
+    "prompt": "Use case: illustration-story. One original rectangular picture-frame OVERLAY, wide landscape exactly 16:9, 1672 by 941, true RGBA transparent opening for a children's painting app. Everything is on the narrow perimeter, the enormous empty center has no paint or background at all. The narrow continuous painted ribbon runs flush along all four outer edges of the image, no outside padding. On the middle of any side the ribbon is just 4 to 6 percent thick. Restrict the charming larger illustrations to corners up to 12 percent of canvas height. Keep the entire inner 80% width by 75% height completely transparent at zero alpha. Bright, sophisticated children's watercolor and gouache with visible brush strokes, luminous colors, tactile edges, bold simple unbroken silhouettes legible at thumbnail size. Only a few carefully observed accents. Objects are natural, no cartoon faces on objects. No words, signatures, shadows, text, brands, lettering, square checker pattern, mockup or scenery inside the opening. All ornaments must stay inside narrow edge strips. The largest motifs must be SMALL, diameter no more than 150 pixels, tightly nestled INTO the corners. Carnival carousel. Scalloped rose and gold canopy stripes along the top edge. Thin teal and golden spiral pillars, single small white wooden carousel horse with scarlet saddle and pale blue mane at the lower right edge. Gold stars.",
+    "masterSha256": "6688764521a58c412ac8f255f6c62877caad44f28accc9409b662ca6ffe54fe8",
+    "spriteSha256": "0a0c657a8488835f7301cd15982baf79a9234daded391eebe4ff4a095415056c"
   },
   {
     "id": "frame-9",
-    "method": "original-drawing",
-    "theme": "lemon",
-    "edgeStyle": "tile"
+    "method": "built-in-imagegen-text-only",
+    "generationFile": "exec-65a8110c-0106-44a7-b446-5254442c3f00.png",
+    "prompt": "Use case: illustration-story. One original rectangular picture-frame OVERLAY, wide landscape exactly 16:9, 1672 by 941, true RGBA transparent opening for a children's painting app. Everything is on the narrow perimeter, the enormous empty center has no paint or background at all. The narrow continuous painted ribbon runs flush along all four outer edges of the image, no outside padding. On the middle of any side the ribbon is just 4 to 6 percent thick. Restrict the charming larger illustrations to corners up to 12 percent of canvas height. Keep the entire inner 80% width by 75% height completely transparent at zero alpha. Bright, sophisticated children's watercolor and gouache with visible brush strokes, luminous colors, tactile edges, bold simple unbroken silhouettes legible at thumbnail size. Only a few carefully observed accents. Objects are natural, no cartoon faces on objects. No words, signatures, shadows, text, brands, lettering, square checker pattern, mockup or scenery inside the opening. All ornaments must stay inside narrow edge strips. The largest motifs must be SMALL, diameter no more than 150 pixels, tightly nestled INTO the corners. Citrus picnic: thin sunny gingham ribbon, lemon slices, a few mint leaves and a small glass of sparkling cool lemonade with one striped straw snug at bottom left, a tiny blue butterfly at upper right. No text.",
+    "masterSha256": "c34a6e1b514c17a5eacf223a6dc22451859f112b0c91d9bebcaf44d847b79a47",
+    "spriteSha256": "eb0334ba6375110a4ba824d12f458f85b70ac2e1231973a774ea2544e38eb150"
   },
   {
     "id": "frame-10",
-    "method": "original-drawing",
-    "theme": "daisy",
-    "edgeStyle": "wood"
+    "method": "built-in-imagegen-text-only",
+    "generationFile": "exec-929295b4-9637-47c5-b972-22e0c9eaa367.png",
+    "prompt": "Use case: illustration-story. One original rectangular picture-frame OVERLAY, wide landscape exactly 16:9, 1672 by 941, true RGBA transparent opening for a children's painting app. Everything is on the narrow perimeter, the enormous empty center has no paint or background at all. The narrow continuous painted ribbon runs flush along all four outer edges of the image, no outside padding. On the middle of any side the ribbon is just 4 to 6 percent thick. Restrict the charming larger illustrations to corners up to 12 percent of canvas height. Keep the entire inner 80% width by 75% height completely transparent at zero alpha. Bright, sophisticated children's watercolor and gouache with visible brush strokes, luminous colors, tactile edges, bold simple unbroken silhouettes legible at thumbnail size. Only a few carefully observed accents. Objects are natural, no cartoon faces on objects. No words, signatures, shadows, text, brands, lettering, square checker pattern, mockup or scenery inside the opening. All ornaments must stay inside narrow edge strips. The largest motifs must be SMALL, diameter no more than 150 pixels, tightly nestled INTO the corners. Fresh white daisies with golden centers on a thin warm wooden garden fence frame, a tiny bright red ladybug in the bottom right corner and three small daisies tucked into top left. Warm peach and fresh green.",
+    "masterSha256": "faa004479d6ebdcdb9a1272bf369b9805b2e3b9af1c29d5608d59126a96d96e3",
+    "spriteSha256": "73297b8e662bc2ee917b8ade4261f21d86a373cd0b215681de8ba18025a31ca7"
   },
   {
     "id": "frame-11",
-    "method": "original-drawing",
-    "theme": "daisy",
-    "edgeStyle": "quilt"
+    "method": "built-in-imagegen-text-only",
+    "generationFile": "exec-095ce36d-ecda-47e0-b3b3-6e9f5fe26d8a.png",
+    "prompt": "Use case: illustration-story. One original rectangular picture-frame OVERLAY, wide landscape exactly 16:9, 1672 by 941, true RGBA transparent opening for a children's painting app. Everything is on the narrow perimeter, the enormous empty center has no paint or background at all. The narrow continuous painted ribbon runs flush along all four outer edges of the image, no outside padding. On the middle of any side the ribbon is just 4 to 6 percent thick. Restrict the charming larger illustrations to corners up to 12 percent of canvas height. Keep the entire inner 80% width by 75% height completely transparent at zero alpha. Bright, sophisticated children's watercolor and gouache with visible brush strokes, luminous colors, tactile edges, bold simple unbroken silhouettes legible at thumbnail size. Only a few carefully observed accents. Objects are natural, no cartoon faces on objects. No words, signatures, shadows, text, brands, lettering, square checker pattern, mockup or scenery inside the opening. All ornaments must stay inside narrow edge strips. The largest motifs must be SMALL, diameter no more than 150 pixels, tightly nestled INTO the corners. Meadow embroidery: soft denim blue patchwork ribbon with white dashed stitches, delicate ivory and yellow daisy embroidery, tiny honey yellow button and cheerful yellow fabric bow at two opposite corners. No lettering.",
+    "masterSha256": "6ebc51bb2909b71baeae86f20633fd49a50592c97ecaa04c6f3bbf090a19194d",
+    "spriteSha256": "1e99eb985d59a1e039941791179d3a3fbc47ee8d4a95ca6e6b5fb493dcb9835e"
   },
   {
     "id": "frame-12",
-    "method": "original-drawing",
-    "theme": "blossom",
-    "edgeStyle": "stripe"
+    "method": "built-in-imagegen-text-only",
+    "generationFile": "exec-60d55039-f96a-4cca-9d43-837e2a52bbfc.png",
+    "prompt": "Use case: illustration-story. One original rectangular picture-frame OVERLAY, wide landscape exactly 16:9, 1672 by 941, true RGBA transparent opening for a children's painting app. Everything is on the narrow perimeter, the enormous empty center has no paint or background at all. The narrow continuous painted ribbon runs flush along all four outer edges of the image, no outside padding. On the middle of any side the ribbon is just 4 to 6 percent thick. Restrict the charming larger illustrations to corners up to 12 percent of canvas height. Keep the entire inner 80% width by 75% height completely transparent at zero alpha. Bright, sophisticated children's watercolor and gouache with visible brush strokes, luminous colors, tactile edges, bold simple unbroken silhouettes legible at thumbnail size. Only a few carefully observed accents. Objects are natural, no cartoon faces on objects. No words, signatures, shadows, text, brands, lettering, square checker pattern, mockup or scenery inside the opening. All ornaments must stay inside narrow edge strips. The largest motifs must be SMALL, diameter no more than 150 pixels, tightly nestled INTO the corners. Cherry blossom festival: slim scarlet twigs and soft pink five-petal flowers. Two very small round red paper lanterns with golden tassels hanging in the top left corner, spring swallows in the bottom right corner. No lettering anywhere.",
+    "masterSha256": "09b8fdea68de121a2b1eca54476fe40acbfb996425bded19c2051c2c94f25840",
+    "spriteSha256": "bccb101ebdb54f1e11ca9d94e69641da583ee1ff262d4cdc228a353ee1eeaff9"
   },
   {
     "id": "frame-13",
-    "method": "original-drawing",
-    "theme": "river",
-    "edgeStyle": "wave"
+    "method": "built-in-imagegen-text-only",
+    "generationFile": "exec-7313decf-166a-4f14-989b-533cfe56933a.png",
+    "prompt": "Use case: illustration-story. One original rectangular picture-frame OVERLAY, wide landscape exactly 16:9, 1672 by 941, true RGBA transparent opening for a children's painting app. Everything is on the narrow perimeter, the enormous empty center has no paint or background at all. The narrow continuous painted ribbon runs flush along all four outer edges of the image, no outside padding. On the middle of any side the ribbon is just 4 to 6 percent thick. Restrict the charming larger illustrations to corners up to 12 percent of canvas height. Keep the entire inner 80% width by 75% height completely transparent at zero alpha. Bright, sophisticated children's watercolor and gouache with visible brush strokes, luminous colors, tactile edges, bold simple unbroken silhouettes legible at thumbnail size. Only a few carefully observed accents. Objects are natural, no cartoon faces on objects. No words, signatures, shadows, text, brands, lettering, square checker pattern, mockup or scenery inside the opening. All ornaments must stay inside narrow edge strips. The largest motifs must be SMALL, diameter no more than 150 pixels, tightly nestled INTO the corners. Origami river voyage. Wavy cerulean and ultramarine ripples tracing all four edges, two little folded paper boats, one bright red and one white, floating on a crest at the lower right, three tiny minnows in the upper left.",
+    "masterSha256": "fd5f8f6a4a7c66b845427505d84cdd87cd61ceea2352bd31ce97addf8c6631c9",
+    "spriteSha256": "fdc108d4d27d00a8f7a120564f92e31422992d267d0629aeffce3fe620a0fc4d"
   },
   {
     "id": "frame-14",
-    "method": "original-drawing",
-    "theme": "sunflower",
-    "edgeStyle": "vine"
+    "method": "built-in-imagegen-text-only",
+    "generationFile": "exec-724b57d0-b7e9-48a7-b6ec-aac83f329a5c.png",
+    "prompt": "Use case: illustration-story. One original rectangular picture-frame OVERLAY, wide landscape exactly 16:9, 1672 by 941, true RGBA transparent opening for a children's painting app. Everything is on the narrow perimeter, the enormous empty center has no paint or background at all. The narrow continuous painted ribbon runs flush along all four outer edges of the image, no outside padding. On the middle of any side the ribbon is just 4 to 6 percent thick. Restrict the charming larger illustrations to corners up to 12 percent of canvas height. Keep the entire inner 80% width by 75% height completely transparent at zero alpha. Bright, sophisticated children's watercolor and gouache with visible brush strokes, luminous colors, tactile edges, bold simple unbroken silhouettes legible at thumbnail size. Only a few carefully observed accents. Objects are natural, no cartoon faces on objects. No words, signatures, shadows, text, brands, lettering, square checker pattern, mockup or scenery inside the opening. All ornaments must stay inside narrow edge strips. The largest motifs must be SMALL, diameter no more than 150 pixels, tightly nestled INTO the corners. Sunflower morning: graceful leaf green vines curling across the perimeter, two golden sunflowers with warm dark centers at opposite corners. A charming little blue tit perched right against the bottom left edge with wings folded.",
+    "masterSha256": "6626daef1a1d9098e2a0ccc20d023b2f256ba130a72e0fad3735b62f16f4adec",
+    "spriteSha256": "0b8d36ae14cb53cf4ebe732dd428d9a1b9d68373174ead390d5d36996ca0ee65"
   },
   {
     "id": "frame-15",
-    "method": "original-drawing",
-    "theme": "blossom",
-    "edgeStyle": "wave"
+    "method": "built-in-imagegen-text-only",
+    "generationFile": "exec-f4536e8b-9670-4909-ae6f-75d1dbb4fff6.png",
+    "prompt": "Use case: illustration-story. One original rectangular picture-frame OVERLAY, wide landscape exactly 16:9, 1672 by 941, true RGBA transparent opening for a children's painting app. Everything is on the narrow perimeter, the enormous empty center has no paint or background at all. The narrow continuous painted ribbon runs flush along all four outer edges of the image, no outside padding. On the middle of any side the ribbon is just 4 to 6 percent thick. Restrict the charming larger illustrations to corners up to 12 percent of canvas height. Keep the entire inner 80% width by 75% height completely transparent at zero alpha. Bright, sophisticated children's watercolor and gouache with visible brush strokes, luminous colors, tactile edges, bold simple unbroken silhouettes legible at thumbnail size. Only a few carefully observed accents. Objects are natural, no cartoon faces on objects. No words, signatures, shadows, text, brands, lettering, square checker pattern, mockup or scenery inside the opening. All ornaments must stay inside narrow edge strips. The largest motifs must be SMALL, diameter no more than 150 pixels, tightly nestled INTO the corners. Spring awakening. Gentle peach blossoms with tiny green shoots on thin umber twigs, one small pair of brown sparrows sitting together in the top left corner, peach blossom buds at bottom right. Coral and pale apricot.",
+    "masterSha256": "97d6d87ef9d114f62c6b526ca0ae5b8e3518dc85cad8070986e5f0a68b97a34d",
+    "spriteSha256": "682e66c2b4cda3d4f8c4204e663b52f899a014df4466f31d577adc3591a77218"
   },
   {
     "id": "frame-16",
-    "method": "original-drawing",
-    "theme": "fern",
-    "edgeStyle": "tile"
+    "method": "built-in-imagegen-text-only",
+    "generationFile": "exec-22ffb7af-d31a-4293-b8de-e4b42e29a90e.png",
+    "prompt": "Use case: illustration-story. One original rectangular picture-frame OVERLAY, wide landscape exactly 16:9, 1672 by 941, true RGBA transparent opening for a children's painting app. Everything is on the narrow perimeter, the enormous empty center has no paint or background at all. The narrow continuous painted ribbon runs flush along all four outer edges of the image, no outside padding. On the middle of any side the ribbon is just 4 to 6 percent thick. Restrict the charming larger illustrations to corners up to 12 percent of canvas height. Keep the entire inner 80% width by 75% height completely transparent at zero alpha. Bright, sophisticated children's watercolor and gouache with visible brush strokes, luminous colors, tactile edges, bold simple unbroken silhouettes legible at thumbnail size. Only a few carefully observed accents. Objects are natural, no cartoon faces on objects. No words, signatures, shadows, text, brands, lettering, square checker pattern, mockup or scenery inside the opening. All ornaments must stay inside narrow edge strips. The largest motifs must be SMALL, diameter no more than 150 pixels, tightly nestled INTO the corners. Jungle explorer: tropical broad split fern leaves, a slender bamboo perimeter with knotted joints. One small green gecko gripping the right border and a blush tropical flower at the lower left. Lime green and turquoise.",
+    "masterSha256": "673d57b623b0a9d9abac96e37853d6f77438d7a815d4cd7d3b6b66e3682055e6",
+    "spriteSha256": "0a1a9a837cf87b9e38062280316d0e1dba6d110b342f7c3b0dfc94ce124e350d"
   },
   {
     "id": "frame-17",
@@ -131,39 +163,51 @@
   },
   {
     "id": "frame-18",
-    "method": "original-drawing",
-    "theme": "violet",
-    "edgeStyle": "quilt"
+    "method": "built-in-imagegen-text-only",
+    "generationFile": "exec-1eec088d-e2ce-48bd-8b03-ddd0a7d41455.png",
+    "prompt": "Use case: illustration-story. One original rectangular picture-frame OVERLAY, wide landscape exactly 16:9, 1672 by 941, true RGBA transparent opening for a children's painting app. Everything is on the narrow perimeter, the enormous empty center has no paint or background at all. The narrow continuous painted ribbon runs flush along all four outer edges of the image, no outside padding. On the middle of any side the ribbon is just 4 to 6 percent thick. Restrict the charming larger illustrations to corners up to 12 percent of canvas height. Keep the entire inner 80% width by 75% height completely transparent at zero alpha. Bright, sophisticated children's watercolor and gouache with visible brush strokes, luminous colors, tactile edges, bold simple unbroken silhouettes legible at thumbnail size. Only a few carefully observed accents. Objects are natural, no cartoon faces on objects. No words, signatures, shadows, text, brands, lettering, square checker pattern, mockup or scenery inside the opening. All ornaments must stay inside narrow edge strips. The largest motifs must be SMALL, diameter no more than 150 pixels, tightly nestled INTO the corners. Violet night quilt. Indigo and lilac checkerboard fabric edge stitched in white, berry-colored fabric patches, purple pansies with yellow centers and small lilac ribbon bows in opposite corners. Clear textile brush texture.",
+    "masterSha256": "ffe6c840e995a64465e9c0f22cf9b7965f989a9b5cf3f996e81b95d36ef288d2",
+    "spriteSha256": "95239ab0823df816e76693fc51354bde91fe86881155fcdbb48ee084bdcb3241"
   },
   {
     "id": "frame-19",
-    "method": "original-drawing",
-    "theme": "fern",
-    "edgeStyle": "vine"
+    "method": "built-in-imagegen-text-only",
+    "generationFile": "exec-4c27444f-1ff5-49a7-beca-b2dc46664471.png",
+    "prompt": "Use case: illustration-story. One original rectangular picture-frame OVERLAY, wide landscape exactly 16:9, 1672 by 941, true RGBA transparent opening for a children's painting app. Everything is on the narrow perimeter, the enormous empty center has no paint or background at all. The narrow continuous painted ribbon runs flush along all four outer edges of the image, no outside padding. On the middle of any side the ribbon is just 4 to 6 percent thick. Restrict the charming larger illustrations to corners up to 12 percent of canvas height. Keep the entire inner 80% width by 75% height completely transparent at zero alpha. Bright, sophisticated children's watercolor and gouache with visible brush strokes, luminous colors, tactile edges, bold simple unbroken silhouettes legible at thumbnail size. Only a few carefully observed accents. Objects are natural, no cartoon faces on objects. No words, signatures, shadows, text, brands, lettering, square checker pattern, mockup or scenery inside the opening. All ornaments must stay inside narrow edge strips. The largest motifs must be SMALL, diameter no more than 150 pixels, tightly nestled INTO the corners. Forest hideaway: a natural tiny red squirrel with fluffy tail curled over the back holding an acorn, sitting in the bottom right corner. Chestnut brown twigs, amber acorns, soft fern and oak leaves frame the remaining sides.",
+    "masterSha256": "2da6528616663abe9e55c30e4fa2b5bb89faaa557404214e7c9d1365aee8427d",
+    "spriteSha256": "66cff8c179886c2795a6800d77da8351410ffbb9c03b544e085e82c035d4f7fb"
   },
   {
     "id": "frame-20",
-    "method": "original-drawing",
-    "theme": "meadow",
-    "edgeStyle": "vine"
+    "method": "built-in-imagegen-text-only",
+    "generationFile": "exec-955f958f-5121-4c26-a755-14393ce792da.png",
+    "prompt": "Use case: illustration-story. One original rectangular picture-frame OVERLAY, wide landscape exactly 16:9, 1672 by 941, true RGBA transparent opening for a children's painting app. Everything is on the narrow perimeter, the enormous empty center has no paint or background at all. The narrow continuous painted ribbon runs flush along all four outer edges of the image, no outside padding. On the middle of any side the ribbon is just 4 to 6 percent thick. Restrict the charming larger illustrations to corners up to 12 percent of canvas height. Keep the entire inner 80% width by 75% height completely transparent at zero alpha. Bright, sophisticated children's watercolor and gouache with visible brush strokes, luminous colors, tactile edges, bold simple unbroken silhouettes legible at thumbnail size. Only a few carefully observed accents. Objects are natural, no cartoon faces on objects. No words, signatures, shadows, text, brands, lettering, square checker pattern, mockup or scenery inside the opening. All ornaments must stay inside narrow edge strips. The largest motifs must be SMALL, diameter no more than 150 pixels, tightly nestled INTO the corners. Open meadow: pale green blades of grass and tiny pink wildflowers along the bottom with one little fawn resting in the lower left. Wispy blue sky and cream clouds as narrow border round the other three edges. A tiny yellow butterfly.",
+    "masterSha256": "54f856006967bdb1678b8be0e74d9316befbe80c2ebdb6e34d445a4218c16284",
+    "spriteSha256": "453839c68d770ea55d2562c9f285586f8393f8cfbffa0e387ba1dd49db9ef63c"
   },
   {
     "id": "frame-21",
-    "method": "original-drawing",
-    "theme": "daisy",
-    "edgeStyle": "quilt"
+    "method": "built-in-imagegen-text-only",
+    "generationFile": "exec-cf32acf1-121d-4cb0-8f97-b4c1d28671e7.png",
+    "prompt": "Use case: illustration-story. One original rectangular picture-frame OVERLAY, wide landscape exactly 16:9, 1672 by 941, true RGBA transparent opening for a children's painting app. Everything is on the narrow perimeter, the enormous empty center has no paint or background at all. The narrow continuous painted ribbon runs flush along all four outer edges of the image, no outside padding. On the middle of any side the ribbon is just 4 to 6 percent thick. Restrict the charming larger illustrations to corners up to 12 percent of canvas height. Keep the entire inner 80% width by 75% height completely transparent at zero alpha. Bright, sophisticated children's watercolor and gouache with visible brush strokes, luminous colors, tactile edges, bold simple unbroken silhouettes legible at thumbnail size. Only a few carefully observed accents. Objects are natural, no cartoon faces on objects. No words, signatures, shadows, text, brands, lettering, square checker pattern, mockup or scenery inside the opening. All ornaments must stay inside narrow edge strips. The largest motifs must be SMALL, diameter no more than 150 pixels, tightly nestled INTO the corners. Little artist workshop. Daisy print aqua and cream cloth tape on the very edges with tiny flecks of paint, a small wooden paint palette with a few bright colors, short brush, and daisy tucked into the lower right corner.",
+    "masterSha256": "d95a0e46e49fb718317f2808057f75ea834f49934a85f3b3e59c9dcbdd680be0",
+    "spriteSha256": "c3cebd9677585934db4254952996a7923c74322a34365ee4662b863c35248d2b"
   },
   {
     "id": "frame-22",
-    "method": "original-drawing",
-    "theme": "violet",
-    "edgeStyle": "tile"
+    "method": "built-in-imagegen-text-only",
+    "generationFile": "exec-b446e462-6803-4259-ab26-b31885330dfd.png",
+    "prompt": "Use case: illustration-story. One original rectangular picture-frame OVERLAY, wide landscape exactly 16:9, 1672 by 941, true RGBA transparent opening for a children's painting app. Everything is on the narrow perimeter, the enormous empty center has no paint or background at all. The narrow continuous painted ribbon runs flush along all four outer edges of the image, no outside padding. On the middle of any side the ribbon is just 4 to 6 percent thick. Restrict the charming larger illustrations to corners up to 12 percent of canvas height. Keep the entire inner 80% width by 75% height completely transparent at zero alpha. Bright, sophisticated children's watercolor and gouache with visible brush strokes, luminous colors, tactile edges, bold simple unbroken silhouettes legible at thumbnail size. Only a few carefully observed accents. Objects are natural, no cartoon faces on objects. No words, signatures, shadows, text, brands, lettering, square checker pattern, mockup or scenery inside the opening. All ornaments must stay inside narrow edge strips. The largest motifs must be SMALL, diameter no more than 150 pixels, tightly nestled INTO the corners. Grape harvest. Elegant lilac tile and cobalt mosaic rim, single small bunch of dark purple grapes with curling fresh green leaves in the upper left, little violet blossoms in opposite corner. No words.",
+    "masterSha256": "70426abcb951868ce5ffb5d81d7e80ae2c81e6cee6ebf1171723cccf1ca7b7c1",
+    "spriteSha256": "196ba0cf764798573a4c7d75cfc6ed8196d28ab2b934fe80d5c7d0ee2577335e"
   },
   {
     "id": "frame-23",
-    "method": "original-drawing",
-    "theme": "fern",
-    "edgeStyle": "tile"
+    "method": "built-in-imagegen-text-only",
+    "generationFile": "exec-a18c5a1f-1c92-4555-9b15-e4d151df363b.png",
+    "prompt": "Use case: illustration-story. One original rectangular picture-frame OVERLAY, wide landscape exactly 16:9, 1672 by 941, true RGBA transparent opening for a children's painting app. Everything is on the narrow perimeter, the enormous empty center has no paint or background at all. The narrow continuous painted ribbon runs flush along all four outer edges of the image, no outside padding. On the middle of any side the ribbon is just 4 to 6 percent thick. Restrict the charming larger illustrations to corners up to 12 percent of canvas height. Keep the entire inner 80% width by 75% height completely transparent at zero alpha. Bright, sophisticated children's watercolor and gouache with visible brush strokes, luminous colors, tactile edges, bold simple unbroken silhouettes legible at thumbnail size. Only a few carefully observed accents. Objects are natural, no cartoon faces on objects. No words, signatures, shadows, text, brands, lettering, square checker pattern, mockup or scenery inside the opening. All ornaments must stay inside narrow edge strips. The largest motifs must be SMALL, diameter no more than 150 pixels, tightly nestled INTO the corners. Forest camping: thin patterned olive sleeping bag trim on all four sides. Tiny golden triangular camping tent with ferns in bottom left corner, little hanging brass lantern with a warm yellow center at top right. Deep pine green and golden ochre.",
+    "masterSha256": "506b5c78c137e657c1a3df1f4d3ab20fb70b480ef98410be491d9522a65253a5",
+    "spriteSha256": "6890c43df9af7e5fce9e2f132bc8edb5a6a5909d0704be30e55ff87adb6cc289"
   },
   {
     "id": "frame-24",
@@ -175,15 +219,19 @@
   },
   {
     "id": "frame-25",
-    "method": "original-drawing",
-    "theme": "linen",
-    "edgeStyle": "quilt"
+    "method": "built-in-imagegen-text-only",
+    "generationFile": "exec-9f477ce4-7ed4-4f09-a0f7-36cf1b6741b1.png",
+    "prompt": "Use case: illustration-story. One original rectangular picture-frame OVERLAY, wide landscape exactly 16:9, 1672 by 941, true RGBA transparent opening for a children's painting app. Everything is on the narrow perimeter, the enormous empty center has no paint or background at all. The narrow continuous painted ribbon runs flush along all four outer edges of the image, no outside padding. On the middle of any side the ribbon is just 4 to 6 percent thick. Restrict the charming larger illustrations to corners up to 12 percent of canvas height. Keep the entire inner 80% width by 75% height completely transparent at zero alpha. Bright, sophisticated children's watercolor and gouache with visible brush strokes, luminous colors, tactile edges, bold simple unbroken silhouettes legible at thumbnail size. Only a few carefully observed accents. Objects are natural, no cartoon faces on objects. No words, signatures, shadows, text, brands, lettering, square checker pattern, mockup or scenery inside the opening. All ornaments must stay inside narrow edge strips. The largest motifs must be SMALL, diameter no more than 150 pixels, tightly nestled INTO the corners. Sewing basket. Thin oatmeal linen border with a dotted red stitch line. Small red and turquoise wooden buttons in corner, one tiny spool of cherry red thread and a simple blue gingham bow in the lower right, cozy hand sewn texture.",
+    "masterSha256": "9b1b1006c0e868a04a34c3213c6ed59725c601f8aaedeaabd6ecb6149a71ee51",
+    "spriteSha256": "f071067936f2ad1da6e17ab3aabaaf06829bfe351ec05fe76f8ab2684e440414"
   },
   {
     "id": "frame-26",
-    "method": "original-drawing",
-    "theme": "blossom",
-    "edgeStyle": "quilt"
+    "method": "built-in-imagegen-text-only",
+    "generationFile": "exec-0cf2df3b-10ad-4f96-a7f3-8df0707a1d17.png",
+    "prompt": "Use case: illustration-story. One original rectangular picture-frame OVERLAY, wide landscape exactly 16:9, 1672 by 941, true RGBA transparent opening for a children's painting app. Everything is on the narrow perimeter, the enormous empty center has no paint or background at all. The narrow continuous painted ribbon runs flush along all four outer edges of the image, no outside padding. On the middle of any side the ribbon is just 4 to 6 percent thick. Restrict the charming larger illustrations to corners up to 12 percent of canvas height. Keep the entire inner 80% width by 75% height completely transparent at zero alpha. Bright, sophisticated children's watercolor and gouache with visible brush strokes, luminous colors, tactile edges, bold simple unbroken silhouettes legible at thumbnail size. Only a few carefully observed accents. Objects are natural, no cartoon faces on objects. No words, signatures, shadows, text, brands, lettering, square checker pattern, mockup or scenery inside the opening. All ornaments must stay inside narrow edge strips. The largest motifs must be SMALL, diameter no more than 150 pixels, tightly nestled INTO the corners. Strawberry patch. Thin pink and cream gingham bands with green leaves, white strawberry blossoms and bright ripe heart-shaped strawberries with tiny seeds at the top left and bottom right. Fresh and delicate.",
+    "masterSha256": "be27e03e7b90d8e92e8cfde8f011644f4ae3dd174719ec2a285bb580ba726f69",
+    "spriteSha256": "18fb91d4ae0a72735db22b294b7586f75308ebe1d2713ed23035ba14a509831c"
   },
   {
     "id": "frame-27",
@@ -195,80 +243,294 @@
   },
   {
     "id": "frame-28",
-    "method": "original-drawing",
-    "theme": "meadow",
-    "edgeStyle": "vine"
+    "method": "built-in-imagegen-text-only",
+    "generationFile": "exec-b1644379-62a4-4020-b0f3-7e1b99db7d84.png",
+    "prompt": "Use case: illustration-story. One original rectangular picture-frame OVERLAY, wide landscape exactly 16:9, 1672 by 941, true RGBA transparent opening for a children's painting app. Everything is on the narrow perimeter, the enormous empty center has no paint or background at all. The narrow continuous painted ribbon runs flush along all four outer edges of the image, no outside padding. On the middle of any side the ribbon is just 4 to 6 percent thick. Restrict the charming larger illustrations to corners up to 12 percent of canvas height. Keep the entire inner 80% width by 75% height completely transparent at zero alpha. Bright, sophisticated children's watercolor and gouache with visible brush strokes, luminous colors, tactile edges, bold simple unbroken silhouettes legible at thumbnail size. Only a few carefully observed accents. Objects are natural, no cartoon faces on objects. No words, signatures, shadows, text, brands, lettering, square checker pattern, mockup or scenery inside the opening. All ornaments must stay inside narrow edge strips. The largest motifs must be SMALL, diameter no more than 150 pixels, tightly nestled INTO the corners. Meadow windmill. Rolling grassy edges with small scarlet poppies, a tiny white Netherlands windmill with red roof in the lower right, wispy clouds along the other three edges and tiny swifts by the upper left.",
+    "masterSha256": "416a043f65599c6bf665925fc84f968977f7ca8a9d62bf8e6b94ab636270a24f",
+    "spriteSha256": "3fe0c368bc261aac2fae6446edd236490749a68977f4a65098fa96911ec118a0"
   },
   {
     "id": "frame-29",
-    "method": "original-drawing",
-    "theme": "filigree",
-    "edgeStyle": "gilt"
+    "method": "built-in-imagegen-text-only",
+    "generationFile": "exec-1bb7951f-601a-4720-af72-a9ab9453520c.png",
+    "prompt": "Use case: illustration-story. One original rectangular picture-frame OVERLAY, wide landscape exactly 16:9, 1672 by 941, true RGBA transparent opening for a children's painting app. Everything is on the narrow perimeter, the enormous empty center has no paint or background at all. The narrow continuous painted ribbon runs flush along all four outer edges of the image, no outside padding. On the middle of any side the ribbon is just 4 to 6 percent thick. Restrict the charming larger illustrations to corners up to 12 percent of canvas height. Keep the entire inner 80% width by 75% height completely transparent at zero alpha. Bright, sophisticated children's watercolor and gouache with visible brush strokes, luminous colors, tactile edges, bold simple unbroken silhouettes legible at thumbnail size. Only a few carefully observed accents. Objects are natural, no cartoon faces on objects. No words, signatures, shadows, text, brands, lettering, square checker pattern, mockup or scenery inside the opening. All ornaments must stay inside narrow edge strips. The largest motifs must be SMALL, diameter no more than 150 pixels, tightly nestled INTO the corners. The sea treasure. Fine gold-inlaid turquoise scroll frame, white round pearls in little groups, pale pink opened scallop shell with a luminous pearl at bottom right. A tiny curled golden seahorse at the top left. Jewel-toned, airy.",
+    "masterSha256": "a61bbfff613ee04a640a200a602be590250e44ba6274f9c3d6c8d873a6ecde5c",
+    "spriteSha256": "6ea26b827fd8afbf84a61380fb6586e902fe297e648cb45ea171b500dbf4f306"
   },
   {
     "id": "frame-30",
-    "method": "original-drawing",
-    "theme": "river",
-    "edgeStyle": "tile"
+    "method": "built-in-imagegen-text-only",
+    "generationFile": "exec-0793cbee-5240-4f76-ba5f-0aa01f0b8a14.png",
+    "prompt": "Use case: illustration-story. One original rectangular picture-frame OVERLAY, wide landscape exactly 16:9, 1672 by 941, true RGBA transparent opening for a children's painting app. Everything is on the narrow perimeter, the enormous empty center has no paint or background at all. The narrow continuous painted ribbon runs flush along all four outer edges of the image, no outside padding. On the middle of any side the ribbon is just 4 to 6 percent thick. Restrict the charming larger illustrations to corners up to 12 percent of canvas height. Keep the entire inner 80% width by 75% height completely transparent at zero alpha. Bright, sophisticated children's watercolor and gouache with visible brush strokes, luminous colors, tactile edges, bold simple unbroken silhouettes legible at thumbnail size. Only a few carefully observed accents. Objects are natural, no cartoon faces on objects. No words, signatures, shadows, text, brands, lettering, square checker pattern, mockup or scenery inside the opening. All ornaments must stay inside narrow edge strips. The largest motifs must be SMALL, diameter no more than 150 pixels, tightly nestled INTO the corners. Koi pond: cobalt blue and white porcelain painted tile strip on all edges, little orange and white koi swimming among round green lily pads and a single pink lotus at the corners. Clear rippling water.",
+    "masterSha256": "64d7a5cf23e0df48d7ffe21eb8b58e3da888947a163a9341908d8c75f2f63990",
+    "spriteSha256": "f7a4c912a95339c04c0310f1a868effb88ea99ac9c973d643071118528070d93"
   },
   {
     "id": "frame-31",
-    "method": "original-drawing",
-    "theme": "fern",
-    "edgeStyle": "gilt"
+    "method": "built-in-imagegen-text-only",
+    "generationFile": "exec-4d7c848f-a5b1-4c8c-a073-436a9fc186c0.png",
+    "prompt": "Use case: illustration-story. One original rectangular picture-frame OVERLAY, wide landscape exactly 16:9, 1672 by 941, true RGBA transparent opening for a children's painting app. Everything is on the narrow perimeter, the enormous empty center has no paint or background at all. The narrow continuous painted ribbon runs flush along all four outer edges of the image, no outside padding. On the middle of any side the ribbon is just 4 to 6 percent thick. Restrict the charming larger illustrations to corners up to 12 percent of canvas height. Keep the entire inner 80% width by 75% height completely transparent at zero alpha. Bright, sophisticated children's watercolor and gouache with visible brush strokes, luminous colors, tactile edges, bold simple unbroken silhouettes legible at thumbnail size. Only a few carefully observed accents. Objects are natural, no cartoon faces on objects. No words, signatures, shadows, text, brands, lettering, square checker pattern, mockup or scenery inside the opening. All ornaments must stay inside narrow edge strips. The largest motifs must be SMALL, diameter no more than 150 pixels, tightly nestled INTO the corners. Garden key. Delicate antique golden braided frame with emerald green ferns, one old-fashioned small gold key tied on by an emerald ribbon diagonally in the lower right, small robin on the top left. Restrained botanical golden linework.",
+    "masterSha256": "7aca63997361d2e74b0a873455769f6911376f3ea3a525ccbac393f15480911c",
+    "spriteSha256": "444d1ec3df2bd046d3e10a996f0aa829c6172fa6070332143cfa7a9795cd81d2"
   },
   {
     "id": "frame-32",
-    "method": "original-drawing",
-    "theme": "moon",
-    "edgeStyle": "wave"
+    "method": "built-in-imagegen-text-only",
+    "generationFile": "exec-a10a03c0-4596-478a-94fa-3ee8a90ead9d.png",
+    "prompt": "Use case: illustration-story. One original rectangular picture-frame OVERLAY, wide landscape exactly 16:9, 1672 by 941, true RGBA transparent opening for a children's painting app. Everything is on the narrow perimeter, the enormous empty center has no paint or background at all. The narrow continuous painted ribbon runs flush along all four outer edges of the image, no outside padding. On the middle of any side the ribbon is just 4 to 6 percent thick. Restrict the charming larger illustrations to corners up to 12 percent of canvas height. Keep the entire inner 80% width by 75% height completely transparent at zero alpha. Bright, sophisticated children's watercolor and gouache with visible brush strokes, luminous colors, tactile edges, bold simple unbroken silhouettes legible at thumbnail size. Only a few carefully observed accents. Objects are natural, no cartoon faces on objects. No words, signatures, shadows, text, brands, lettering, square checker pattern, mockup or scenery inside the opening. All ornaments must stay inside narrow edge strips. The largest motifs must be SMALL, diameter no more than 150 pixels, tightly nestled INTO the corners. Moonlit mountains. Deep midnight blue sky with misty scalloped turquoise aurora ribbons, tiny stars and luminous white full moon in the top right. A row of tiny distant snowy peaks growing from the very bottom left. Silent and serene.",
+    "masterSha256": "a19305883625fc852c720f963e4d491965ec94c440bb18785ae3b17b79fcd780",
+    "spriteSha256": "eda02d850e64bdfc495dbe12cee0a2452689613cc591a35c9631fe6db7cfcd9e"
   },
   {
     "id": "frame-33",
-    "method": "original-drawing",
-    "theme": "sunflower",
-    "edgeStyle": "wood"
+    "method": "built-in-imagegen-text-only",
+    "generationFile": "exec-0885452e-2bcc-4531-b16f-e6afac880de7.png",
+    "prompt": "Use case: illustration-story. One original rectangular picture-frame OVERLAY, wide landscape exactly 16:9, 1672 by 941, true RGBA transparent opening for a children's painting app. Everything is on the narrow perimeter, the enormous empty center has no paint or background at all. The narrow continuous painted ribbon runs flush along all four outer edges of the image, no outside padding. On the middle of any side the ribbon is just 4 to 6 percent thick. Restrict the charming larger illustrations to corners up to 12 percent of canvas height. Keep the entire inner 80% width by 75% height completely transparent at zero alpha. Bright, sophisticated children's watercolor and gouache with visible brush strokes, luminous colors, tactile edges, bold simple unbroken silhouettes legible at thumbnail size. Only a few carefully observed accents. Objects are natural, no cartoon faces on objects. No words, signatures, shadows, text, brands, lettering, square checker pattern, mockup or scenery inside the opening. All ornaments must stay inside narrow edge strips. The largest motifs must be SMALL, diameter no more than 150 pixels, tightly nestled INTO the corners. Sunflower farm: narrow warm wood slats on all four sides, two glowing golden sunflowers and one miniature bright red farm tractor in the bottom left corner, top right wheat sheaves tied with rustic twine.",
+    "masterSha256": "e6959559dd30f02cdd9e80c445ab1da9e3c34411d0027526d4f8ff1fc61ba238",
+    "spriteSha256": "b668f2203f13b11642a27545d367cd199f7647a62f673d0e2b08d240604076ee"
   },
   {
     "id": "frame-34",
-    "method": "original-drawing",
-    "theme": "lavender",
-    "edgeStyle": "quilt"
+    "method": "built-in-imagegen-text-only",
+    "generationFile": "exec-7d952edf-d383-46e8-8d27-c36dd733dc7c.png",
+    "prompt": "Use case: illustration-story. One original rectangular picture-frame OVERLAY, wide landscape exactly 16:9, 1672 by 941, true RGBA transparent opening for a children's painting app. Everything is on the narrow perimeter, the enormous empty center has no paint or background at all. The narrow continuous painted ribbon runs flush along all four outer edges of the image, no outside padding. On the middle of any side the ribbon is just 4 to 6 percent thick. Restrict the charming larger illustrations to corners up to 12 percent of canvas height. Keep the entire inner 80% width by 75% height completely transparent at zero alpha. Bright, sophisticated children's watercolor and gouache with visible brush strokes, luminous colors, tactile edges, bold simple unbroken silhouettes legible at thumbnail size. Only a few carefully observed accents. Objects are natural, no cartoon faces on objects. No words, signatures, shadows, text, brands, lettering, square checker pattern, mockup or scenery inside the opening. All ornaments must stay inside narrow edge strips. The largest motifs must be SMALL, diameter no more than 150 pixels, tightly nestled INTO the corners. The lavender letter. Lavender purple linen patchwork ribbon with a fine white stitch along the very edges. One tiny closed ivory envelope tucked in at the lower right corner, small deep purple heart wax seal and a lavender sprig. A few violet buds at top left. No writing whatsoever.",
+    "masterSha256": "e3b0edbc06fd0ba9dbd826e0502ca53f0785fb09290a0c19da8309e291678a29",
+    "spriteSha256": "a94eb7d84b9c507144f791916ada2f5e9b22b1ff3e43b0c5e3daf63afacb16e7"
   },
   {
     "id": "frame-35",
-    "method": "original-drawing",
-    "theme": "violet",
-    "edgeStyle": "vine"
+    "method": "built-in-imagegen-text-only",
+    "generationFile": "exec-3cca4829-e844-4023-9662-bc68bc68f5bd.png",
+    "prompt": "Use case: illustration-story. One original rectangular picture-frame OVERLAY, wide landscape exactly 16:9, 1672 by 941, true RGBA transparent opening for a children's painting app. Everything is on the narrow perimeter, the enormous empty center has no paint or background at all. The narrow continuous painted ribbon runs flush along all four outer edges of the image, no outside padding. On the middle of any side the ribbon is just 4 to 6 percent thick. Restrict the charming larger illustrations to corners up to 12 percent of canvas height. Keep the entire inner 80% width by 75% height completely transparent at zero alpha. Bright, sophisticated children's watercolor and gouache with visible brush strokes, luminous colors, tactile edges, bold simple unbroken silhouettes legible at thumbnail size. Only a few carefully observed accents. Objects are natural, no cartoon faces on objects. No words, signatures, shadows, text, brands, lettering, square checker pattern, mockup or scenery inside the opening. All ornaments must stay inside narrow edge strips. The largest motifs must be SMALL, diameter no more than 150 pixels, tightly nestled INTO the corners. Purple wisteria: small hanging sprays of violet and soft blue wisteria blossoms with green leaves on fine trailing vines at the top corners, with an elegant small blue dragonfly near the lower right. Slim frame the full way around.",
+    "masterSha256": "9713afbb21cd52ef18a19f18cfdc34cbcdec118ee0d55c1ec571331d7afad64f",
+    "spriteSha256": "fb6f213167aa65e382e221a972cc5ee6a1b64d200f6059db8f834441e53b0602"
   },
   {
     "id": "frame-36",
-    "method": "original-drawing",
-    "theme": "daisy",
-    "edgeStyle": "tile"
+    "method": "built-in-imagegen-text-only",
+    "generationFile": "exec-00e5b8b6-2527-48e0-8486-e0d0feca1a02.png",
+    "prompt": "Use case: illustration-story. One original rectangular picture-frame OVERLAY, wide landscape exactly 16:9, 1672 by 941, true RGBA transparent opening for a children's painting app. Everything is on the narrow perimeter, the enormous empty center has no paint or background at all. The narrow continuous painted ribbon runs flush along all four outer edges of the image, no outside padding. On the middle of any side the ribbon is just 4 to 6 percent thick. Restrict the charming larger illustrations to corners up to 12 percent of canvas height. Keep the entire inner 80% width by 75% height completely transparent at zero alpha. Bright, sophisticated children's watercolor and gouache with visible brush strokes, luminous colors, tactile edges, bold simple unbroken silhouettes legible at thumbnail size. Only a few carefully observed accents. Objects are natural, no cartoon faces on objects. No words, signatures, shadows, text, brands, lettering, square checker pattern, mockup or scenery inside the opening. All ornaments must stay inside narrow edge strips. The largest motifs must be SMALL, diameter no more than 150 pixels, tightly nestled INTO the corners. Sunny day in the kitchen. Thin turquoise and white checkered tile edge with daisies. A tiny blue porcelain teapot with white daisies at lower left and two little matching teacups and saucer at bottom right, thin wisps of steam.",
+    "masterSha256": "09451706a3a82c7c3280fb124b38c4430f2205003eec7c3f41e72599cb405a6f",
+    "spriteSha256": "4b8a5f60c3ea260afd6b5ea1ad9c73c4e587e5e542d5f55cd7d2c35415b5accf"
   },
   {
     "id": "frame-37",
-    "method": "original-drawing",
-    "theme": "filigree",
-    "edgeStyle": "gilt"
+    "method": "built-in-imagegen-text-only",
+    "generationFile": "exec-bfc7842a-9343-4f52-9596-75bc08db6e2b.png",
+    "prompt": "Use case: illustration-story. One original rectangular picture-frame OVERLAY, wide landscape exactly 16:9, 1672 by 941, true RGBA transparent opening for a children's painting app. Everything is on the narrow perimeter, the enormous empty center has no paint or background at all. The narrow continuous painted ribbon runs flush along all four outer edges of the image, no outside padding. On the middle of any side the ribbon is just 4 to 6 percent thick. Restrict the charming larger illustrations to corners up to 12 percent of canvas height. Keep the entire inner 80% width by 75% height completely transparent at zero alpha. Bright, sophisticated children's watercolor and gouache with visible brush strokes, luminous colors, tactile edges, bold simple unbroken silhouettes legible at thumbnail size. Only a few carefully observed accents. Objects are natural, no cartoon faces on objects. No words, signatures, shadows, text, brands, lettering, square checker pattern, mockup or scenery inside the opening. All ornaments must stay inside narrow edge strips. The largest motifs must be SMALL, diameter no more than 150 pixels, tightly nestled INTO the corners. Ruby music box: very slim burgundy velvet and gilt filigree frame. A tiny finely illustrated brown wooden violin and its bow diagonally at the bottom right corner, a little treble clef with gold stars at the opposite corner. No written words.",
+    "masterSha256": "35e3258df216af9db0bdb15318a32884fcab422551dc51d7ac686a6a49b06eb6",
+    "spriteSha256": "068b7e1ad6767ac5de0fba8f732daf8cfe4d6149ac815352327103e4d5f6792e"
   },
   {
     "id": "frame-38",
-    "method": "original-drawing",
-    "theme": "meadow",
-    "edgeStyle": "tile"
+    "method": "built-in-imagegen-text-only",
+    "generationFile": "exec-4e0e4d71-7558-41f0-97c4-11cd564307a7.png",
+    "prompt": "Use case: illustration-story. One original rectangular picture-frame OVERLAY, wide landscape exactly 16:9, 1672 by 941, true RGBA transparent opening for a children's painting app. Everything is on the narrow perimeter, the enormous empty center has no paint or background at all. The narrow continuous painted ribbon runs flush along all four outer edges of the image, no outside padding. On the middle of any side the ribbon is just 4 to 6 percent thick. Restrict the charming larger illustrations to corners up to 12 percent of canvas height. Keep the entire inner 80% width by 75% height completely transparent at zero alpha. Bright, sophisticated children's watercolor and gouache with visible brush strokes, luminous colors, tactile edges, bold simple unbroken silhouettes legible at thumbnail size. Only a few carefully observed accents. Objects are natural, no cartoon faces on objects. No words, signatures, shadows, text, brands, lettering, square checker pattern, mockup or scenery inside the opening. All ornaments must stay inside narrow edge strips. The largest motifs must be SMALL, diameter no more than 150 pixels, tightly nestled INTO the corners. Woodland picnic. Slim moss and cream gingham edge, small brown wicker hamper with red checked cloth and a crusty bread loaf peeking out in the bottom left. A single small red apple at top right.",
+    "masterSha256": "5cb11bfaa085bd991036d95d500616ab333d7825a7a3f4e074f1c178a44abf5f",
+    "spriteSha256": "3e03673a16e7fb79b2b17a6e5dea864010ee3b010e2f1d4ee9d294af5c5e6a57"
   },
   {
     "id": "frame-39",
-    "method": "original-drawing",
-    "theme": "meadow",
-    "edgeStyle": "vine"
+    "method": "built-in-imagegen-text-only",
+    "generationFile": "exec-5abf1d48-cc03-4bb1-ba1f-0493dc0e888b.png",
+    "prompt": "Use case: illustration-story. One original rectangular picture-frame OVERLAY, wide landscape exactly 16:9, 1672 by 941, true RGBA transparent opening for a children's painting app. Everything is on the narrow perimeter, the enormous empty center has no paint or background at all. The narrow continuous painted ribbon runs flush along all four outer edges of the image, no outside padding. On the middle of any side the ribbon is just 4 to 6 percent thick. Restrict the charming larger illustrations to corners up to 12 percent of canvas height. Keep the entire inner 80% width by 75% height completely transparent at zero alpha. Bright, sophisticated children's watercolor and gouache with visible brush strokes, luminous colors, tactile edges, bold simple unbroken silhouettes legible at thumbnail size. Only a few carefully observed accents. Objects are natural, no cartoon faces on objects. No words, signatures, shadows, text, brands, lettering, square checker pattern, mockup or scenery inside the opening. All ornaments must stay inside narrow edge strips. The largest motifs must be SMALL, diameter no more than 150 pixels, tightly nestled INTO the corners. Spring rain: lush green tendrils, few round raindrops and clover leaves over the full frame. Two tiny bright yellow rain boots with grass and white flowers at lower right and a small arc of watercolor rainbow with a puffy cloud at top left.",
+    "masterSha256": "b11bf5ddf1be70192ad85b2c1d0a916d58bdbd3bcb8940f41e7095b70e8d1297",
+    "spriteSha256": "45af30dad908c2a0f9b85ae934fa1b50932ea77990fefa0f2d8570c94ad4c6bd"
   },
   {
     "id": "frame-40",
-    "method": "original-drawing",
-    "theme": "fern",
-    "edgeStyle": "wood"
+    "method": "built-in-imagegen-text-only",
+    "generationFile": "exec-c9a50fa0-4c46-4bc3-8297-4935f5e4a04e.png",
+    "prompt": "Use case: illustration-story. One original rectangular picture-frame OVERLAY, wide landscape exactly 16:9, 1672 by 941, true RGBA transparent opening for a children's painting app. Everything is on the narrow perimeter, the enormous empty center has no paint or background at all. The narrow continuous painted ribbon runs flush along all four outer edges of the image, no outside padding. On the middle of any side the ribbon is just 4 to 6 percent thick. Restrict the charming larger illustrations to corners up to 12 percent of canvas height. Keep the entire inner 80% width by 75% height completely transparent at zero alpha. Bright, sophisticated children's watercolor and gouache with visible brush strokes, luminous colors, tactile edges, bold simple unbroken silhouettes legible at thumbnail size. Only a few carefully observed accents. Objects are natural, no cartoon faces on objects. No words, signatures, shadows, text, brands, lettering, square checker pattern, mockup or scenery inside the opening. All ornaments must stay inside narrow edge strips. The largest motifs must be SMALL, diameter no more than 150 pixels, tightly nestled INTO the corners. Little owl woods: thin hazel branches, soft green curled fern fronds, a tiny natural brown young owl with soft feathers perched on the branch at bottom left and small red rowan berries at top right. Golden afternoon light.",
+    "masterSha256": "3ff86b8a907d30ccd1dd9ce6ace079aad41d0b82c629e4efa14c09fb5c1de155",
+    "spriteSha256": "a3be0f2f16cff9e7081ab4c9e44e0cd0f14000273c1eaddbf9c0266bbf140fce"
+  },
+  {
+    "id": "illustrated-caterpillar",
+    "method": "built-in-imagegen-text-only",
+    "generationFile": "exec-3218f4a0-bce0-40ac-b26d-1ba89db8e24c.png",
+    "prompt": "Use case: illustration-story. A SINGLE original picture-book gouache and watercolor cutout sticker of one subject for a preschool nature and drawing app. True transparent RGBA PNG around the isolated object. Large simple, accurate, expressive shapes, legible at 60 pixels, rich luminous pigments, fine tactile paper granulation INSIDE only, lively controlled brush strokes, soft light from the upper left. Complete silhouette well centered with generous 10 percent empty edge padding on all four sides. No cast shadows, surrounding objects, ribbons, paper backing, border, letters, labels, words, numbers, checkerboard, logos, brands or traces of white outline. No anthropomorphic expression on animals or objects. Natural proportions and recognizable structure. A single bright leaf green caterpillar in side view, gently arching on one curved emerald green leaf, facing right, tiny short real legs resting on leaf, segmented lime body with sunny yellow spots and tiny true dark eyes. One continuous silhouette. Horizontal 3:2.",
+    "masterSha256": "51835097bc68804e6257301b3d20dde79e9ba5ebd9bbfb9bbff10fbcfd6bd37a",
+    "spriteSha256": "e89042bdd957e203c4a632e20d78583b12ce07cee93c70d9893ce7c4ffd32db0",
+    "aliases": [
+      {
+        "id": "illustrated-caterpillar-stamp",
+        "spriteSha256": "547aec06588ec8505dc1c81302a2a18df0a1f0e04a4c86506a04c80ccf4d5849"
+      }
+    ]
+  },
+  {
+    "id": "luoye-role0-03",
+    "method": "built-in-imagegen-text-only",
+    "generationFile": "exec-31edba3d-1d07-49d5-8c3a-8943171b80b2.png",
+    "prompt": "Use case: illustration-story. A SINGLE original picture-book gouache and watercolor cutout sticker of one subject for a preschool nature and drawing app. True transparent RGBA PNG around the isolated object. Large simple, accurate, expressive shapes, legible at 60 pixels, rich luminous pigments, fine tactile paper granulation INSIDE only, lively controlled brush strokes, soft light from the upper left. Complete silhouette well centered with generous 10 percent empty edge padding on all four sides. No cast shadows, surrounding objects, ribbons, paper backing, border, letters, labels, words, numbers, checkerboard, logos, brands or traces of white outline. No anthropomorphic expression on animals or objects. Natural proportions and recognizable structure. One small cream-colored bunny rabbit sitting in profile with one forepaw raised, bright dark eye, full upright pink inner ears slightly apart, chestnut fur accents and cotton puff tail. A tiny green clover sprig held directly between lips. No other objects. Horizontal 5:4.",
+    "masterSha256": "6055d3dc4e4f58afa6ec50502275cdddabbb757789d1845a255a82aeba7e8641",
+    "spriteSha256": "17b51d21b992ea51f515415169bad9fb2bbf32098558260a0d2aedd614700469",
+    "aliases": [
+      {
+        "id": "stamp-luoye-role0-03",
+        "spriteSha256": "17b51d21b992ea51f515415169bad9fb2bbf32098558260a0d2aedd614700469"
+      }
+    ]
+  },
+  {
+    "id": "luoye-role1-03",
+    "method": "built-in-imagegen-text-only",
+    "generationFile": "exec-3264847e-31d4-4242-a851-1c5efb6e0054.png",
+    "prompt": "Use case: illustration-story. A SINGLE original picture-book gouache and watercolor cutout sticker of one subject for a preschool nature and drawing app. True transparent RGBA PNG around the isolated object. Large simple, accurate, expressive shapes, legible at 60 pixels, rich luminous pigments, fine tactile paper granulation INSIDE only, lively controlled brush strokes, soft light from the upper left. Complete silhouette well centered with generous 10 percent empty edge padding on all four sides. No cast shadows, surrounding objects, ribbons, paper backing, border, letters, labels, words, numbers, checkerboard, logos, brands or traces of white outline. No anthropomorphic expression on animals or objects. Natural proportions and recognizable structure. One little scarlet rock crab seen nearly head on, bright vermilion rounded shell with a few ochre freckles, two dark bead eyes on short stalks, two open pincers and eight neat jointed walking legs with four on either side. Warm highlights. Horizontal.",
+    "masterSha256": "9f45785e57086548597a3af6470367a3230f90bd10bdbad03be6bbdb62d41c21",
+    "spriteSha256": "f3282b04c49891bdc4f5eafd13aa065757080fd846cbeacc14718427f9cdfcaf",
+    "aliases": [
+      {
+        "id": "stamp-luoye-role1-03",
+        "spriteSha256": "f3282b04c49891bdc4f5eafd13aa065757080fd846cbeacc14718427f9cdfcaf"
+      }
+    ]
+  },
+  {
+    "id": "luoye-role3-06",
+    "method": "built-in-imagegen-text-only",
+    "generationFile": "exec-04648d2f-de57-424b-b28c-8defdbb6cf01.png",
+    "prompt": "Use case: illustration-story. A SINGLE original picture-book gouache and watercolor cutout sticker of one subject for a preschool nature and drawing app. True transparent RGBA PNG around the isolated object. Large simple, accurate, expressive shapes, legible at 60 pixels, rich luminous pigments, fine tactile paper granulation INSIDE only, lively controlled brush strokes, soft light from the upper left. Complete silhouette well centered with generous 10 percent empty edge padding on all four sides. No cast shadows, surrounding objects, ribbons, paper backing, border, letters, labels, words, numbers, checkerboard, logos, brands or traces of white outline. No anthropomorphic expression on animals or objects. Natural proportions and recognizable structure. A healthy young Japanese maple sapling, clearly visible clusters of lobed bright vermilion maple leaves with a few amber tips clustered into a full rounded crown, short gently curved brown trunk growing from a tiny mossy soil mound. Slightly taller than wide.",
+    "masterSha256": "15846d1f6060889c344b361b31555e76837cafb4a09690b0e34429fe8534c519",
+    "spriteSha256": "f0ad80ef74313417248eae92329fecc522865e1bfc82c0e5ba4a8e1fffb4355f",
+    "aliases": [
+      {
+        "id": "stamp-luoye-role3-06",
+        "spriteSha256": "f0ad80ef74313417248eae92329fecc522865e1bfc82c0e5ba4a8e1fffb4355f"
+      }
+    ]
+  },
+  {
+    "id": "luoye-role5-03",
+    "method": "built-in-imagegen-text-only",
+    "generationFile": "exec-a85fee4e-65cb-4a80-ae5b-d59a1b2b4cbb.png",
+    "prompt": "Use case: illustration-story. A SINGLE original picture-book gouache and watercolor cutout sticker of one subject for a preschool nature and drawing app. True transparent RGBA PNG around the isolated object. Large simple, accurate, expressive shapes, legible at 60 pixels, rich luminous pigments, fine tactile paper granulation INSIDE only, lively controlled brush strokes, soft light from the upper left. Complete silhouette well centered with generous 10 percent empty edge padding on all four sides. No cast shadows, surrounding objects, ribbons, paper backing, border, letters, labels, words, numbers, checkerboard, logos, brands or traces of white outline. No anthropomorphic expression on animals or objects. Natural proportions and recognizable structure. A small oval wooden painters palette with a visible thumb hole, six thick daubs of distinct bright colors around it. Single natural pointed brush with red-painted handle and shiny metal ferrule crosses diagonally ON the edge of the wooden palette to form one connected shape. Square.",
+    "masterSha256": "db90df803b94c9441ea5ba7b42e1da63108833afee293c996686f20444ef435c",
+    "spriteSha256": "56f9719eb2fc033a80a12312dd32e2407727658941b4327f0bb8deffc10296a5",
+    "aliases": [
+      {
+        "id": "stamp-luoye-role5-03",
+        "spriteSha256": "56f9719eb2fc033a80a12312dd32e2407727658941b4327f0bb8deffc10296a5"
+      }
+    ]
+  },
+  {
+    "id": "luoye-role5-04",
+    "method": "built-in-imagegen-text-only",
+    "generationFile": "exec-8f3ae958-478e-4692-b6ee-8692e79ec772.png",
+    "prompt": "Use case: illustration-story. A SINGLE original picture-book gouache and watercolor cutout sticker of one subject for a preschool nature and drawing app. True transparent RGBA PNG around the isolated object. Large simple, accurate, expressive shapes, legible at 60 pixels, rich luminous pigments, fine tactile paper granulation INSIDE only, lively controlled brush strokes, soft light from the upper left. Complete silhouette well centered with generous 10 percent empty edge padding on all four sides. No cast shadows, surrounding objects, ribbons, paper backing, border, letters, labels, words, numbers, checkerboard, logos, brands or traces of white outline. No anthropomorphic expression on animals or objects. Natural proportions and recognizable structure. A bright cobalt blue angled study desk lamp in side view with a rounded steel shade, a glowing warm yellow interior, jointed adjustable arm, brass hinges and a weighted rounded base. Clear hard edges and simple elegant details. Upright 3:4.",
+    "masterSha256": "b9cb97397990ace3cdb9d9f8c66253a69847f5eac2604f02244e6dd76c6fab40",
+    "spriteSha256": "a004f3b4dc833a847677bf88b74198b0994656787f4e9c75264a4d76dee66f70",
+    "aliases": [
+      {
+        "id": "stamp-luoye-role5-04",
+        "spriteSha256": "a004f3b4dc833a847677bf88b74198b0994656787f4e9c75264a4d76dee66f70"
+      }
+    ]
+  },
+  {
+    "id": "luoye-role5-05",
+    "method": "built-in-imagegen-text-only",
+    "generationFile": "exec-d10e645e-8ddd-4559-b034-29cd77a41c3a.png",
+    "prompt": "Use case: illustration-story. A SINGLE original picture-book gouache and watercolor cutout sticker of one subject for a preschool nature and drawing app. True transparent RGBA PNG around the isolated object. Large simple, accurate, expressive shapes, legible at 60 pixels, rich luminous pigments, fine tactile paper granulation INSIDE only, lively controlled brush strokes, soft light from the upper left. Complete silhouette well centered with generous 10 percent empty edge padding on all four sides. No cast shadows, surrounding objects, ribbons, paper backing, border, letters, labels, words, numbers, checkerboard, logos, brands or traces of white outline. No anthropomorphic expression on animals or objects. Natural proportions and recognizable structure. One vintage bright teal twin bell alarm clock tilted just a little, straight in front, with a round ivory dial, exactly two simple navy hands showing ten past ten. Twelve plain tick marks with no text or numbers. Chrome handle shiny on the top, two brass feet.",
+    "masterSha256": "090cb06618bf79b965c85430b212250949127d88dcc0bc7a53564b7856e7521f",
+    "spriteSha256": "b6a938c794bdb4f4214c5005a2fe8fea4bf879382932eedb2bb417348ebb2bf1",
+    "aliases": [
+      {
+        "id": "stamp-luoye-role5-05",
+        "spriteSha256": "b6a938c794bdb4f4214c5005a2fe8fea4bf879382932eedb2bb417348ebb2bf1"
+      }
+    ]
+  },
+  {
+    "id": "luoye-vehicles-01",
+    "method": "built-in-imagegen-text-only",
+    "generationFile": "exec-c773fcb9-64c5-4a5e-8cc2-8b9d448a336b.png",
+    "prompt": "Use case: illustration-story. A SINGLE original picture-book gouache and watercolor cutout sticker of one subject for a preschool nature and drawing app. True transparent RGBA PNG around the isolated object. Large simple, accurate, expressive shapes, legible at 60 pixels, rich luminous pigments, fine tactile paper granulation INSIDE only, lively controlled brush strokes, soft light from the upper left. Complete silhouette well centered with generous 10 percent empty edge padding on all four sides. No cast shadows, surrounding objects, ribbons, paper backing, border, letters, labels, words, numbers, checkerboard, logos, brands or traces of white outline. No anthropomorphic expression on animals or objects. Natural proportions and recognizable structure. Clean fully opaque shapes, cut edge, with the surrounding area completely empty alpha zero, no aura, shadow, motion effects, glow or wash beyond the silhouette. Hand-painted cheerful toy vehicle in landscape 4:3 canvas, gently rounded corners, believable vehicle, crisp tidy contours, well-formed chunky tires with hubs, blue glass windows. Viewed from slightly above, almost side on with a slight three-quarter angle. Whole vehicle only facing to the LEFT. No writing or signage. One tangerine orange compact family car with a rounded roof, tiny ivory side mirrors, two doors, cream fenders, and little warm yellow headlamps.",
+    "masterSha256": "fb6ff3c7021575215f3d24a8e45bcda400401629f8a0ecb4b23ea67a76bfc32d",
+    "spriteSha256": "5932687da0fb6bd92cf8a6db640cb5fdbeebf7bbe19c17a18f88c4e75ec3b67e"
+  },
+  {
+    "id": "luoye-vehicles-02",
+    "method": "built-in-imagegen-text-only",
+    "generationFile": "exec-3fcd15d9-6fef-4aab-88a8-7f5cc64c3dd8.png",
+    "prompt": "Use case: illustration-story. A SINGLE original picture-book gouache and watercolor cutout sticker of one subject for a preschool nature and drawing app. True transparent RGBA PNG around the isolated object. Large simple, accurate, expressive shapes, legible at 60 pixels, rich luminous pigments, fine tactile paper granulation INSIDE only, lively controlled brush strokes, soft light from the upper left. Complete silhouette well centered with generous 10 percent empty edge padding on all four sides. No cast shadows, surrounding objects, ribbons, paper backing, border, letters, labels, words, numbers, checkerboard, logos, brands or traces of white outline. No anthropomorphic expression on animals or objects. Natural proportions and recognizable structure. Clean fully opaque shapes, cut edge, with the surrounding area completely empty alpha zero, no aura, shadow, motion effects, glow or wash beyond the silhouette. Hand-painted cheerful toy vehicle in landscape 4:3 canvas, gently rounded corners, believable vehicle, crisp tidy contours, well-formed chunky tires with hubs, blue glass windows. Viewed from slightly above, almost side on with a slight three-quarter angle. Whole vehicle only facing to the LEFT. No writing or signage. One unbranded turquoise electric hatchback car with a sloping roof and navy lower body, aerodynamic wheel covers, a simple painted yellow lightning bolt shape on the door, no cable or charging station.",
+    "masterSha256": "66000e8362a205302678f617a2a7378c5beab0819c711ba69d6ff5d6f9906099",
+    "spriteSha256": "8169862590281c52baca63e486e7fcad00c080b53da42a79ea7d99229717eb0d"
+  },
+  {
+    "id": "luoye-vehicles-03",
+    "method": "built-in-imagegen-text-only",
+    "generationFile": "exec-7686409e-71be-4c14-9fa0-ff2ed0f14145.png",
+    "prompt": "Use case: illustration-story. A SINGLE original picture-book gouache and watercolor cutout sticker of one subject for a preschool nature and drawing app. True transparent RGBA PNG around the isolated object. Large simple, accurate, expressive shapes, legible at 60 pixels, rich luminous pigments, fine tactile paper granulation INSIDE only, lively controlled brush strokes, soft light from the upper left. Complete silhouette well centered with generous 10 percent empty edge padding on all four sides. No cast shadows, surrounding objects, ribbons, paper backing, border, letters, labels, words, numbers, checkerboard, logos, brands or traces of white outline. No anthropomorphic expression on animals or objects. Natural proportions and recognizable structure. Clean fully opaque shapes, cut edge, with the surrounding area completely empty alpha zero, no aura, shadow, motion effects, glow or wash beyond the silhouette. Hand-painted cheerful toy vehicle in landscape 4:3 canvas, gently rounded corners, believable vehicle, crisp tidy contours, well-formed chunky tires with hubs, blue glass windows. Viewed from slightly above, almost side on with a slight three-quarter angle. Whole vehicle only facing to the LEFT. No writing or signage. One soft purple passenger minibus with a lilac roof, row of four tall blue glass windows, warm yellow door, matching purple fenders, two black wheels visible. No passengers.",
+    "masterSha256": "5a4800afa58bbec0f594afdb5a68c7781f358076109ae9a54289c70952732a18",
+    "spriteSha256": "45c9c9a2eb9cba5c0fd6632aeae516f8cd51a4ccf46971566a942c92b24b3e47"
+  },
+  {
+    "id": "luoye-vehicles-04",
+    "method": "built-in-imagegen-text-only",
+    "generationFile": "exec-3cbc1e1e-b368-4f88-9f84-61d0f81aefc7.png",
+    "prompt": "Use case: illustration-story. A SINGLE original picture-book gouache and watercolor cutout sticker of one subject for a preschool nature and drawing app. True transparent RGBA PNG around the isolated object. Large simple, accurate, expressive shapes, legible at 60 pixels, rich luminous pigments, fine tactile paper granulation INSIDE only, lively controlled brush strokes, soft light from the upper left. Complete silhouette well centered with generous 10 percent empty edge padding on all four sides. No cast shadows, surrounding objects, ribbons, paper backing, border, letters, labels, words, numbers, checkerboard, logos, brands or traces of white outline. No anthropomorphic expression on animals or objects. Natural proportions and recognizable structure. Clean fully opaque shapes, cut edge, with the surrounding area completely empty alpha zero, no aura, shadow, motion effects, glow or wash beyond the silhouette. Hand-painted cheerful toy vehicle in landscape 4:3 canvas, gently rounded corners, believable vehicle, crisp tidy contours, well-formed chunky tires with hubs, blue glass windows. Viewed from slightly above, almost side on with a slight three-quarter angle. Whole vehicle only facing to the LEFT. No writing or signage. One playful coral red vintage open-top racing car. A simple small dark steering wheel and saddle leather seat, slim white racing stripe, large round black tires, low sleek silhouette, racing heritage. No numerals or emblems.",
+    "masterSha256": "81545bf1dfb6d84c42792ec6be38514fd434ca351fe60343f95ee446787ba6af",
+    "spriteSha256": "0f827d923d439e95a51e3334e3bbfdbd4b22e67ec8c29c3977b89612857747a3"
+  },
+  {
+    "id": "luoye-vehicles-05",
+    "method": "built-in-imagegen-text-only",
+    "generationFile": "exec-c9ea7580-3dba-4f0b-b18b-8f3c828d709c.png",
+    "prompt": "Use case: illustration-story. A SINGLE original picture-book gouache and watercolor cutout sticker of one subject for a preschool nature and drawing app. True transparent RGBA PNG around the isolated object. Large simple, accurate, expressive shapes, legible at 60 pixels, rich luminous pigments, fine tactile paper granulation INSIDE only, lively controlled brush strokes, soft light from the upper left. Complete silhouette well centered with generous 10 percent empty edge padding on all four sides. No cast shadows, surrounding objects, ribbons, paper backing, border, letters, labels, words, numbers, checkerboard, logos, brands or traces of white outline. No anthropomorphic expression on animals or objects. Natural proportions and recognizable structure. Clean fully opaque shapes, cut edge, with the surrounding area completely empty alpha zero, no aura, shadow, motion effects, glow or wash beyond the silhouette. Hand-painted cheerful toy vehicle in landscape 4:3 canvas, gently rounded corners, believable vehicle, crisp tidy contours, well-formed chunky tires with hubs, blue glass windows. Viewed from slightly above, almost side on with a slight three-quarter angle. Whole vehicle only facing to the LEFT. No writing or signage. One cheerful sunflower yellow camper van with cream roof, a rolled teal sun awning above a curtained side window and a blue rolled camping mat tied to the roof rack. No other objects.",
+    "masterSha256": "29d0c36b8e628768ebae9a82691943b207fc02e746a56e4229662d7b306ce286",
+    "spriteSha256": "39260720ddbc0cf2a6383fcc319cd6b308352b28fd8dcce8a1e38072368ef9e8"
+  },
+  {
+    "id": "luoye-vehicles-06",
+    "method": "built-in-imagegen-text-only",
+    "generationFile": "exec-3eabaf07-9ae0-4b94-b590-cc709b6ab7f2.png",
+    "prompt": "Use case: illustration-story. A SINGLE original picture-book gouache and watercolor cutout sticker of one subject for a preschool nature and drawing app. True transparent RGBA PNG around the isolated object. Large simple, accurate, expressive shapes, legible at 60 pixels, rich luminous pigments, fine tactile paper granulation INSIDE only, lively controlled brush strokes, soft light from the upper left. Complete silhouette well centered with generous 10 percent empty edge padding on all four sides. No cast shadows, surrounding objects, ribbons, paper backing, border, letters, labels, words, numbers, checkerboard, logos, brands or traces of white outline. No anthropomorphic expression on animals or objects. Natural proportions and recognizable structure. Clean fully opaque shapes, cut edge, with the surrounding area completely empty alpha zero, no aura, shadow, motion effects, glow or wash beyond the silhouette. Hand-painted cheerful toy vehicle in landscape 4:3 canvas, gently rounded corners, believable vehicle, crisp tidy contours, well-formed chunky tires with hubs, blue glass windows. Viewed from slightly above, almost side on with a slight three-quarter angle. Whole vehicle only facing to the LEFT. No writing or signage. One bright red emergency rescue truck. Distinct blue emergency beacon on roof, diagonal white safety stripes along side, closed silver compartment, one little silver ladder secured on top. No cross, emblems or insignia.",
+    "masterSha256": "f6f7732a935e4092925f9d36a38e356fc7e46fc0a9ac2f426027f7ba86ece2d1",
+    "spriteSha256": "ecb3be143bc825daec47a1c684ed8ebca5a2897a980a66f76b286fe6d196605c"
+  },
+  {
+    "id": "role1-1",
+    "method": "built-in-imagegen-text-only",
+    "generationFile": "exec-85284f87-47fc-49cd-af0a-ebfa5773502a.png",
+    "prompt": "Use case: illustration-story. A SINGLE original picture-book gouache and watercolor cutout sticker of one subject for a preschool nature and drawing app. True transparent RGBA PNG around the isolated object. Large simple, accurate, expressive shapes, legible at 60 pixels, rich luminous pigments, fine tactile paper granulation INSIDE only, lively controlled brush strokes, soft light from the upper left. Complete silhouette well centered with generous 10 percent empty edge padding on all four sides. No cast shadows, surrounding objects, ribbons, paper backing, border, letters, labels, words, numbers, checkerboard, logos, brands or traces of white outline. No anthropomorphic expression on animals or objects. Natural proportions and recognizable structure. Clean fully opaque shapes, cut edge, with the surrounding area completely empty alpha zero, no aura, shadow, motion effects, glow or wash beyond the silhouette. A single rose-pink baby octopus with tiny dark brown eyes, rounded dome head, natural anatomy, eight short curling arms dotted with pale peach suckers. No background, water or shadow at all. Compact, square.",
+    "masterSha256": "7b0f0d3dc223703b4fd01cf0e5701ee51e10bd8a32431d9f7c0cd4c6f7df476d",
+    "spriteSha256": "0ecdc24798962259c8f02b030beba8e0427662e126dc0948b2fc800ce5172af8",
+    "aliases": [
+      {
+        "id": "stamp-role1-1",
+        "spriteSha256": "0ecdc24798962259c8f02b030beba8e0427662e126dc0948b2fc800ce5172af8"
+      }
+    ]
+  },
+  {
+    "id": "role2-1",
+    "method": "built-in-imagegen-text-only",
+    "generationFile": "exec-65605ad5-6cd9-43cb-9d1d-6c6cd9ff5d1c.png",
+    "prompt": "Use case: illustration-story. A SINGLE original picture-book gouache and watercolor cutout sticker of one subject for a preschool nature and drawing app. True transparent RGBA PNG around the isolated object. Large simple, accurate, expressive shapes, legible at 60 pixels, rich luminous pigments, fine tactile paper granulation INSIDE only, lively controlled brush strokes, soft light from the upper left. Complete silhouette well centered with generous 10 percent empty edge padding on all four sides. No cast shadows, surrounding objects, ribbons, paper backing, border, letters, labels, words, numbers, checkerboard, logos, brands or traces of white outline. No anthropomorphic expression on animals or objects. Natural proportions and recognizable structure. One fuzzy honeybee in flight, view from the side facing right. Rounded head, black shiny compound eye, two fine antennae, golden ochre fur with bold dark abdominal stripes, translucent veined pale sky blue wings held high. Correct insect anatomy. Square.",
+    "masterSha256": "968d468c76d5f10dc5bdfe8d843966f8cc49e0649cb16021f6a1dbbbd6d23f20",
+    "spriteSha256": "28effa90cdb739f28bdf281fdb101f0d51333945e573299f9b381f845980e333",
+    "aliases": [
+      {
+        "id": "stamp-role2-1",
+        "spriteSha256": "28effa90cdb739f28bdf281fdb101f0d51333945e573299f9b381f845980e333"
+      }
+    ]
+  },
+  {
+    "id": "role5-0",
+    "method": "built-in-imagegen-text-only",
+    "generationFile": "exec-7ecb4242-268b-4303-a5f0-7f138a813d7b.png",
+    "prompt": "Use case: illustration-story. A SINGLE original picture-book gouache and watercolor cutout sticker of one subject for a preschool nature and drawing app. True transparent RGBA PNG around the isolated object. Large simple, accurate, expressive shapes, legible at 60 pixels, rich luminous pigments, fine tactile paper granulation INSIDE only, lively controlled brush strokes, soft light from the upper left. Complete silhouette well centered with generous 10 percent empty edge padding on all four sides. No cast shadows, surrounding objects, ribbons, paper backing, border, letters, labels, words, numbers, checkerboard, logos, brands or traces of white outline. No anthropomorphic expression on animals or objects. Natural proportions and recognizable structure. Clean fully opaque shapes, cut edge, with the surrounding area completely empty alpha zero, no aura, shadow, motion effects, glow or wash beyond the silhouette. A single forest-green lacquered wood pencil, thick and easy to recognize, at a diagonal from a sharpened point near lower left toward a rosy pink eraser near upper right. Faceted hexagonal green wooden barrel, ribbed metal sleeve. Clear unbroken silhouette. Square.",
+    "masterSha256": "6d299c27198575c028f8646f87d8fdfadab9ecbec2475f6bd65c67e79b0eaac4",
+    "spriteSha256": "96073a51c0eb6b6d27bf08a171613aa7f3f2a45d30e463620f8c71529b688a12",
+    "aliases": [
+      {
+        "id": "stamp-role5-0",
+        "spriteSha256": "96073a51c0eb6b6d27bf08a171613aa7f3f2a45d30e463620f8c71529b688a12"
+      }
+    ]
   }
 ]

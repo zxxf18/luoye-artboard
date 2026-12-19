@@ -36,7 +36,8 @@
     "height": 344,
     "quality": "original-imagegen-text-only",
     "alphaRequired": true,
-    "artNote": "仅使用文字描述独立生成，未输入旧程序素材或第三方图像。"
+    "artNote": "根据文字独立生成的水彩贴纸，保留透明边缘。",
+    "masterSource": "local-only/gallery-quality/masters/luoye-role0-03.png"
   },
   {
     "id": "luoye-role0-04",
@@ -114,7 +115,8 @@
     "height": 283,
     "quality": "original-imagegen-text-only",
     "alphaRequired": true,
-    "artNote": "仅使用文字描述独立生成，未输入旧程序素材或第三方图像。"
+    "artNote": "根据文字独立生成的水彩贴纸，保留透明边缘。",
+    "masterSource": "local-only/gallery-quality/masters/luoye-role1-03.png"
   },
   {
     "id": "role1-1",
@@ -127,7 +129,8 @@
     "height": 382,
     "quality": "original-imagegen-text-only",
     "alphaRequired": true,
-    "artNote": "仅使用文字描述独立生成，未输入旧程序素材或第三方图像。"
+    "artNote": "根据文字独立生成的水彩贴纸，保留透明边缘。",
+    "masterSource": "local-only/gallery-quality/masters/role1-1.png"
   },
   {
     "id": "luoye-role1-05",
@@ -179,7 +182,8 @@
     "height": 342,
     "quality": "original-imagegen-text-only",
     "alphaRequired": true,
-    "artNote": "仅使用文字描述独立生成，未输入旧程序素材或第三方图像。"
+    "artNote": "根据文字独立生成的水彩贴纸，保留透明边缘。",
+    "masterSource": "local-only/gallery-quality/masters/role2-1.png"
   },
   {
     "id": "luoye-role2-03",
@@ -309,7 +313,8 @@
     "height": 408,
     "quality": "original-imagegen-text-only",
     "alphaRequired": true,
-    "artNote": "仅使用文字描述独立生成，未输入旧程序素材或第三方图像。"
+    "artNote": "根据文字独立生成的水彩贴纸，保留透明边缘。",
+    "masterSource": "local-only/gallery-quality/masters/luoye-role3-06.png"
   },
   {
     "id": "luoye-role4-01",
@@ -400,7 +405,8 @@
     "height": 368,
     "quality": "original-imagegen-text-only",
     "alphaRequired": true,
-    "artNote": "仅使用文字描述独立生成，未输入旧程序素材或第三方图像。"
+    "artNote": "根据文字独立生成的水彩贴纸，保留透明边缘。",
+    "masterSource": "local-only/gallery-quality/masters/role5-0.png"
   },
   {
     "id": "luoye-role5-02",
@@ -426,7 +432,8 @@
     "height": 368,
     "quality": "original-imagegen-text-only",
     "alphaRequired": true,
-    "artNote": "仅使用文字描述独立生成，未输入旧程序素材或第三方图像。"
+    "artNote": "根据文字独立生成的水彩贴纸，保留透明边缘。",
+    "masterSource": "local-only/gallery-quality/masters/luoye-role5-03.png"
   },
   {
     "id": "luoye-role5-04",
@@ -439,7 +446,8 @@
     "height": 411,
     "quality": "original-imagegen-text-only",
     "alphaRequired": true,
-    "artNote": "仅使用文字描述独立生成，未输入旧程序素材或第三方图像。"
+    "artNote": "根据文字独立生成的水彩贴纸，保留透明边缘。",
+    "masterSource": "local-only/gallery-quality/masters/luoye-role5-04.png"
   },
   {
     "id": "luoye-role5-05",
@@ -452,7 +460,8 @@
     "height": 399,
     "quality": "original-imagegen-text-only",
     "alphaRequired": true,
-    "artNote": "仅使用文字描述独立生成，未输入旧程序素材或第三方图像。"
+    "artNote": "根据文字独立生成的水彩贴纸，保留透明边缘。",
+    "masterSource": "local-only/gallery-quality/masters/luoye-role5-05.png"
   },
   {
     "id": "luoye-role5-06",
@@ -556,8 +565,9 @@
     "height": 381,
     "quality": "original-imagegen-text-only",
     "alphaRequired": true,
-    "artNote": "仅使用文字描述独立生成，未输入旧程序素材或第三方图像。",
-    "kind": "汽车"
+    "artNote": "根据文字独立生成的水彩贴纸，保留透明边缘。",
+    "kind": "汽车",
+    "masterSource": "local-only/gallery-quality/masters/luoye-vehicles-01.png"
   },
   {
     "id": "luoye-vehicles-02",
@@ -570,8 +580,9 @@
     "height": 342,
     "quality": "original-imagegen-text-only",
     "alphaRequired": true,
-    "artNote": "仅使用文字描述独立生成，未输入旧程序素材或第三方图像。",
-    "kind": "汽车"
+    "artNote": "根据文字独立生成的水彩贴纸，保留透明边缘。",
+    "kind": "汽车",
+    "masterSource": "local-only/gallery-quality/masters/luoye-vehicles-02.png"
   },
   {
     "id": "luoye-vehicles-03",
@@ -584,8 +595,9 @@
     "height": 365,
     "quality": "original-imagegen-text-only",
     "alphaRequired": true,
-    "artNote": "仅使用文字描述独立生成，未输入旧程序素材或第三方图像。",
-    "kind": "汽车"
+    "artNote": "根据文字独立生成的水彩贴纸，保留透明边缘。",
+    "kind": "汽车",
+    "masterSource": "local-only/gallery-quality/masters/luoye-vehicles-03.png"
   },
   {
     "id": "luoye-vehicles-04",
@@ -598,8 +610,9 @@
     "height": 320,
     "quality": "original-imagegen-text-only",
     "alphaRequired": true,
-    "artNote": "仅使用文字描述独立生成，未输入旧程序素材或第三方图像。",
-    "kind": "汽车"
+    "artNote": "根据文字独立生成的水彩贴纸，保留透明边缘。",
+    "kind": "汽车",
+    "masterSource": "local-only/gallery-quality/masters/luoye-vehicles-04.png"
   },
   {
     "id": "luoye-vehicles-05",
@@ -612,8 +625,9 @@
     "height": 404,
     "quality": "original-imagegen-text-only",
     "alphaRequired": true,
-    "artNote": "仅使用文字描述独立生成，未输入旧程序素材或第三方图像。",
-    "kind": "汽车"
+    "artNote": "根据文字独立生成的水彩贴纸，保留透明边缘。",
+    "kind": "汽车",
+    "masterSource": "local-only/gallery-quality/masters/luoye-vehicles-05.png"
   },
   {
     "id": "luoye-vehicles-06",
@@ -626,8 +640,9 @@
     "height": 390,
     "quality": "original-imagegen-text-only",
     "alphaRequired": true,
-    "artNote": "仅使用文字描述独立生成，未输入旧程序素材或第三方图像。",
-    "kind": "汽车"
+    "artNote": "根据文字独立生成的水彩贴纸，保留透明边缘。",
+    "kind": "汽车",
+    "masterSource": "local-only/gallery-quality/masters/luoye-vehicles-06.png"
   },
   {
     "id": "paper-0",
@@ -972,7 +987,7 @@
     "height": 344,
     "quality": "original-imagegen-text-only",
     "alphaRequired": true,
-    "artNote": "仅使用文字描述独立生成，未输入旧程序素材或第三方图像。",
+    "artNote": "根据文字独立生成的水彩贴纸，保留透明边缘。",
     "fairyMode": "single",
     "fairyGroups": [
       {
@@ -983,7 +998,8 @@
         ],
         "frameDuration": 160
       }
-    ]
+    ],
+    "masterSource": "local-only/gallery-quality/masters/luoye-role0-03.png"
   },
   {
     "id": "stamp-luoye-role0-04",
@@ -1116,7 +1132,7 @@
     "height": 283,
     "quality": "original-imagegen-text-only",
     "alphaRequired": true,
-    "artNote": "仅使用文字描述独立生成，未输入旧程序素材或第三方图像。",
+    "artNote": "根据文字独立生成的水彩贴纸，保留透明边缘。",
     "fairyMode": "single",
     "fairyGroups": [
       {
@@ -1127,7 +1143,8 @@
         ],
         "frameDuration": 160
       }
-    ]
+    ],
+    "masterSource": "local-only/gallery-quality/masters/luoye-role1-03.png"
   },
   {
     "id": "stamp-role1-1",
@@ -1140,7 +1157,7 @@
     "height": 382,
     "quality": "original-imagegen-text-only",
     "alphaRequired": true,
-    "artNote": "仅使用文字描述独立生成，未输入旧程序素材或第三方图像。",
+    "artNote": "根据文字独立生成的水彩贴纸，保留透明边缘。",
     "fairyMode": "single",
     "fairyGroups": [
       {
@@ -1151,7 +1168,8 @@
         ],
         "frameDuration": 160
       }
-    ]
+    ],
+    "masterSource": "local-only/gallery-quality/masters/role1-1.png"
   },
   {
     "id": "stamp-luoye-role1-05",
@@ -1236,7 +1254,7 @@
     "height": 342,
     "quality": "original-imagegen-text-only",
     "alphaRequired": true,
-    "artNote": "仅使用文字描述独立生成，未输入旧程序素材或第三方图像。",
+    "artNote": "根据文字独立生成的水彩贴纸，保留透明边缘。",
     "fairyMode": "single",
     "fairyGroups": [
       {
@@ -1247,7 +1265,8 @@
         ],
         "frameDuration": 160
       }
-    ]
+    ],
+    "masterSource": "local-only/gallery-quality/masters/role2-1.png"
   },
   {
     "id": "stamp-luoye-role2-03",
@@ -1476,7 +1495,7 @@
     "height": 408,
     "quality": "original-imagegen-text-only",
     "alphaRequired": true,
-    "artNote": "仅使用文字描述独立生成，未输入旧程序素材或第三方图像。",
+    "artNote": "根据文字独立生成的水彩贴纸，保留透明边缘。",
     "fairyMode": "single",
     "fairyGroups": [
       {
@@ -1487,7 +1506,8 @@
         ],
         "frameDuration": 160
       }
-    ]
+    ],
+    "masterSource": "local-only/gallery-quality/masters/luoye-role3-06.png"
   },
   {
     "id": "stamp-luoye-role4-01",
@@ -1644,7 +1664,7 @@
     "height": 368,
     "quality": "original-imagegen-text-only",
     "alphaRequired": true,
-    "artNote": "仅使用文字描述独立生成，未输入旧程序素材或第三方图像。",
+    "artNote": "根据文字独立生成的水彩贴纸，保留透明边缘。",
     "fairyMode": "single",
     "fairyGroups": [
       {
@@ -1655,7 +1675,8 @@
         ],
         "frameDuration": 160
       }
-    ]
+    ],
+    "masterSource": "local-only/gallery-quality/masters/role5-0.png"
   },
   {
     "id": "stamp-luoye-role5-02",
@@ -1692,7 +1713,7 @@
     "height": 368,
     "quality": "original-imagegen-text-only",
     "alphaRequired": true,
-    "artNote": "仅使用文字描述独立生成，未输入旧程序素材或第三方图像。",
+    "artNote": "根据文字独立生成的水彩贴纸，保留透明边缘。",
     "fairyMode": "single",
     "fairyGroups": [
       {
@@ -1703,7 +1724,8 @@
         ],
         "frameDuration": 160
       }
-    ]
+    ],
+    "masterSource": "local-only/gallery-quality/masters/luoye-role5-03.png"
   },
   {
     "id": "stamp-luoye-role5-04",
@@ -1716,7 +1738,7 @@
     "height": 411,
     "quality": "original-imagegen-text-only",
     "alphaRequired": true,
-    "artNote": "仅使用文字描述独立生成，未输入旧程序素材或第三方图像。",
+    "artNote": "根据文字独立生成的水彩贴纸，保留透明边缘。",
     "fairyMode": "single",
     "fairyGroups": [
       {
@@ -1727,7 +1749,8 @@
         ],
         "frameDuration": 160
       }
-    ]
+    ],
+    "masterSource": "local-only/gallery-quality/masters/luoye-role5-04.png"
   },
   {
     "id": "stamp-luoye-role5-05",
@@ -1740,7 +1763,7 @@
     "height": 399,
     "quality": "original-imagegen-text-only",
     "alphaRequired": true,
-    "artNote": "仅使用文字描述独立生成，未输入旧程序素材或第三方图像。",
+    "artNote": "根据文字独立生成的水彩贴纸，保留透明边缘。",
     "fairyMode": "single",
     "fairyGroups": [
       {
@@ -1751,7 +1774,8 @@
         ],
         "frameDuration": 160
       }
-    ]
+    ],
+    "masterSource": "local-only/gallery-quality/masters/luoye-role5-05.png"
   },
   {
     "id": "stamp-luoye-role5-06",
@@ -10058,12 +10082,12 @@
     "height": 683,
     "category": "sticker",
     "collection": "role0",
-    "quality": "preschool-natural-v16",
-    "referenceId": "role0-0",
+    "quality": "original-imagegen-text-only",
     "thumbnail": "assets/misc/thumbs/illustrated-caterpillar.webp",
     "alphaRequired": true,
-    "masterSource": "assets/library-v16/masters/illustrated-caterpillar.png",
-    "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。"
+    "masterSource": "local-only/gallery-quality/masters/illustrated-caterpillar.png",
+    "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
+    "artNote": "根据文字独立生成的水彩贴纸，保留透明边缘。"
   },
   {
     "id": "illustrated-caterpillar-stamp",
@@ -10073,8 +10097,7 @@
     "height": 795,
     "category": "fairy",
     "collection": "girl",
-    "quality": "preschool-natural-v16",
-    "referenceId": "role0-0",
+    "quality": "original-imagegen-text-only",
     "thumbnail": "assets/misc/thumbs/illustrated-caterpillar-stamp.webp",
     "fairyMode": "single",
     "fairyGroups": [
@@ -10088,58 +10111,39 @@
       }
     ],
     "alphaRequired": true,
-    "masterSource": "assets/library-v16/masters/illustrated-caterpillar-stamp.png",
-    "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。"
+    "masterSource": "local-only/gallery-quality/masters/illustrated-caterpillar.png",
+    "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
+    "artNote": "根据文字独立生成的水彩贴纸，保留透明边缘。"
   },
   {
     "id": "frame-0",
-    "name": "星星木",
+    "name": "星星木框",
     "category": "frame",
     "src": "assets/frame/sprites/frame-0.webp",
     "width": 1672,
     "height": 941,
-    "quality": "preschool-natural-v16",
-    "sources": [
-      {
-        "path": "glib/frame/w0.jpg",
-        "sha256": "b7359b4dd6eb8bfacb906550215fa52eaf6fbd79e3074d6e4abb7b10ea92c25a"
-      },
-      {
-        "path": "glib/frame/w0a.bmp",
-        "sha256": "462f83991f9e34b7cc61cec142c6a99ffd6e5491e36d95a0dd64db7c92e33a4d"
-      }
-    ],
+    "quality": "original-imagegen-text-only",
     "collection": "frame",
     "thumbnail": "assets/frame/thumbs/frame-0.webp",
     "alphaRequired": true,
-    "masterSource": "tools/assets/gallery-frame-art.py",
+    "masterSource": "local-only/gallery-quality/masters/frame-0.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "保留原主题，以原创角饰与边纹重绘，中央完全透明。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
   },
   {
     "id": "frame-1",
-    "name": "柠檬",
+    "name": "柠檬花",
     "category": "frame",
     "src": "assets/frame/sprites/frame-1.webp",
     "width": 1672,
     "height": 941,
-    "quality": "preschool-natural-v16",
-    "sources": [
-      {
-        "path": "glib/frame/w1.jpg",
-        "sha256": "4b4edf1641106e956f97193ce46f5fa1d53fb41e0477153a2361f4c14dba7fa3"
-      },
-      {
-        "path": "glib/frame/w1a.bmp",
-        "sha256": "0dd7ef83ab3b64b04e8eafff699320215a23bef12c6c0d985666a4b9b35adae4"
-      }
-    ],
+    "quality": "original-imagegen-text-only",
     "collection": "frame",
     "thumbnail": "assets/frame/thumbs/frame-1.webp",
     "alphaRequired": true,
-    "masterSource": "tools/assets/gallery-frame-art.py",
+    "masterSource": "local-only/gallery-quality/masters/frame-1.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "保留原主题，以原创角饰与边纹重绘，中央完全透明。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
   },
   {
     "id": "frame-2",
@@ -10158,353 +10162,213 @@
   },
   {
     "id": "frame-3",
-    "name": "相框4",
+    "name": "蘑菇小径",
     "category": "frame",
     "src": "assets/frame/sprites/frame-3.webp",
     "width": 1672,
     "height": 941,
-    "quality": "preschool-natural-v16",
-    "sources": [
-      {
-        "path": "glib/frame/w3.jpg",
-        "sha256": "c7c1f9fe405f753daa40dc4e80c16a6216c174059dd21fb120130d3f7d048b32"
-      },
-      {
-        "path": "glib/frame/w3a.bmp",
-        "sha256": "6c86de7f08203fab3aefbbff43162b580540841557d5d8728db5e7f2261c5deb"
-      }
-    ],
+    "quality": "original-imagegen-text-only",
     "collection": "frame",
     "thumbnail": "assets/frame/thumbs/frame-3.webp",
     "alphaRequired": true,
-    "masterSource": "tools/assets/gallery-frame-art.py",
+    "masterSource": "local-only/gallery-quality/masters/frame-3.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "保留原主题，以原创角饰与边纹重绘，中央完全透明。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
   },
   {
     "id": "frame-4",
-    "name": "相框5",
+    "name": "小鸭游水",
     "category": "frame",
     "src": "assets/frame/sprites/frame-4.webp",
     "width": 1672,
     "height": 941,
-    "quality": "preschool-natural-v16",
-    "sources": [
-      {
-        "path": "glib/frame/w4.jpg",
-        "sha256": "db4964c330f9394daf3afc3a0132ce7fc354d795aea61946527eea072d132002"
-      },
-      {
-        "path": "glib/frame/w4a.bmp",
-        "sha256": "144b3819927c8f8e4e502ce7610758f5cfa674ce394d75c583b3ffbbc4d9fe72"
-      }
-    ],
+    "quality": "original-imagegen-text-only",
     "collection": "frame",
     "thumbnail": "assets/frame/thumbs/frame-4.webp",
     "alphaRequired": true,
-    "masterSource": "tools/assets/gallery-frame-art.py",
+    "masterSource": "local-only/gallery-quality/masters/frame-4.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "保留原主题，以原创角饰与边纹重绘，中央完全透明。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
   },
   {
     "id": "frame-5",
-    "name": "相框6",
+    "name": "宝石王冠",
     "category": "frame",
     "src": "assets/frame/sprites/frame-5.webp",
     "width": 1672,
     "height": 941,
-    "quality": "preschool-natural-v16",
-    "sources": [
-      {
-        "path": "glib/frame/w5.jpg",
-        "sha256": "8233b27ec5c5689752b9799c8a75c005678a8528b9cc9e1d7ca100da1cec1c66"
-      },
-      {
-        "path": "glib/frame/w5a.bmp",
-        "sha256": "7ddaf1345c3bc915945d614934a5e64de9c48f2775cf27c8ca58b6d667633fed"
-      }
-    ],
+    "quality": "original-imagegen-text-only",
     "collection": "frame",
     "thumbnail": "assets/frame/thumbs/frame-5.webp",
     "alphaRequired": true,
-    "masterSource": "tools/assets/gallery-frame-art.py",
+    "masterSource": "local-only/gallery-quality/masters/frame-5.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "保留原主题，以原创角饰与边纹重绘，中央完全透明。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
   },
   {
     "id": "frame-6",
-    "name": "相框7",
+    "name": "薰衣草花束",
     "category": "frame",
     "src": "assets/frame/sprites/frame-6.webp",
     "width": 1672,
     "height": 941,
-    "quality": "preschool-natural-v16",
-    "sources": [
-      {
-        "path": "glib/frame/w6.jpg",
-        "sha256": "9f1b1a50a1ffcaf3388a69ac1c0893dc123ffa01d2f924e1b8e838d94c310943"
-      },
-      {
-        "path": "glib/frame/w6a.bmp",
-        "sha256": "462f83991f9e34b7cc61cec142c6a99ffd6e5491e36d95a0dd64db7c92e33a4d"
-      }
-    ],
+    "quality": "original-imagegen-text-only",
     "collection": "frame",
     "thumbnail": "assets/frame/thumbs/frame-6.webp",
     "alphaRequired": true,
-    "masterSource": "tools/assets/gallery-frame-art.py",
+    "masterSource": "local-only/gallery-quality/masters/frame-6.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "保留原主题，以原创角饰与边纹重绘，中央完全透明。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
   },
   {
     "id": "frame-7",
-    "name": "相框8",
+    "name": "泡泡小鸭",
     "category": "frame",
     "src": "assets/frame/sprites/frame-7.webp",
     "width": 1672,
     "height": 941,
-    "quality": "preschool-natural-v16",
-    "sources": [
-      {
-        "path": "glib/frame/w7.jpg",
-        "sha256": "c706607f54b1f054eb4b1ec113df1b1befba9db7572abcfe73da160e2bc9e4c9"
-      },
-      {
-        "path": "glib/frame/w7a.bmp",
-        "sha256": "3867042a64e1122ed8430d26c8ba4af2f9284c1cf97c1f3d75ac420d09cb3ff0"
-      }
-    ],
+    "quality": "original-imagegen-text-only",
     "collection": "frame",
     "thumbnail": "assets/frame/thumbs/frame-7.webp",
     "alphaRequired": true,
-    "masterSource": "tools/assets/gallery-frame-art.py",
+    "masterSource": "local-only/gallery-quality/masters/frame-7.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "保留原主题，以原创角饰与边纹重绘，中央完全透明。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
   },
   {
     "id": "frame-8",
-    "name": "相框9",
+    "name": "旋转木马",
     "category": "frame",
     "src": "assets/frame/sprites/frame-8.webp",
     "width": 1672,
     "height": 941,
-    "quality": "preschool-natural-v16",
-    "sources": [
-      {
-        "path": "glib/frame/w8.jpg",
-        "sha256": "b6468c16089263968c6eac24b76b41a682f090724118347fa7829bdfe569dba2"
-      },
-      {
-        "path": "glib/frame/w8a.bmp",
-        "sha256": "f96c012ae366c16f0153e13c9528b49c1a5a09213b29a0d325a8a727e281a733"
-      }
-    ],
+    "quality": "original-imagegen-text-only",
     "collection": "frame",
     "thumbnail": "assets/frame/thumbs/frame-8.webp",
     "alphaRequired": true,
-    "masterSource": "tools/assets/gallery-frame-art.py",
+    "masterSource": "local-only/gallery-quality/masters/frame-8.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "保留原主题，以原创角饰与边纹重绘，中央完全透明。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
   },
   {
     "id": "frame-9",
-    "name": "相框10",
+    "name": "柠檬汽水",
     "category": "frame",
     "src": "assets/frame/sprites/frame-9.webp",
     "width": 1672,
     "height": 941,
-    "quality": "preschool-natural-v16",
-    "sources": [
-      {
-        "path": "glib/frame/w9.jpg",
-        "sha256": "1d1dd0cf4f3a4856aaa4139cadbfed6b23eed6041c6c3fff8658d4174fc0c3bb"
-      },
-      {
-        "path": "glib/frame/w9a.bmp",
-        "sha256": "bdaa7ff1788c1b79207fc94f1ae25b6f2715048b717fa00700dc1358fd4e8738"
-      }
-    ],
+    "quality": "original-imagegen-text-only",
     "collection": "frame",
     "thumbnail": "assets/frame/thumbs/frame-9.webp",
     "alphaRequired": true,
-    "masterSource": "tools/assets/gallery-frame-art.py",
+    "masterSource": "local-only/gallery-quality/masters/frame-9.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "保留原主题，以原创角饰与边纹重绘，中央完全透明。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
   },
   {
     "id": "frame-10",
-    "name": "相框11",
+    "name": "雏菊篱笆",
     "category": "frame",
     "src": "assets/frame/sprites/frame-10.webp",
     "width": 1672,
     "height": 941,
-    "quality": "preschool-natural-v16",
-    "sources": [
-      {
-        "path": "glib/frame/w10.jpg",
-        "sha256": "83505dc9bec6e8d4d05c4c829e9947e278b82b2ebbeeebd78f4813f10f3731a1"
-      },
-      {
-        "path": "glib/frame/w10a.bmp",
-        "sha256": "32835dd4208bef42fa3eb31ff0837f05708bf6301724081c41e249cac05643a5"
-      }
-    ],
+    "quality": "original-imagegen-text-only",
     "collection": "frame",
     "thumbnail": "assets/frame/thumbs/frame-10.webp",
     "alphaRequired": true,
-    "masterSource": "tools/assets/gallery-frame-art.py",
+    "masterSource": "local-only/gallery-quality/masters/frame-10.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "保留原主题，以原创角饰与边纹重绘，中央完全透明。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
   },
   {
     "id": "frame-11",
-    "name": "相框12",
+    "name": "花朵牛仔布",
     "category": "frame",
     "src": "assets/frame/sprites/frame-11.webp",
     "width": 1672,
     "height": 941,
-    "quality": "preschool-natural-v16",
-    "sources": [
-      {
-        "path": "glib/frame/w11.jpg",
-        "sha256": "bc0dfe97f4f6759a3181dac30a1c8964fa88aa5fa1da8c60481c1105c9189c19"
-      },
-      {
-        "path": "glib/frame/w11a.bmp",
-        "sha256": "af67451120dd2ae659d15c700fb7b6a546108b4d750c59d5d0c06a6e176fde9f"
-      }
-    ],
+    "quality": "original-imagegen-text-only",
     "collection": "frame",
     "thumbnail": "assets/frame/thumbs/frame-11.webp",
     "alphaRequired": true,
-    "masterSource": "tools/assets/gallery-frame-art.py",
+    "masterSource": "local-only/gallery-quality/masters/frame-11.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "保留原主题，以原创角饰与边纹重绘，中央完全透明。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
   },
   {
     "id": "frame-12",
-    "name": "相框13",
+    "name": "花灯春燕",
     "category": "frame",
     "src": "assets/frame/sprites/frame-12.webp",
     "width": 1672,
     "height": 941,
-    "quality": "preschool-natural-v16",
-    "sources": [
-      {
-        "path": "glib/frame/w12.jpg",
-        "sha256": "463b0d508bc2540ec7ec4e499bad34d82657963049f6aa4130829465bf366ed3"
-      },
-      {
-        "path": "glib/frame/w12a.bmp",
-        "sha256": "27e966c661b1bae39e5c1be0a5223575b953bb52df7b93c71059433e2912b316"
-      }
-    ],
+    "quality": "original-imagegen-text-only",
     "collection": "frame",
     "thumbnail": "assets/frame/thumbs/frame-12.webp",
     "alphaRequired": true,
-    "masterSource": "tools/assets/gallery-frame-art.py",
+    "masterSource": "local-only/gallery-quality/masters/frame-12.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "保留原主题，以原创角饰与边纹重绘，中央完全透明。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
   },
   {
     "id": "frame-13",
-    "name": "相框14",
+    "name": "纸船漂流",
     "category": "frame",
     "src": "assets/frame/sprites/frame-13.webp",
     "width": 1672,
     "height": 941,
-    "quality": "preschool-natural-v16",
-    "sources": [
-      {
-        "path": "glib/frame/w13.jpg",
-        "sha256": "17929de6dd19b456ce8f96ff28658e34e64ae671778316980c78be7c5b7a5c52"
-      },
-      {
-        "path": "glib/frame/w13a.bmp",
-        "sha256": "06be460cfe6352499d5cac79b3ce2469648101a86777922b4219302ce6acda46"
-      }
-    ],
+    "quality": "original-imagegen-text-only",
     "collection": "frame",
     "thumbnail": "assets/frame/thumbs/frame-13.webp",
     "alphaRequired": true,
-    "masterSource": "tools/assets/gallery-frame-art.py",
+    "masterSource": "local-only/gallery-quality/masters/frame-13.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "保留原主题，以原创角饰与边纹重绘，中央完全透明。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
   },
   {
     "id": "frame-14",
-    "name": "相框15",
+    "name": "葵花小鸟",
     "category": "frame",
     "src": "assets/frame/sprites/frame-14.webp",
     "width": 1672,
     "height": 941,
-    "quality": "preschool-natural-v16",
-    "sources": [
-      {
-        "path": "glib/frame/w14.jpg",
-        "sha256": "6b686bb86f30766af02cab1982d64737a03a0300ccbbb7aae5c7bc4ce80d2b44"
-      },
-      {
-        "path": "glib/frame/w14a.bmp",
-        "sha256": "2c5d28ec20782f0ff8877c81e2a6128545f2a9fe3d3c3d75f007b098cc113445"
-      }
-    ],
+    "quality": "original-imagegen-text-only",
     "collection": "frame",
     "thumbnail": "assets/frame/thumbs/frame-14.webp",
     "alphaRequired": true,
-    "masterSource": "tools/assets/gallery-frame-art.py",
+    "masterSource": "local-only/gallery-quality/masters/frame-14.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "保留原主题，以原创角饰与边纹重绘，中央完全透明。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
   },
   {
     "id": "frame-15",
-    "name": "相框16",
+    "name": "桃花麻雀",
     "category": "frame",
     "src": "assets/frame/sprites/frame-15.webp",
     "width": 1672,
     "height": 941,
-    "quality": "preschool-natural-v16",
-    "sources": [
-      {
-        "path": "glib/frame/w15.jpg",
-        "sha256": "a9809aa7f7f4372e6b9bf95ffb37d242e7722c20c6460144ffc2eeb1a0d5c336"
-      },
-      {
-        "path": "glib/frame/w15a.bmp",
-        "sha256": "785649f96d90d65cf7b4a244e754c4ed8cdc4852355294f4d22248c58b3a00a9"
-      }
-    ],
+    "quality": "original-imagegen-text-only",
     "collection": "frame",
     "thumbnail": "assets/frame/thumbs/frame-15.webp",
     "alphaRequired": true,
-    "masterSource": "tools/assets/gallery-frame-art.py",
+    "masterSource": "local-only/gallery-quality/masters/frame-15.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "保留原主题，以原创角饰与边纹重绘，中央完全透明。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
   },
   {
     "id": "frame-16",
-    "name": "相框17",
+    "name": "竹林壁虎",
     "category": "frame",
     "src": "assets/frame/sprites/frame-16.webp",
     "width": 1672,
     "height": 941,
-    "quality": "preschool-natural-v16",
-    "sources": [
-      {
-        "path": "glib/frame/w16.jpg",
-        "sha256": "e88194e097fdab1bca26d10bfdc4d33a4b0646262659e391084ee1e21b189e9b"
-      },
-      {
-        "path": "glib/frame/w16a.bmp",
-        "sha256": "f9498aa95fca9f1d421d270cc35546e1dc4ae459582839f6b04d5b3983e1ddb5"
-      }
-    ],
+    "quality": "original-imagegen-text-only",
     "collection": "frame",
     "thumbnail": "assets/frame/thumbs/frame-16.webp",
     "alphaRequired": true,
-    "masterSource": "tools/assets/gallery-frame-art.py",
+    "masterSource": "local-only/gallery-quality/masters/frame-16.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "保留原主题，以原创角饰与边纹重绘，中央完全透明。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
   },
   {
     "id": "frame-17",
@@ -10523,153 +10387,93 @@
   },
   {
     "id": "frame-18",
-    "name": "相框19",
+    "name": "蝴蝶花布",
     "category": "frame",
     "src": "assets/frame/sprites/frame-18.webp",
     "width": 1672,
     "height": 941,
-    "quality": "preschool-natural-v16",
-    "sources": [
-      {
-        "path": "glib/frame/w18.jpg",
-        "sha256": "246670174a7e02ab7adb1aea16b26afbce7f59792d673a1744e49c6c4c61daff"
-      },
-      {
-        "path": "glib/frame/w18a.bmp",
-        "sha256": "4a8ebc43280d1120877249e57a9412d61fe5e8ef1a53319e00ee1d2ec534b510"
-      }
-    ],
+    "quality": "original-imagegen-text-only",
     "collection": "frame",
     "thumbnail": "assets/frame/thumbs/frame-18.webp",
     "alphaRequired": true,
-    "masterSource": "tools/assets/gallery-frame-art.py",
+    "masterSource": "local-only/gallery-quality/masters/frame-18.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "保留原主题，以原创角饰与边纹重绘，中央完全透明。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
   },
   {
     "id": "frame-19",
-    "name": "相框20",
+    "name": "松鼠和橡果",
     "category": "frame",
     "src": "assets/frame/sprites/frame-19.webp",
     "width": 1672,
     "height": 941,
-    "quality": "preschool-natural-v16",
-    "sources": [
-      {
-        "path": "glib/frame/w19.jpg",
-        "sha256": "919408dfdfc06432dc8c27a990424cb8fddca4077df58bcd0f7a02d6624451f7"
-      },
-      {
-        "path": "glib/frame/w19a.bmp",
-        "sha256": "5261f5d43d3ca83b807f8763a36652bd99be08a893c5559fb225ff1b72a523a5"
-      }
-    ],
+    "quality": "original-imagegen-text-only",
     "collection": "frame",
     "thumbnail": "assets/frame/thumbs/frame-19.webp",
     "alphaRequired": true,
-    "masterSource": "tools/assets/gallery-frame-art.py",
+    "masterSource": "local-only/gallery-quality/masters/frame-19.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "保留原主题，以原创角饰与边纹重绘，中央完全透明。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
   },
   {
     "id": "frame-20",
-    "name": "相框21",
+    "name": "草地小鹿",
     "category": "frame",
     "src": "assets/frame/sprites/frame-20.webp",
     "width": 1672,
     "height": 941,
-    "quality": "preschool-natural-v16",
-    "sources": [
-      {
-        "path": "glib/frame/w20.jpg",
-        "sha256": "2356fafe26c3559dcd10923600d325689bb3f1a0846a38b31b49e7073b561ccb"
-      },
-      {
-        "path": "glib/frame/w20a.bmp",
-        "sha256": "616196a140ad866954a7a42339e3b8019fb4c232b1ae91d12bb1047bca4c127c"
-      }
-    ],
+    "quality": "original-imagegen-text-only",
     "collection": "frame",
     "thumbnail": "assets/frame/thumbs/frame-20.webp",
     "alphaRequired": true,
-    "masterSource": "tools/assets/gallery-frame-art.py",
+    "masterSource": "local-only/gallery-quality/masters/frame-20.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "保留原主题，以原创角饰与边纹重绘，中央完全透明。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
   },
   {
     "id": "frame-21",
-    "name": "相框22",
+    "name": "小小画家",
     "category": "frame",
     "src": "assets/frame/sprites/frame-21.webp",
     "width": 1672,
     "height": 941,
-    "quality": "preschool-natural-v16",
-    "sources": [
-      {
-        "path": "glib/frame/w21.jpg",
-        "sha256": "3a485cf0a1057c128b1b6ddc410ae12b7d9a084c63934b7b64d59a85e9066166"
-      },
-      {
-        "path": "glib/frame/w21a.bmp",
-        "sha256": "ea7222da323f267489ef7038a27ff87c56304f3657d9291b6f8121f878dbe844"
-      }
-    ],
+    "quality": "original-imagegen-text-only",
     "collection": "frame",
     "thumbnail": "assets/frame/thumbs/frame-21.webp",
     "alphaRequired": true,
-    "masterSource": "tools/assets/gallery-frame-art.py",
+    "masterSource": "local-only/gallery-quality/masters/frame-21.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "保留原主题，以原创角饰与边纹重绘，中央完全透明。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
   },
   {
     "id": "frame-22",
-    "name": "相框23",
+    "name": "葡萄花砖",
     "category": "frame",
     "src": "assets/frame/sprites/frame-22.webp",
     "width": 1672,
     "height": 941,
-    "quality": "preschool-natural-v16",
-    "sources": [
-      {
-        "path": "glib/frame/w22.jpg",
-        "sha256": "8787c3a5b1358ae64d828d07a1946dae361997763aa71b56cfe6cb25ee64c6be"
-      },
-      {
-        "path": "glib/frame/w22a.bmp",
-        "sha256": "029a41423b85f58753086bf4aa0a332d53c5c4ed54ed35013ee1beda6ba4ce8d"
-      }
-    ],
+    "quality": "original-imagegen-text-only",
     "collection": "frame",
     "thumbnail": "assets/frame/thumbs/frame-22.webp",
     "alphaRequired": true,
-    "masterSource": "tools/assets/gallery-frame-art.py",
+    "masterSource": "local-only/gallery-quality/masters/frame-22.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "保留原主题，以原创角饰与边纹重绘，中央完全透明。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
   },
   {
     "id": "frame-23",
-    "name": "相框24",
+    "name": "森林露营",
     "category": "frame",
     "src": "assets/frame/sprites/frame-23.webp",
     "width": 1672,
     "height": 941,
-    "quality": "preschool-natural-v16",
-    "sources": [
-      {
-        "path": "glib/frame/w23.jpg",
-        "sha256": "6e1a2a8926096a9aa5c83442136a3bf2f38f030c00ee9f1ff9baccf8686c4fcc"
-      },
-      {
-        "path": "glib/frame/w23a.bmp",
-        "sha256": "3ab31517a0891838e5dcb8eedeaeefa16e1fab50c395a973758623833c6791ad"
-      }
-    ],
+    "quality": "original-imagegen-text-only",
     "collection": "frame",
     "thumbnail": "assets/frame/thumbs/frame-23.webp",
     "alphaRequired": true,
-    "masterSource": "tools/assets/gallery-frame-art.py",
+    "masterSource": "local-only/gallery-quality/masters/frame-23.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "保留原主题，以原创角饰与边纹重绘，中央完全透明。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
   },
   {
     "id": "frame-24",
@@ -10688,53 +10492,33 @@
   },
   {
     "id": "frame-25",
-    "name": "相框26",
+    "name": "针线篮",
     "category": "frame",
     "src": "assets/frame/sprites/frame-25.webp",
     "width": 1672,
     "height": 941,
-    "quality": "preschool-natural-v16",
-    "sources": [
-      {
-        "path": "glib/frame/w25.jpg",
-        "sha256": "96e4fde9bca6de8ad2d7fc1d72093e596ddc4cc7e566cb2d298baad059f32e4d"
-      },
-      {
-        "path": "glib/frame/w25a.bmp",
-        "sha256": "2402b500ff2906777df76a35c9caccee79183058c12f4f936c4e1afa1a41ab87"
-      }
-    ],
+    "quality": "original-imagegen-text-only",
     "collection": "frame",
     "thumbnail": "assets/frame/thumbs/frame-25.webp",
     "alphaRequired": true,
-    "masterSource": "tools/assets/gallery-frame-art.py",
+    "masterSource": "local-only/gallery-quality/masters/frame-25.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "保留原主题，以原创角饰与边纹重绘，中央完全透明。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
   },
   {
     "id": "frame-26",
-    "name": "相框27",
+    "name": "草莓格子",
     "category": "frame",
     "src": "assets/frame/sprites/frame-26.webp",
     "width": 1672,
     "height": 941,
-    "quality": "preschool-natural-v16",
-    "sources": [
-      {
-        "path": "glib/frame/w26.jpg",
-        "sha256": "9ca5cc2bcb1a48a5802cab184104474e995684e70c9cc2fd034d75f1ceef68ef"
-      },
-      {
-        "path": "glib/frame/w26a.bmp",
-        "sha256": "2d530062b14b95e5bdc11b69ac85e1a0ec14492b838aedb12c52a062cded3b38"
-      }
-    ],
+    "quality": "original-imagegen-text-only",
     "collection": "frame",
     "thumbnail": "assets/frame/thumbs/frame-26.webp",
     "alphaRequired": true,
-    "masterSource": "tools/assets/gallery-frame-art.py",
+    "masterSource": "local-only/gallery-quality/masters/frame-26.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "保留原主题，以原创角饰与边纹重绘，中央完全透明。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
   },
   {
     "id": "frame-27",
@@ -10753,328 +10537,198 @@
   },
   {
     "id": "frame-28",
-    "name": "相框29",
+    "name": "草原风车",
     "category": "frame",
     "src": "assets/frame/sprites/frame-28.webp",
     "width": 1672,
     "height": 941,
-    "quality": "preschool-natural-v16",
-    "sources": [
-      {
-        "path": "glib/frame/w28.jpg",
-        "sha256": "45751e18c124f712ee3466abc83efd650349f6c805113cdcbd064f03df57feab"
-      },
-      {
-        "path": "glib/frame/w28a.bmp",
-        "sha256": "fa022cec9ae4de90e7cb96109105a63b0ce0d1f0d811899e586b4775db2e8315"
-      }
-    ],
+    "quality": "original-imagegen-text-only",
     "collection": "frame",
     "thumbnail": "assets/frame/thumbs/frame-28.webp",
     "alphaRequired": true,
-    "masterSource": "tools/assets/gallery-frame-art.py",
+    "masterSource": "local-only/gallery-quality/masters/frame-28.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "保留原主题，以原创角饰与边纹重绘，中央完全透明。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
   },
   {
     "id": "frame-29",
-    "name": "相框30",
+    "name": "贝壳珍珠",
     "category": "frame",
     "src": "assets/frame/sprites/frame-29.webp",
     "width": 1672,
     "height": 941,
-    "quality": "preschool-natural-v16",
-    "sources": [
-      {
-        "path": "glib/frame/w29.jpg",
-        "sha256": "92a558b815584a7e8c4992c6222e726791997d2a4e624b674cd872530c4c6eb3"
-      },
-      {
-        "path": "glib/frame/w29a.bmp",
-        "sha256": "72cb7e34faf45b0616790a4d1c4fe9bdfa93a08be9542555747ea3a7369d801a"
-      }
-    ],
+    "quality": "original-imagegen-text-only",
     "collection": "frame",
     "thumbnail": "assets/frame/thumbs/frame-29.webp",
     "alphaRequired": true,
-    "masterSource": "tools/assets/gallery-frame-art.py",
+    "masterSource": "local-only/gallery-quality/masters/frame-29.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "保留原主题，以原创角饰与边纹重绘，中央完全透明。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
   },
   {
     "id": "frame-30",
-    "name": "相框31",
+    "name": "荷塘锦鲤",
     "category": "frame",
     "src": "assets/frame/sprites/frame-30.webp",
     "width": 1672,
     "height": 941,
-    "quality": "preschool-natural-v16",
-    "sources": [
-      {
-        "path": "glib/frame/w30.jpg",
-        "sha256": "41f33bb2e4bcf06bc09702f900b84a8dba2d8dbd492217c9fcb3a7e5c94f3628"
-      },
-      {
-        "path": "glib/frame/w30a.bmp",
-        "sha256": "6a80e456ca24a028e0e0a6d28d45e84256273d79de1b0339c9ad14720690bb6d"
-      }
-    ],
+    "quality": "original-imagegen-text-only",
     "collection": "frame",
     "thumbnail": "assets/frame/thumbs/frame-30.webp",
     "alphaRequired": true,
-    "masterSource": "tools/assets/gallery-frame-art.py",
+    "masterSource": "local-only/gallery-quality/masters/frame-30.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "保留原主题，以原创角饰与边纹重绘，中央完全透明。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
   },
   {
     "id": "frame-31",
-    "name": "相框32",
+    "name": "花园钥匙",
     "category": "frame",
     "src": "assets/frame/sprites/frame-31.webp",
     "width": 1672,
     "height": 941,
-    "quality": "preschool-natural-v16",
-    "sources": [
-      {
-        "path": "glib/frame/w31.jpg",
-        "sha256": "d6a4f45e55c89a4041484a28b414b7f92e07a8cb875f655890292c41c15e1371"
-      },
-      {
-        "path": "glib/frame/w31a.bmp",
-        "sha256": "166d1c616bf1291414e8c898ba1283a352c94a5cca599bc528d0941d45b88e15"
-      }
-    ],
+    "quality": "original-imagegen-text-only",
     "collection": "frame",
     "thumbnail": "assets/frame/thumbs/frame-31.webp",
     "alphaRequired": true,
-    "masterSource": "tools/assets/gallery-frame-art.py",
+    "masterSource": "local-only/gallery-quality/masters/frame-31.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "保留原主题，以原创角饰与边纹重绘，中央完全透明。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
   },
   {
     "id": "frame-32",
-    "name": "相框33",
+    "name": "月光雪山",
     "category": "frame",
     "src": "assets/frame/sprites/frame-32.webp",
     "width": 1672,
     "height": 941,
-    "quality": "preschool-natural-v16",
-    "sources": [
-      {
-        "path": "glib/frame/w32.jpg",
-        "sha256": "e455d8c95f4561d6fb1254993dd9c86692a84b874311db3dc262adfb15004294"
-      },
-      {
-        "path": "glib/frame/w32a.bmp",
-        "sha256": "f16a671a246a6841945c897ada971481ef683a0952448e3f086034cc0eef05fb"
-      }
-    ],
+    "quality": "original-imagegen-text-only",
     "collection": "frame",
     "thumbnail": "assets/frame/thumbs/frame-32.webp",
     "alphaRequired": true,
-    "masterSource": "tools/assets/gallery-frame-art.py",
+    "masterSource": "local-only/gallery-quality/masters/frame-32.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "保留原主题，以原创角饰与边纹重绘，中央完全透明。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
   },
   {
     "id": "frame-33",
-    "name": "相框34",
+    "name": "葵花农场",
     "category": "frame",
     "src": "assets/frame/sprites/frame-33.webp",
     "width": 1672,
     "height": 941,
-    "quality": "preschool-natural-v16",
-    "sources": [
-      {
-        "path": "glib/frame/w33.jpg",
-        "sha256": "8b38b061dd695294f6602ffd52305468520943aa0b27e62632bb335d943a8759"
-      },
-      {
-        "path": "glib/frame/w33a.bmp",
-        "sha256": "b01448d93061b8f7196231456be0f34b1bf851c4d29e589556f1b43d528fb9db"
-      }
-    ],
+    "quality": "original-imagegen-text-only",
     "collection": "frame",
     "thumbnail": "assets/frame/thumbs/frame-33.webp",
     "alphaRequired": true,
-    "masterSource": "tools/assets/gallery-frame-art.py",
+    "masterSource": "local-only/gallery-quality/masters/frame-33.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "保留原主题，以原创角饰与边纹重绘，中央完全透明。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
   },
   {
     "id": "frame-34",
-    "name": "相框35",
+    "name": "薰衣草来信",
     "category": "frame",
     "src": "assets/frame/sprites/frame-34.webp",
     "width": 1672,
     "height": 941,
-    "quality": "preschool-natural-v16",
-    "sources": [
-      {
-        "path": "glib/frame/w34.jpg",
-        "sha256": "b48beb3c42221e61b776a6184980cff3fb27b8a18273f15d5931fcc90e3ac665"
-      },
-      {
-        "path": "glib/frame/w34a.bmp",
-        "sha256": "1adddef346736e4f0ee1827cdf97fea779169f3ec8f557c08bccde20f13e5c34"
-      }
-    ],
+    "quality": "original-imagegen-text-only",
     "collection": "frame",
     "thumbnail": "assets/frame/thumbs/frame-34.webp",
     "alphaRequired": true,
-    "masterSource": "tools/assets/gallery-frame-art.py",
+    "masterSource": "local-only/gallery-quality/masters/frame-34.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "保留原主题，以原创角饰与边纹重绘，中央完全透明。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
   },
   {
     "id": "frame-35",
-    "name": "相框36",
+    "name": "紫藤蜻蜓",
     "category": "frame",
     "src": "assets/frame/sprites/frame-35.webp",
     "width": 1672,
     "height": 941,
-    "quality": "preschool-natural-v16",
-    "sources": [
-      {
-        "path": "glib/frame/w35.jpg",
-        "sha256": "75f28e3cd7ceb2f4212690558519d6f55d5af4c8ebcff6543158df9a6e687fc0"
-      },
-      {
-        "path": "glib/frame/w35a.bmp",
-        "sha256": "6edb3100541ee71f31fa644299075de93620c93fef91f994cd065eb94cc3e568"
-      }
-    ],
+    "quality": "original-imagegen-text-only",
     "collection": "frame",
     "thumbnail": "assets/frame/thumbs/frame-35.webp",
     "alphaRequired": true,
-    "masterSource": "tools/assets/gallery-frame-art.py",
+    "masterSource": "local-only/gallery-quality/masters/frame-35.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "保留原主题，以原创角饰与边纹重绘，中央完全透明。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
   },
   {
     "id": "frame-36",
-    "name": "相框37",
+    "name": "雏菊茶会",
     "category": "frame",
     "src": "assets/frame/sprites/frame-36.webp",
     "width": 1672,
     "height": 941,
-    "quality": "preschool-natural-v16",
-    "sources": [
-      {
-        "path": "glib/frame/w36.jpg",
-        "sha256": "3d72bb29acbe35283a3c08f5cc88e49d1803c417bc328d7e60c1481153c5a5d8"
-      },
-      {
-        "path": "glib/frame/w36a.bmp",
-        "sha256": "aa14fd86a76e170eb32f3dcf8ed731249840d739e230618109169dc4046af856"
-      }
-    ],
+    "quality": "original-imagegen-text-only",
     "collection": "frame",
     "thumbnail": "assets/frame/thumbs/frame-36.webp",
     "alphaRequired": true,
-    "masterSource": "tools/assets/gallery-frame-art.py",
+    "masterSource": "local-only/gallery-quality/masters/frame-36.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "保留原主题，以原创角饰与边纹重绘，中央完全透明。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
   },
   {
     "id": "frame-37",
-    "name": "相框38",
+    "name": "小提琴舞曲",
     "category": "frame",
     "src": "assets/frame/sprites/frame-37.webp",
     "width": 1672,
     "height": 941,
-    "quality": "preschool-natural-v16",
-    "sources": [
-      {
-        "path": "glib/frame/w37.jpg",
-        "sha256": "6dbeef97e719fa44f1ae68d73429f02d28ee9f77103effdc897f2729a2695463"
-      },
-      {
-        "path": "glib/frame/w37a.bmp",
-        "sha256": "eca746de7973a0835263bd2e0dfff9753394a285ba19cb08ca8cbff3e9c52061"
-      }
-    ],
+    "quality": "original-imagegen-text-only",
     "collection": "frame",
     "thumbnail": "assets/frame/thumbs/frame-37.webp",
     "alphaRequired": true,
-    "masterSource": "tools/assets/gallery-frame-art.py",
+    "masterSource": "local-only/gallery-quality/masters/frame-37.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "保留原主题，以原创角饰与边纹重绘，中央完全透明。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
   },
   {
     "id": "frame-38",
-    "name": "相框39",
+    "name": "草地野餐",
     "category": "frame",
     "src": "assets/frame/sprites/frame-38.webp",
     "width": 1672,
     "height": 941,
-    "quality": "preschool-natural-v16",
-    "sources": [
-      {
-        "path": "glib/frame/w38.jpg",
-        "sha256": "40360e02f28d513382e7e2b4c8b7cc529a1658065c70302c82477f5eb7c27696"
-      },
-      {
-        "path": "glib/frame/w38a.bmp",
-        "sha256": "4518b40ba2a12266170feed7b28606bbf1fe842a75f8fe4ada1f57f259ca5e27"
-      }
-    ],
+    "quality": "original-imagegen-text-only",
     "collection": "frame",
     "thumbnail": "assets/frame/thumbs/frame-38.webp",
     "alphaRequired": true,
-    "masterSource": "tools/assets/gallery-frame-art.py",
+    "masterSource": "local-only/gallery-quality/masters/frame-38.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "保留原主题，以原创角饰与边纹重绘，中央完全透明。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
   },
   {
     "id": "frame-39",
-    "name": "相框40",
+    "name": "雨后彩虹",
     "category": "frame",
     "src": "assets/frame/sprites/frame-39.webp",
     "width": 1672,
     "height": 941,
-    "quality": "preschool-natural-v16",
-    "sources": [
-      {
-        "path": "glib/frame/w39.jpg",
-        "sha256": "6833131f69629647ca12480c55beb8a25de0b68b9e488a43472eba11b5fffcf8"
-      },
-      {
-        "path": "glib/frame/w39a.bmp",
-        "sha256": "a936e7d05bdeae57a3efb89102e05af187bf6c8eb67425a34142d829c06070df"
-      }
-    ],
+    "quality": "original-imagegen-text-only",
     "collection": "frame",
     "thumbnail": "assets/frame/thumbs/frame-39.webp",
     "alphaRequired": true,
-    "masterSource": "tools/assets/gallery-frame-art.py",
+    "masterSource": "local-only/gallery-quality/masters/frame-39.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "保留原主题，以原创角饰与边纹重绘，中央完全透明。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
   },
   {
     "id": "frame-40",
-    "name": "相框41",
+    "name": "林中猫头鹰",
     "category": "frame",
     "src": "assets/frame/sprites/frame-40.webp",
     "width": 1672,
     "height": 941,
-    "quality": "preschool-natural-v16",
-    "sources": [
-      {
-        "path": "glib/frame/w40.jpg",
-        "sha256": "972ea0f35bb088c810d2b892d7721a5112595115481298674a60a07ee51ac735"
-      },
-      {
-        "path": "glib/frame/w40a.bmp",
-        "sha256": "6efd26ae4dbd9a2c88cdcad0db3e92d1206d7cb410db834ad80bfcf590600704"
-      }
-    ],
+    "quality": "original-imagegen-text-only",
     "collection": "frame",
     "thumbnail": "assets/frame/thumbs/frame-40.webp",
     "alphaRequired": true,
-    "masterSource": "tools/assets/gallery-frame-art.py",
+    "masterSource": "local-only/gallery-quality/masters/frame-40.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "保留原主题，以原创角饰与边纹重绘，中央完全透明。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
   },
   {
     "id": "animation-0",
