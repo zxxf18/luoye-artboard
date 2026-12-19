@@ -7,14 +7,18 @@
 ```
 public/index.html          应用外壳：静态控件 + CSP + 资源清单
 src/platform/app.js        装配入口：创建引擎并按依赖顺序挂载各 mount*() 模块
+src/platform/drawing-tools.js     管理工具、颜色与分类笔号，切换工具前结束当前手势
+src/platform/drawing-input.js     处理画纸指针、捕获、采样、印章连盖及滤镜定位
 src/platform/drawing-session.js   跟踪编辑版本和手动保存基线
 src/platform/draft-autosave.js    处理延迟保存、笔画结束、重试和放弃
 src/platform/window-drafts.js     按窗口存储草稿并归档
 src/platform/recording-drafts.js  在同一事务内比对录像版本并写入
 src/ui/asset-library.js    图库和魔法袋，按分类记住页码并忽略已失效的异步选择
+src/ui/asset-lists.js      收藏与最近使用，按图库和魔法袋分别保存素材 ID
 src/ui/layer-panel.js      图层列表、操作按钮和焦点管理，关闭面板时释放预览
 src/ui/paper-guide.js      首笔引导和误点新画纸后的找回操作
 src/core/engine.js         PaintEngine：图层模型、合成与缓存、采样合并、序列化
+src/core/frame.js          相框九宫格绘制和竖版画纸的边纹适配
 src/core/editor.js         EditorEngine：选区、填充、回放命令（继承 PaintEngine）
 src/core/drawing.js        DrawingEngine：笔触/贴图/刮刮画/辅助对称（继承 EditorEngine）
 src/core/brushes.js        12 种笔刷的绘制规则与渐变停靠点缓存
@@ -31,10 +35,14 @@ UI 挂载模块                 classic-ui（编排）、classic-scratch（刮�
 
 编辑器入口把打开小动画和像素画的回调传给 `mountClassic`。首次点击工具时才挂载相应编辑器。图库打开时创建分类封面和当前页的卡片，隐藏时跳过窗口缩放引起的重排
 
+图库与魔法袋各保留最近成功使用的 24 个不同素材。浏览、点星收藏和取消加载不会写入最近使用。两个入口分别将收藏和最近使用的 ID 写入本机 localStorage，过滤清单中已移除的 ID。其他窗口的变更通过 storage 事件同步，写入失败时保留本次会话的列表
+
 ## 画面合成与选区
 
 - 取色和画夹预览共用 `paintPaperRegion`。静态画面复用不含辅助线的合成缓存，动画播放时按当前时间重新合成。取色只创建 1×1 输出，画夹预览长边最多 240 像素
 - 选区内画笔按每次采样触及的图块裁剪。撤销仍保存整笔覆盖的图块，只有同一笔迹、图层、图块集合和选区掩码才能略过收笔时的再次裁剪
+- 画纸橡皮在一次拖动内按图层复用选区投影，选区或图层变换改变时重新计算。矩形橡皮以四角映射后的包围盒确定要读取的图块
+- 相框保留四角比例，竖版可按 `frameRepeatY` 标记的原图纵向区间交替镜像边纹。未标记的相框继续使用九宫格。替换插画时应重查两侧的接缝以及中央透明区
 
 ## 作品保存与找回
 

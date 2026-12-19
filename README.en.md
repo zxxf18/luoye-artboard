@@ -33,7 +33,8 @@ From a blank page to a finished little scene, the brushes, gallery, drawing help
 | **12 brushes** | Sketch with a pencil, spray soft dots, layer watercolor, or try a brush, marker, crayon, chalk, paint tube, star brush, rainbow brush, two-color gradient brush, or pixel pen with ten cell sizes |
 | **Drawing helpers and fill** | Use vertical, horizontal, four-way, or radial symmetry with guide lines. Closed-line fill colors an area without spilling out, while the shape eraser cuts star, heart, or cloud silhouettes. |
 | **Paper, backgrounds, and coloring pages** | Start a picture in a forest, by a lake, on a farm, or in space; fill and paint themed coloring pages, or add paper grain to a brush. |
-| **Gallery and animated characters** | Start with a colored background, stamp individual pictures, combine patterns, and add moving characters to a scene. |
+| **Gallery and animated characters** | Pick a watercolor frame, add stickers, stamp patterns, and move animated characters around your scene |
+| **Favorites and Recent** | Tap the star beside a picture to save it or tap again to remove it. The gallery and magic bag each remember the last 24 pictures you used on this device |
 | **Layers, shapes, text, and effects** | Move, resize, rotate, mirror, duplicate, and hide objects; draw shapes, add words, select and clone areas, and explore warps and image filters. |
 | **Themes** | Switch the interface, buttons, dialogs, and logo between spring, summer, autumn, winter, mechanical, space, ocean, and candy themes. The canvas and artwork stay unchanged, and the last choice is remembered. |
 | **Save and share** | Save editable projects, recover local drafts, import pictures, and export artwork as PNG or JPEG. |
