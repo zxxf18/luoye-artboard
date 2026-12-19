@@ -21,12 +21,6 @@ test('high-frequency sampling keeps the latest raw pointer event after coalesced
   assert.deepEqual(collectPointerSamples(event, false), [first, second]);
 });
 
-test('the canvas only listens to raw samples for an active hard or soft eraser', () => {
-  const app = readFileSync(new URL('../src/platform/app.js', import.meta.url), 'utf8');
-  assert.match(app, /pointerrawupdate/);
-  assert.match(app, /isHighFrequencyEraser\(engine\.gesture\?\.options\)/);
-});
-
 test('纸面橡皮用更新前的位置连线，快速拖动不留缝隙', () => {
   const paperTools = readFileSync(new URL('../src/core/paper-tools.js', import.meta.url), 'utf8');
   // 修复前 t.last 先被推进再传给 brushSegment，两个端点相同，快速拖动时

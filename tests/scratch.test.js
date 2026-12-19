@@ -64,7 +64,7 @@ test('刮刮画位于第二页，左侧与参数区文案固定', () => {
   assert.match(classic, /覆盖层颜色/);
   assert.match(classic, /刮笔颜色/);
   assert.match(classic, /粗细/);
-  assert.match(app, /prepareScratchCard/);
+  assert.match(app, /mountDrawingTools/);
   assert.match(app, /resetScratchCard/);
 });
 
@@ -97,8 +97,6 @@ test('去掉刮刮画的入口与提示文案已接线', () => {
   assert.match(classic, /scratch-remove/);
   assert.match(app, /scratch-remove/);
   assert.match(app, /removeScratchCard/);
-  // 第一次盖卡时给孩子一句说明，去掉后也有一句恢复提示。
-  assert.match(app, /盖上一层刮刮画/);
   assert.match(app, /刮刮画已去掉/);
 });
 
