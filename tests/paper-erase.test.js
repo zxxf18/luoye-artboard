@@ -64,6 +64,65 @@ test('rectangular erase restores fully covered sprites together with their mask'
   assert.equal(layer.eraseMask, after);
 }));
 
+for (const mode of ['hard', 'soft', 'shape']) {
+  test(`selected ${mode} strokes project once per touched layer until the selection or transform changes`, t => withCanvasDouble(() => {
+    const engine = paper();
+    engine.reset(512, 512);
+    const layer = engine.addLayer('海马', new CanvasDouble(160, 160), false, { rotation: 30, flipX: true });
+    engine.addLayer('distant', new CanvasDouble(20, 20), false, { x: 8, y: 8 });
+    engine.selection = new Uint8ClampedArray(512 * 512).fill(255);
+    engine.selectionCanvas = new CanvasDouble(512, 512);
+    const projections = t.mock.method(engine, 'selectionInLayer');
+    engine.begin({ x: 250, y: 250 }, { tool: 'eraser', eraserMode: mode, size: 12, opacity: 1 });
+    for (let x = 251; x < 280; x++) engine.update({ x, y: 250 });
+    assert.equal(projections.mock.callCount(), 1);
+    layer.rotation = 60;
+    engine.update({ x: 280, y: 250 });
+    assert.equal(projections.mock.callCount(), 2);
+    engine.selection = engine.selection.slice();
+    engine.update({ x: 281, y: 250 });
+    assert.equal(projections.mock.callCount(), 3);
+    engine.end(true);
+    assert.equal(layer.eraseMask, undefined);
+    assert.equal(engine.history.past.length, 0);
+  }));
+}
+
+test('only new or partially selected tiles need readback as the eraser moves', t => withCanvasDouble(() => {
+  const engine = paper();
+  engine.reset(384, 128);
+  engine.selection = Uint8ClampedArray.from({ length: 384 * 128 }, (_, i) => i % 384 < 200 ? 255 : 0);
+  const reads = t.mock.method(ContextDouble.prototype, 'getImageData');
+  engine.begin({ x: 64, y: 64 }, { tool: 'eraser', eraserMode: 'hard', size: 4, opacity: 1 });
+  engine.update({ x: 320, y: 64 });
+  engine.update({ x: 324, y: 64 });
+  engine.update({ x: 64, y: 64 });
+  engine.end();
+  assert.deepEqual(reads.mock.calls.map(call => call.arguments[0]), [0, 128, 256, 128, 128]);
+  const mask = engine.active.eraseMask;
+  engine.undo();
+  assert.equal(engine.active.eraseMask, undefined);
+  engine.redo();
+  assert.equal(engine.active.eraseMask, mask);
+}));
+
+test('a small rectangular erase snapshots only its footprint after layer rotation', t => withCanvasDouble(() => {
+  const engine = paper();
+  engine.reset(1024, 1024);
+  engine.active.rotation = 45;
+  engine.active.flipX = true;
+  engine.selection = new Uint8ClampedArray(1024 * 1024).fill(255);
+  engine.selectionCanvas = new CanvasDouble(1024, 1024);
+  const capture = t.mock.method(engine, 'captureTiles');
+  engine.begin({ x: 540, y: 547 }, { tool: 'eraser', eraserMode: 'rect', size: 4, opacity: 1 });
+  engine.update({ x: 526, y: 533 });
+  engine.end();
+  assert.equal(capture.mock.callCount(), 1);
+  // Both pointer positions land near y = 517. Only the top right corner
+  // crosses into the preceding tile row.
+  assert.deepEqual([...capture.mock.calls[0].arguments[2].keys()], ['3:3', '3:4']);
+}));
+
 test('a selection protects mask pixels outside the erased area across undo and redo', () => withCanvasDouble(() => {
   const engine = paper();
   engine.reset(4, 1);

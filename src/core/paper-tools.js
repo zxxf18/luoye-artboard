@@ -13,6 +13,33 @@ function materializeEraseMask(target) {
   return canvas;
 }
 
+const projectionKeys = ['x', 'y', 'scale', 'rotation', 'flipX', 'flipY', 'width', 'height'];
+
+// Each target owns one projected selection for this drag. The layer passed in
+// is a snapshot, so a change to the original transform invalidates the cache.
+function eraseClip(engine, target, layer) {
+  if (!engine.selection) return null;
+  const clip = target.clip;
+  if (clip?.selection === engine.selection && projectionKeys.every(key => clip.layer[key] === layer[key])) return clip;
+  target.clip = {
+    selection: engine.selection, layer, mask: engine.layerMask(layer),
+    tiles: new Map(), touched: new Set(), coverage: new Map(),
+  };
+  return target.clip;
+}
+
+function rectangleFootprint(layer, left, top, right, bottom) {
+  // Under rotation either diagonal can give the widest extent. Include a
+  // pixel of antialiasing at both edges. captureTiles clamps to the layer.
+  const corners = [
+    { x: left, y: top }, { x: left, y: bottom },
+    { x: right, y: top }, { x: right, y: bottom },
+  ].map(point => toLayerPoint(point, layer));
+  const xs = corners.map(point => point.x), ys = corners.map(point => point.y);
+  const x = Math.min(...xs) - 1, y = Math.min(...ys) - 1;
+  return { x, y, width: Math.max(...xs) + 1 - x, height: Math.max(...ys) + 1 - y };
+}
+
 // Erasure belongs to the content it erases. A mask above the entire scene would
 // erase future strokes and replacement backgrounds as well (a permanent hole).
 export function beginPaperErase(engine, point, options) {
@@ -43,14 +70,17 @@ export function updatePaperErase(engine,point) {
     if(bounds.width<=0||bounds.height<=0||bounds.x+bounds.width<=0||bounds.y+bounds.height<=0||bounds.x>=layer.width||bounds.y>=layer.height)continue;
     materializeEraseMask(t);layer.canvas=t.canvas;
     // Undo swaps whole masks. Save pixels only to clip this stroke to a selection.
-    const selection = engine.layerMask(layer);
-    if (selection) engine.captureTiles(layer, bounds, t.tiles ??= new Map());
+    const clip = eraseClip(engine, t, layer);
+    if (clip) engine.captureTiles(layer, bounds, clip.tiles, clip.touched);
     if(g.options.eraserMode==='shape'){
       gBrush.shapeStarted=t.shapeStarted;gBrush.shapeTravel=t.shapeTravel;
       shapeEraserSegment(t.canvas.getContext('2d'),gBrush,previous,next);
       t.shapeStarted=gBrush.shapeStarted;t.shapeTravel=gBrush.shapeTravel;
     }else brushSegment(t.canvas.getContext('2d'),gBrush,previous,next);
-    if (selection) engine.maskTiles(layer, t.tiles, selection, bounds);
+    if (clip) {
+      engine.maskTiles(layer, clip.touched, clip.mask, null, clip.coverage);
+      clip.touched.clear();
+    }
   }
   engine.render();
 }
@@ -70,7 +100,7 @@ export function endPaperErase(engine,cancel) {
       const ctx=t.canvas.getContext('2d');
       const selection = engine.layerMask(layer);
       const tiles = selection && new Map();
-      if (selection) engine.captureTiles(layer, {x:0,y:0,width:layer.width,height:layer.height}, tiles);
+      if (selection) engine.captureTiles(layer, rectangleFootprint(layer, left, top, right, bottom), tiles);
       // Map a rectangle on the paper to each rotated/scaled layer.
       ctx.save();ctx.translate(layer.width/2,layer.height/2);ctx.scale((layer.flipX?-1:1)/layer.scale,(layer.flipY?-1:1)/layer.scale);ctx.rotate(-layer.rotation*Math.PI/180);ctx.translate(-layer.x,-layer.y);
       ctx.globalCompositeOperation='destination-out';ctx.fillRect(left,top,right-left,bottom-top);ctx.restore();
