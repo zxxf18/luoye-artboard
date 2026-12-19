@@ -22,10 +22,23 @@ test('numbered frames and repaired sheet cells match the recorded originals', as
     .update(await readFile(new URL('../public/' + path, import.meta.url))).digest('hex');
   const gallery = await readManifest('gallery-quality-provenance');
   const sheets = await readManifest('rights-redraw');
+  const illustrations = new Map();
+  for (const record of gallery.filter(entry => entry.spriteSha256)) {
+    for (const { id, spriteSha256 } of [record, ...(record.aliases ?? [])]) {
+      assert.ok(!illustrations.has(id), 'duplicate illustration credit for ' + id);
+      const item = catalog.find(asset => asset.id === id);
+      assert.equal(item.masterSource, 'local-only/gallery-quality/masters/' + record.id + '.png');
+      assert.equal(spriteSha256, await hashAsset(item.src), id);
+      illustrations.set(id, record);
+    }
+  }
   for (const item of catalog) {
-    if (item.category === 'frame' && item.quality === 'original-imagegen-text-only') {
-      const record = gallery.find(record => record.id === item.id);
-      assert.equal(record.spriteSha256, await hashAsset(item.src), item.id);
+    if (/^frame-\d+$/.test(item.id)) {
+      assert.doesNotMatch(item.name, /^相框\d+$/);
+      assert.ok(illustrations.has(item.id), item.id);
+    }
+    if (item.quality === 'original-imagegen-text-only' && item.masterSource?.startsWith('local-only/gallery-quality/')) {
+      assert.ok(illustrations.has(item.id), item.id);
     }
     for (const repair of item.repairs ?? []) {
       if (!repair.masterSource) continue;

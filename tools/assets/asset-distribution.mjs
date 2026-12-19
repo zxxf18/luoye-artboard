@@ -3,7 +3,7 @@ import path from 'node:path';
 
 const runtimeFields = [
   'id', 'name', 'category', 'collection', 'src', 'thumbnail', 'width', 'height',
-  'coloring', 'frames', 'frameDuration', 'fairyMode', 'fairyGroups', 'fairyBehavior',
+  'coloring', 'frames', 'frameDuration', 'frameRepeatY', 'fairyMode', 'fairyGroups', 'fairyBehavior',
 ];
 
 // Keep provenance and original resources in catalog.json. The startup script

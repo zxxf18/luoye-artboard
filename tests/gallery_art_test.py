@@ -26,7 +26,7 @@ class GalleryArtTest(unittest.TestCase):
 
     def test_repeated_staging_uses_only_fresh_sprites_and_preserves_credits(self):
         main = GALLERY["main"]
-        record = {"id": "frame-0", "method": "original-drawing"}
+        record = {"id": "frame-space", "method": "restored-original-v1.4-frame"}
         originals = json.loads(GALLERY["PROVENANCE"].read_text())
         with TemporaryDirectory() as temp:
             output = Path(temp)
@@ -48,7 +48,7 @@ class GalleryArtTest(unittest.TestCase):
             self.assertCountEqual(renders, first_run)
             self.assertEqual(len(renders), len({item["thumbnail"] for item in CATALOG}))
             self.assertEqual(dict(renders)["frame-2"], PUBLIC)
-            self.assertEqual(dict(renders)["frame-0"], output)
+            self.assertEqual(dict(renders)["frame-space"], output)
             updated = json.loads((output / GALLERY["PROVENANCE"].name).read_text())
             self.assertEqual(updated, [record if item["id"] == record["id"] else item for item in originals])
 
@@ -66,7 +66,40 @@ class GalleryArtTest(unittest.TestCase):
                 alpha = image.getchannel("A")
                 self.assertGreater(alpha.getextrema()[1], 200)
                 self.assertLess(alpha.crop((inset, inset, w-inset, h-inset)).getextrema()[1], 32)
+                if "frameRepeatY" in item:
+                    start, end = item["frameRepeatY"]
+                    self.assertTrue(0 < start < end < h)
+                    self.assertLess(alpha.crop((inset, start, w-inset, end)).getextrema()[1], 32)
                 self.assertFalse(GALLERY["repair_sprites"]([item], None, None, frames_only=True))
+
+    def test_frames_only_refreshes_previews_without_replacing_illustrations(self):
+        main = GALLERY["main"]
+        previews = []
+        stubs = {
+            "thumbnail": lambda item, root: (item["id"], root),
+            "save_webp": lambda data, *args: previews.append(data),
+        }
+        with TemporaryDirectory() as temp, patch.dict(main.__globals__, stubs):
+            with patch("sys.argv", ["refine-gallery.py", "--frames-only", "--output", temp]):
+                main()
+            expected = [(item["id"], PUBLIC) for item in CATALOG if item["category"] == "frame"]
+            self.assertCountEqual(previews, expected)
+            self.assertEqual(json.loads((Path(temp) / "catalog.json").read_text()), CATALOG)
+            credits = GALLERY["PROVENANCE"]
+            self.assertEqual(json.loads((Path(temp) / credits.name).read_text()), json.loads(credits.read_text()))
+
+    def test_sticker_silhouettes_have_clear_margins_and_match_catalog_sizes(self):
+        for item in CATALOG:
+            if item["category"] != "sticker" or item["quality"] != "original-imagegen-text-only":
+                continue
+            with self.subTest(sticker=item["id"]), Image.open(PUBLIC / item["src"]) as image:
+                w, h = image.size
+                self.assertEqual((w, h), (item["width"], item["height"]))
+                bounds = image.getchannel("A").point(lambda a: 255 if a > 12 else 0).getbbox()
+                self.assertIsNotNone(bounds)
+                left, top, right, bottom = bounds
+                self.assertGreaterEqual(min(left, top, w-right, h-bottom), 4)
+                self.assertGreater(max((right-left)/w, (bottom-top)/h), .75)
 
     def test_static_stamp_cells_have_visible_art_and_clear_edges(self):
         for item in CATALOG:

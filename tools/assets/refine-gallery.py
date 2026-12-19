@@ -171,7 +171,7 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output",type=Path,required=True)
     parser.add_argument("--masters",type=Path,default=MASTERS)
-    parser.add_argument("--frames-only",action="store_true",help="Redraw procedural frames and their thumbnails only")
+    parser.add_argument("--frames-only",action="store_true",help="Refresh frame thumbnails and any remaining procedural borders")
     args=parser.parse_args()
     current=json.loads(CURRENT.read_text())
     output=args.output
@@ -185,7 +185,7 @@ def main():
     for record in records:
         record_source(by_id[record["id"]],record)
     if args.frames_only:
-        entries=[by_id[record["id"]] for record in records]
+        entries=[asset for asset in entries if asset["category"] == "frame"]
 
     def render(asset):
         # A previous run may have left an obsolete sprite in the staging tree.
@@ -200,7 +200,7 @@ def main():
     provenance={entry["id"]: entry for entry in json.loads(PROVENANCE.read_text())}
     provenance.update((record["id"], record) for record in records)
     (output/"gallery-quality-provenance.json").write_text(json.dumps(list(provenance.values()),ensure_ascii=False,indent=2)+"\n")
-    print(f"Built {len(entries)} previews and wrote provenance for {len(records)} entries")
+    print(f"Previews built: {len(entries)}, source records refreshed: {len(records)}")
 
 
 if __name__=="__main__":

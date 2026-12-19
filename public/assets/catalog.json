@@ -10128,7 +10128,11 @@
     "alphaRequired": true,
     "masterSource": "local-only/gallery-quality/masters/frame-0.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。",
+    "frameRepeatY": [
+      250,
+      660
+    ]
   },
   {
     "id": "frame-1",
@@ -10143,7 +10147,11 @@
     "alphaRequired": true,
     "masterSource": "local-only/gallery-quality/masters/frame-1.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。",
+    "frameRepeatY": [
+      330,
+      636
+    ]
   },
   {
     "id": "frame-2",
@@ -10158,7 +10166,11 @@
     "alphaRequired": true,
     "masterSource": "local-only/gallery-quality/masters/frame-2.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。",
+    "frameRepeatY": [
+      260,
+      631
+    ]
   },
   {
     "id": "frame-3",
@@ -10188,7 +10200,11 @@
     "alphaRequired": true,
     "masterSource": "local-only/gallery-quality/masters/frame-4.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。",
+    "frameRepeatY": [
+      288,
+      401
+    ]
   },
   {
     "id": "frame-5",
@@ -10203,7 +10219,11 @@
     "alphaRequired": true,
     "masterSource": "local-only/gallery-quality/masters/frame-5.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。",
+    "frameRepeatY": [
+      267,
+      667
+    ]
   },
   {
     "id": "frame-6",
@@ -10233,7 +10253,11 @@
     "alphaRequired": true,
     "masterSource": "local-only/gallery-quality/masters/frame-7.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。",
+    "frameRepeatY": [
+      328,
+      632
+    ]
   },
   {
     "id": "frame-8",
@@ -10248,7 +10272,11 @@
     "alphaRequired": true,
     "masterSource": "local-only/gallery-quality/masters/frame-8.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。",
+    "frameRepeatY": [
+      263,
+      678
+    ]
   },
   {
     "id": "frame-9",
@@ -10263,7 +10291,11 @@
     "alphaRequired": true,
     "masterSource": "local-only/gallery-quality/masters/frame-9.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。",
+    "frameRepeatY": [
+      260,
+      653
+    ]
   },
   {
     "id": "frame-10",
@@ -10278,7 +10310,11 @@
     "alphaRequired": true,
     "masterSource": "local-only/gallery-quality/masters/frame-10.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。",
+    "frameRepeatY": [
+      344,
+      595
+    ]
   },
   {
     "id": "frame-11",
@@ -10293,7 +10329,11 @@
     "alphaRequired": true,
     "masterSource": "local-only/gallery-quality/masters/frame-11.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。",
+    "frameRepeatY": [
+      267,
+      678
+    ]
   },
   {
     "id": "frame-12",
@@ -10308,7 +10348,11 @@
     "alphaRequired": true,
     "masterSource": "local-only/gallery-quality/masters/frame-12.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。",
+    "frameRepeatY": [
+      269,
+      632
+    ]
   },
   {
     "id": "frame-13",
@@ -10323,7 +10367,11 @@
     "alphaRequired": true,
     "masterSource": "local-only/gallery-quality/masters/frame-13.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。",
+    "frameRepeatY": [
+      263,
+      678
+    ]
   },
   {
     "id": "frame-14",
@@ -10338,7 +10386,11 @@
     "alphaRequired": true,
     "masterSource": "local-only/gallery-quality/masters/frame-14.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。",
+    "frameRepeatY": [
+      263,
+      678
+    ]
   },
   {
     "id": "frame-15",
@@ -10368,7 +10420,11 @@
     "alphaRequired": true,
     "masterSource": "local-only/gallery-quality/masters/frame-16.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。",
+    "frameRepeatY": [
+      279,
+      300
+    ]
   },
   {
     "id": "frame-17",
@@ -10383,7 +10439,11 @@
     "alphaRequired": true,
     "masterSource": "local-only/gallery-quality/masters/frame-17.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。",
+    "frameRepeatY": [
+      265,
+      633
+    ]
   },
   {
     "id": "frame-18",
@@ -10398,7 +10458,11 @@
     "alphaRequired": true,
     "masterSource": "local-only/gallery-quality/masters/frame-18.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。",
+    "frameRepeatY": [
+      280,
+      653
+    ]
   },
   {
     "id": "frame-19",
@@ -10413,7 +10477,11 @@
     "alphaRequired": true,
     "masterSource": "local-only/gallery-quality/masters/frame-19.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。",
+    "frameRepeatY": [
+      263,
+      670
+    ]
   },
   {
     "id": "frame-20",
@@ -10443,7 +10511,11 @@
     "alphaRequired": true,
     "masterSource": "local-only/gallery-quality/masters/frame-21.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。",
+    "frameRepeatY": [
+      263,
+      678
+    ]
   },
   {
     "id": "frame-22",
@@ -10458,7 +10530,11 @@
     "alphaRequired": true,
     "masterSource": "local-only/gallery-quality/masters/frame-22.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。",
+    "frameRepeatY": [
+      263,
+      678
+    ]
   },
   {
     "id": "frame-23",
@@ -10473,7 +10549,11 @@
     "alphaRequired": true,
     "masterSource": "local-only/gallery-quality/masters/frame-23.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。",
+    "frameRepeatY": [
+      263,
+      678
+    ]
   },
   {
     "id": "frame-24",
@@ -10488,7 +10568,11 @@
     "alphaRequired": true,
     "masterSource": "local-only/gallery-quality/masters/frame-24.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。",
+    "frameRepeatY": [
+      321,
+      603
+    ]
   },
   {
     "id": "frame-25",
@@ -10503,7 +10587,11 @@
     "alphaRequired": true,
     "masterSource": "local-only/gallery-quality/masters/frame-25.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。",
+    "frameRepeatY": [
+      263,
+      678
+    ]
   },
   {
     "id": "frame-26",
@@ -10518,7 +10606,11 @@
     "alphaRequired": true,
     "masterSource": "local-only/gallery-quality/masters/frame-26.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。",
+    "frameRepeatY": [
+      263,
+      678
+    ]
   },
   {
     "id": "frame-27",
@@ -10533,7 +10625,11 @@
     "alphaRequired": true,
     "masterSource": "local-only/gallery-quality/masters/frame-27.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。",
+    "frameRepeatY": [
+      337,
+      543
+    ]
   },
   {
     "id": "frame-28",
@@ -10563,7 +10659,11 @@
     "alphaRequired": true,
     "masterSource": "local-only/gallery-quality/masters/frame-29.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。",
+    "frameRepeatY": [
+      310,
+      633
+    ]
   },
   {
     "id": "frame-30",
@@ -10578,7 +10678,11 @@
     "alphaRequired": true,
     "masterSource": "local-only/gallery-quality/masters/frame-30.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。",
+    "frameRepeatY": [
+      318,
+      542
+    ]
   },
   {
     "id": "frame-31",
@@ -10593,7 +10697,11 @@
     "alphaRequired": true,
     "masterSource": "local-only/gallery-quality/masters/frame-31.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。",
+    "frameRepeatY": [
+      290,
+      636
+    ]
   },
   {
     "id": "frame-32",
@@ -10638,7 +10746,11 @@
     "alphaRequired": true,
     "masterSource": "local-only/gallery-quality/masters/frame-34.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。",
+    "frameRepeatY": [
+      263,
+      678
+    ]
   },
   {
     "id": "frame-35",
@@ -10668,7 +10780,11 @@
     "alphaRequired": true,
     "masterSource": "local-only/gallery-quality/masters/frame-36.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。",
+    "frameRepeatY": [
+      255,
+      675
+    ]
   },
   {
     "id": "frame-37",
@@ -10683,7 +10799,11 @@
     "alphaRequired": true,
     "masterSource": "local-only/gallery-quality/masters/frame-37.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。",
+    "frameRepeatY": [
+      263,
+      678
+    ]
   },
   {
     "id": "frame-38",
@@ -10698,7 +10818,11 @@
     "alphaRequired": true,
     "masterSource": "local-only/gallery-quality/masters/frame-38.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。",
+    "frameRepeatY": [
+      263,
+      678
+    ]
   },
   {
     "id": "frame-39",
@@ -10713,7 +10837,11 @@
     "alphaRequired": true,
     "masterSource": "local-only/gallery-quality/masters/frame-39.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。",
+    "frameRepeatY": [
+      328,
+      533
+    ]
   },
   {
     "id": "frame-40",

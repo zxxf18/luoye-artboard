@@ -31,10 +31,18 @@ always use the originals in `public/`. Use a fresh directory when copying a
 whole output tree for publication. Stickers and magic stamps can share a thumbnail
 when the source and preview style match. Conflicting writes fail before rendering
 
-The gallery pass uses two restored frames and the blue-smoke sheet.
-`--frames-only` redraws procedural borders from `gallery-frame-art.py`.
-Illustrated replacements keep their original slot IDs and are skipped by the
-procedural renderer. Their prompts and hashes live in `manifests/gallery-quality-provenance.json`
+The full gallery pass uses two restored frames and the blue-smoke sheet.
+`--frames-only` refreshes all frame previews from the checked-in sprites.
+All 41 numbered slots now contain original illustrations, so the historical
+procedural renderer skips them. Keep the original ID, size and image paths
+when replacing artwork. The current frame and sticker credits, prompts and
+SHA-256 hashes live in `manifests/gallery-quality-provenance.json`.
+An `aliases` entry records each linked stamp, including separately sized files
+
+For portrait paper, `frameRepeatY` optionally marks the start and end rows of
+a repeatable strip on both sides, in source pixels. Choose boundaries that
+avoid cutting through objects and leave the middle transparent. Omit the
+field for illustrations with no safe repeating segment
 
 For a replacement stamp, record its group, frame and source in the catalog's
 `repairs`. The four nature stamps use the 2×2 sheet in `manifests/rights-redraw.json`,

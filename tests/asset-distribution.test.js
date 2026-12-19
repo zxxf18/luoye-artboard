@@ -32,7 +32,7 @@ test('startup catalog retains the gallery, placement and animation fields', asyn
   assert.deepEqual(runtime.map(asset => asset.id), catalog.map(asset => asset.id));
   assert.deepEqual(runtimeAssetPaths(runtime), runtimeAssetPaths(catalog));
   const fields = ['name', 'category', 'collection', 'src', 'thumbnail', 'width', 'height', 'coloring', 'frames',
-    'frameDuration', 'fairyMode', 'fairyGroups', 'fairyBehavior'];
+    'frameDuration', 'frameRepeatY', 'fairyMode', 'fairyGroups', 'fairyBehavior'];
   for (const [index, asset] of runtime.entries()) {
     for (const field of fields) assert.deepEqual(asset[field], catalog[index][field], asset.id + ' ' + field);
     for (const field of ['sources', 'masterSource', 'artDirection', 'originalFairyGroups']) assert.ok(!Object.hasOwn(asset, field));
