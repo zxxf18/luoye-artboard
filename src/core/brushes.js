@@ -47,7 +47,7 @@ function hexRgb(hex,fallback='#000000'){
   const value=typeof hex==='string'&&/^#[\da-f]{6}$/i.test(hex)?hex:fallback;
   return [parseInt(value.slice(1,3),16),parseInt(value.slice(3,5),16),parseInt(value.slice(5,7),16)];
 }
-function rgbHex(rgb){return '#'+rgb.map(value=>Math.max(0,Math.min(255,Math.round(value))).toString(16).padStart(2,'0')).join('');}
+export function rgbHex(rgb){return '#'+rgb.map(value=>Math.max(0,Math.min(255,Math.round(value))).toString(16).padStart(2,'0')).join('');}
 function rainbowHue(hue){
   const chroma=1,hh=((hue%360)+360)%360/60,x=chroma*(1-Math.abs(hh%2-1));let rgb;
   if(hh<1)rgb=[chroma,x,0];else if(hh<2)rgb=[x,chroma,0];else if(hh<3)rgb=[0,chroma,x];else if(hh<4)rgb=[0,x,chroma];else if(hh<5)rgb=[x,0,chroma];else rgb=[chroma,0,x];

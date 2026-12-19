@@ -1,7 +1,7 @@
 # Asset tools
 
 - `asset-distribution.mjs`: load the common release catalog and generate the browser index.
-- `runtime-assets.mjs`: collect runtime paths and exclude unreferenced images from distributables.
+- `runtime-assets.mjs` copies the indexed artwork and two brush grains directly, skipping unreferenced files and failing if a required image is missing
 - `publish-store-art.mjs`: publish local generated masters into category-specific sprite and thumbnail directories.
 - `audit-store-art.mjs`: inspect generated sprite sheets for transparent margins, empty cells and distinct animation frames.
 - `manifests/`: prompts, expected grouping contracts and generation provenance.
@@ -26,12 +26,23 @@ python3 tools/assets/refine-gallery.py --output build/art-quality/staged
 ```
 
 The optional `--masters` path defaults to `local-only/gallery-quality/masters/`.
-It contains the two restored Luoye frames and the generated blue-smoke sheet
-listed in `manifests/gallery-quality-provenance.json`. The numbered frames are drawn by
-`gallery-frame-art.py`. To regenerate just those sprites and thumbnails, use
-`python3 tools/assets/refine-gallery.py --frames-only --output build/frame-art`.
-Reapply the gallery pass after
-republishing the original store batch to reproduce the latest runtime art.
+Only sprites regenerated in this run are read from staging. Other previews
+always use the originals in `public/`. Use a fresh directory when copying a
+whole output tree for publication. Stickers and magic stamps can share a thumbnail
+when the source and preview style match. Conflicting writes fail before rendering
+
+The gallery pass uses two restored frames and the blue-smoke sheet.
+`--frames-only` redraws procedural borders from `gallery-frame-art.py`.
+Illustrated replacements keep their original slot IDs and are skipped by the
+procedural renderer. Their prompts and hashes live in `manifests/gallery-quality-provenance.json`
+
+For a replacement stamp, record its group, frame and source in the catalog's
+`repairs`. The four nature stamps use the 2×2 sheet in `manifests/rights-redraw.json`,
+indexed from zero in row order. The older store publisher skips sheets with
+replacement masters or source commits, since it would overwrite all cells and the cover
+
+Run `python3 tests/gallery_art_test.py` with Pillow to check shared previews,
+transparent frame openings and the edges of every static stamp without any local masters
 
 `compact-still-art.py` stages smaller WebP originals for colored backgrounds and
 static stickers. It requires Pillow, NumPy and a `cwebp` build that accepts WebP

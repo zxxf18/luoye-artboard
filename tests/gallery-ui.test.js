@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mountGallery } from '../src/ui/gallery-ui.js';
+import { PaintEngine } from '../src/core/engine.js';
 import { galleryMetadata } from '../src/core/storage-format.js';
-import { CanvasDouble } from './helpers/canvas-double.js';
+import { CanvasDouble, ContextDouble } from './helpers/canvas-double.js';
 
 const drawing = (id, deletedAt = null) => ({ id, project: { title: id }, folder: '我的作品', updatedAt: 1, deletedAt });
 
@@ -13,8 +14,13 @@ function galleryFixture(t, records = [], overrides = {}) {
     else globalThis.document = prior;
   });
   const controls = new Map();
+  const canvases = [];
   function element(tag) {
-    if (tag === 'canvas') return new CanvasDouble();
+    if (tag === 'canvas') {
+      const canvas = new CanvasDouble();
+      canvases.push(canvas);
+      return canvas;
+    }
     const attributes = new Map();
     return {
       tag, value: '', dataset: {}, children: [], parentElement: { dataset: {} },
@@ -50,15 +56,16 @@ function galleryFixture(t, records = [], overrides = {}) {
     writeDraft: async project => { writes.push(project); },
     ...overrides,
   };
-  const gallery = mountGallery({
-    storage, getTitle: () => '新作品', setTitle: title => titles.push(title), toast() {},
-    engine: {
-      width: 320, height: 240, end() {}, paint() {},
-      serialize: async title => ({ title }), restore: async project => {
-        if (project.unreadable) throw Error('unreadable');
-        restored.push(project);
-      },
+  const engine = {
+    width: 320, height: 240, end() {}, drawLayers() {},
+    exportThumbnail: PaintEngine.prototype.exportThumbnail,
+    serialize: async title => ({ title }), restore: async project => {
+      if (project.unreadable) throw Error('unreadable');
+      restored.push(project);
     },
+  };
+  const gallery = mountGallery({
+    storage, engine, getTitle: () => '新作品', setTitle: title => titles.push(title), toast() {},
     run: async action => {
       try { await action(); } catch (error) { errors.push(error); }
     },
@@ -67,7 +74,7 @@ function galleryFixture(t, records = [], overrides = {}) {
   const get = id => dialog.querySelector('#gallery-' + id);
   const trash = get('trash');
   return {
-    gallery, records, writes, errors, restored, titles, dialog, trash,
+    gallery, records, writes, errors, restored, titles, dialog, trash, engine, canvases,
     open: () => header.children[0].onclick(),
     switchTrash(checked) { trash.checked = checked; return trash.onchange(); },
     submit: () => dialog.querySelector('form').onsubmit({ preventDefault() {} }),
@@ -178,6 +185,35 @@ test('backup resolves with the exact id stored by galleryPut, after writing the 
   assert.equal(ui.records[0].id, id);
   assert.equal(ui.records[0].folder, '自动保留');
   assert.deepEqual(ui.writes, [ui.records[0].project]);
+});
+
+test('gallery backups use one small preview canvas for large and very thin papers', async t => {
+  const { engine, gallery, canvases, records } = galleryFixture(t);
+  const scale = t.mock.method(ContextDouble.prototype, 'scale');
+  const drawn = [];
+  engine.drawLayers = ctx => drawn.push(ctx.canvas);
+  for (const [width, height] of [[4096, 2048], [1, 4096], [4096, 1]]) {
+    Object.assign(engine, { width, height });
+    await gallery.backup();
+    assert.match(records.at(-1).thumbnail, /^data:image\/png/);
+  }
+  assert.deepEqual(canvases.map(c => [c.width, c.height]), [[240, 120], [1, 240], [240, 1]]);
+  assert.deepEqual(scale.mock.calls[0].arguments, [240 / 4096, 120 / 2048]);
+  assert.deepEqual(drawn, canvases);
+});
+
+test('gallery thumbnails reuse static art but render a fresh frame for playing animations', async t => {
+  const { engine, gallery } = galleryFixture(t);
+  engine.staticComposite = new CanvasDouble(engine.width, engine.height);
+  engine.layers = [{ visible: true, opacity: 1, frames: [{}] }];
+  const draw = t.mock.method(engine, 'drawLayers');
+  const blit = t.mock.method(ContextDouble.prototype, 'drawImage');
+  await gallery.backup();
+  assert.deepEqual(blit.mock.calls[0].arguments, [engine.staticComposite, 0, 0, 320, 240, 0, 0, 240, 180]);
+  assert.equal(draw.mock.callCount(), 0);
+  engine.playing = true;
+  await gallery.backup();
+  assert.equal(draw.mock.callCount(), 1);
 });
 
 test('opening an unreadable auto-archive falls back to the same window’s previous snapshot', async t => {

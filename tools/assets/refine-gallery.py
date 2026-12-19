@@ -19,6 +19,7 @@ MASTERS = ROOT / "local-only/gallery-quality/masters"
 DRAWINGS = runpy.run_path(str(Path(__file__).with_name("gallery-frame-art.py")))
 RESAMPLE = Image.Resampling.LANCZOS
 FRAME_RESTORATIONS = {"frame-garden", "frame-space"}
+PROVENANCE = ROOT / "tools/assets/manifests/gallery-quality-provenance.json"
 SMOKE_PROMPT = "Use case: illustration-story. A production sprite sheet for a preschool digital painting app. Exactly 8 poses of ONE light blue watercolor smoke wisp, laid out in a strict 4-column by 2-row equal cell grid, read left to right then second row. True transparent background (RGBA), no visible grid or checkerboard, no text, no letters or objects, no drop shadow. Each cell has one connected flowing S-shaped curl made of softly scalloped pale cyan and cornflower-blue gouache swirls, with a recognizably blue, readable semi-opaque core and subtly feathered outer edges. Keep the silhouette fully inside the central 72% width and height of every cell, generous fully transparent gutters. At small thumbnail size the blue curl must still read clearly on a warm cream background. Progress the same puff as it gently curls and rises, with consistent scale and origin, then loops naturally back to pose one. Children’s watercolor storybook, fine dry-brush texture, simple readable shapes, no black outlines. Wide 2:1 canvas."
 
 
@@ -81,6 +82,9 @@ def repair_sprites(catalog, output, masters, *, frames_only=False):
     records=[]
     for asset in catalog:
         key=asset["id"]
+        # A numbered slot can now hold independently illustrated artwork.
+        if asset.get("quality") == "original-imagegen-text-only":
+            continue
         if frames_only and key not in DRAWINGS["THEMES"]:
             continue
         if key in FRAME_RESTORATIONS:
@@ -118,17 +122,27 @@ def digest(path):
         return hashlib.file_digest(f,"sha256").hexdigest()
 
 
-def image_for(asset, output):
-    source=output/asset["src"]
-    if not source.exists():
-        source=PUBLIC/asset["src"]
-    with Image.open(source) as image:
-        return image.convert("RGBA")
+def preview_kind(asset):
+    category = asset["category"]
+    return category if category in {"background", "texture", "frame", "paper"} else "cutout"
 
 
-def thumbnail(asset, output):
-    image=image_for(asset,output)
-    category=asset["category"]
+def unique_previews(assets):
+    # Stickers and single magic stamps can intentionally share the same files.
+    # Never let two different renders race to write one thumbnail.
+    by_path = {}
+    for asset in assets:
+        path = asset["thumbnail"]
+        prior = by_path.setdefault(path, asset)
+        if prior["src"] != asset["src"] or preview_kind(prior) != preview_kind(asset):
+            raise ValueError(f"Conflicting thumbnail {path}: {prior['id']} / {asset['id']}")
+    return list(by_path.values())
+
+
+def thumbnail(asset, source_root):
+    with Image.open(source_root/asset["src"]) as source:
+        image=source.convert("RGBA")
+    category=preview_kind(asset)
     if category=="background":
         return image.convert("RGB").resize((384,216),RESAMPLE)
     if category=="texture":
@@ -157,35 +171,35 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output",type=Path,required=True)
     parser.add_argument("--masters",type=Path,default=MASTERS)
-    parser.add_argument("--frames-only",action="store_true",help="Redraw numbered frames and their thumbnails only")
+    parser.add_argument("--frames-only",action="store_true",help="Redraw procedural frames and their thumbnails only")
     args=parser.parse_args()
     current=json.loads(CURRENT.read_text())
     output=args.output
+    entries=unique_previews(current)
+    if output.resolve() == PUBLIC.resolve():
+        parser.error("Use a separate staging directory, not public/")
+    output.mkdir(parents=True, exist_ok=True)
     records=repair_sprites(current,output,args.masters,frames_only=args.frames_only)
     by_id={a["id"]:a for a in current}
+    regenerated={record["id"] for record in records}
     for record in records:
         record_source(by_id[record["id"]],record)
-    paths=set()
-    entries=[by_id[record["id"]] for record in records] if args.frames_only else current
-    for asset in entries:
-        path=asset["thumbnail"]
-        if path in paths:
-            raise ValueError(f"Shared thumbnail path: {path}")
-        paths.add(path)
+    if args.frames_only:
+        entries=[by_id[record["id"]] for record in records]
 
     def render(asset):
-        image=thumbnail(asset,output)
+        # A previous run may have left an obsolete sprite in the staging tree.
+        image=thumbnail(asset, output if asset["id"] in regenerated else PUBLIC)
         save_webp(image,output/asset["thumbnail"],90)
 
     with ThreadPoolExecutor(max_workers=6) as pool:
         for _ in pool.map(render,entries):
             pass
     (output/"catalog.json").write_text(json.dumps(current,ensure_ascii=False,indent=2)+"\n")
-    if args.frames_only:
-        provenance=ROOT/"tools/assets/manifests/gallery-quality-provenance.json"
-        updated_ids={record["id"] for record in records}
-        records=[record for record in json.loads(provenance.read_text()) if record["id"] not in updated_ids]+records
-    (output/"gallery-quality-provenance.json").write_text(json.dumps(records,ensure_ascii=False,indent=2)+"\n")
+    # Retain credits for hand-replaced frames and assets outside this batch.
+    provenance={entry["id"]: entry for entry in json.loads(PROVENANCE.read_text())}
+    provenance.update((record["id"], record) for record in records)
+    (output/"gallery-quality-provenance.json").write_text(json.dumps(list(provenance.values()),ensure_ascii=False,indent=2)+"\n")
     print(f"Built {len(entries)} previews and wrote provenance for {len(records)} entries")
 
 

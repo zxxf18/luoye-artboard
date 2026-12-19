@@ -10143,28 +10143,18 @@
   },
   {
     "id": "frame-2",
-    "name": "相框3",
+    "name": "月亮气球",
     "category": "frame",
     "src": "assets/frame/sprites/frame-2.webp",
     "width": 1672,
     "height": 941,
-    "quality": "preschool-natural-v16",
-    "sources": [
-      {
-        "path": "glib/frame/w2.jpg",
-        "sha256": "0f3be0d1b796e984c60253b6207b2c72db6a29f426cec2a70d6cbaba8eaa7561"
-      },
-      {
-        "path": "glib/frame/w2a.bmp",
-        "sha256": "946ca6b34161ed3ca1faf8e3b8c2975b97d432bc2a96a2181946372920185051"
-      }
-    ],
+    "quality": "original-imagegen-text-only",
     "collection": "frame",
     "thumbnail": "assets/frame/thumbs/frame-2.webp",
     "alphaRequired": true,
-    "masterSource": "tools/assets/gallery-frame-art.py",
+    "masterSource": "local-only/gallery-quality/masters/frame-2.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "保留原主题，以原创角饰与边纹重绘，中央完全透明。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
   },
   {
     "id": "frame-3",
@@ -10518,28 +10508,18 @@
   },
   {
     "id": "frame-17",
-    "name": "相框18",
+    "name": "小羊花园",
     "category": "frame",
     "src": "assets/frame/sprites/frame-17.webp",
     "width": 1672,
     "height": 941,
-    "quality": "preschool-natural-v16",
-    "sources": [
-      {
-        "path": "glib/frame/w17.jpg",
-        "sha256": "7d8e5c0faac53e9419f81414c583e105b8b64135f0d7173a8d657847af5ce01a"
-      },
-      {
-        "path": "glib/frame/w17a.bmp",
-        "sha256": "c87a98dd208ce4051fda94beac9d28a26630a34a17cf091ece0cfab1df14ac1b"
-      }
-    ],
+    "quality": "original-imagegen-text-only",
     "collection": "frame",
     "thumbnail": "assets/frame/thumbs/frame-17.webp",
     "alphaRequired": true,
-    "masterSource": "tools/assets/gallery-frame-art.py",
+    "masterSource": "local-only/gallery-quality/masters/frame-17.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "保留原主题，以原创角饰与边纹重绘，中央完全透明。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
   },
   {
     "id": "frame-18",
@@ -10693,28 +10673,18 @@
   },
   {
     "id": "frame-24",
-    "name": "相框25",
+    "name": "雪中小屋",
     "category": "frame",
     "src": "assets/frame/sprites/frame-24.webp",
     "width": 1672,
     "height": 941,
-    "quality": "preschool-natural-v16",
-    "sources": [
-      {
-        "path": "glib/frame/w24.jpg",
-        "sha256": "77d0c1c842fdbabb329b9aa04372a570990905ddacb207076aa0232ce12bbb91"
-      },
-      {
-        "path": "glib/frame/w24a.bmp",
-        "sha256": "a721a3702f4684cb77dacaadf3e631bb774b61398005badfc58e02ae5724719f"
-      }
-    ],
+    "quality": "original-imagegen-text-only",
     "collection": "frame",
     "thumbnail": "assets/frame/thumbs/frame-24.webp",
     "alphaRequired": true,
-    "masterSource": "tools/assets/gallery-frame-art.py",
+    "masterSource": "local-only/gallery-quality/masters/frame-24.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "保留原主题，以原创角饰与边纹重绘，中央完全透明。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
   },
   {
     "id": "frame-25",
@@ -10768,28 +10738,18 @@
   },
   {
     "id": "frame-27",
-    "name": "相框28",
+    "name": "糖果乐园",
     "category": "frame",
     "src": "assets/frame/sprites/frame-27.webp",
     "width": 1672,
     "height": 941,
-    "quality": "preschool-natural-v16",
-    "sources": [
-      {
-        "path": "glib/frame/w27.jpg",
-        "sha256": "0e746d409cd71bf1e0a38c005266d9572537d5dab0c7ec8d163515ee408b0de3"
-      },
-      {
-        "path": "glib/frame/w27a.bmp",
-        "sha256": "7b453849b40d59f15db3ec609dcb93e829bb865780b565cacb5a7ed9ec6ca3cc"
-      }
-    ],
+    "quality": "original-imagegen-text-only",
     "collection": "frame",
     "thumbnail": "assets/frame/thumbs/frame-27.webp",
     "alphaRequired": true,
-    "masterSource": "tools/assets/gallery-frame-art.py",
+    "masterSource": "local-only/gallery-quality/masters/frame-27.png",
     "artDirection": "自然结构基础上的学龄前水粉水彩绘本风格；禁止动物、植物和物品拟人化。",
-    "artNote": "保留原主题，以原创角饰与边纹重绘，中央完全透明。"
+    "artNote": "根据文字独立生成的透明水彩相框，保留中央绘画区域。"
   },
   {
     "id": "frame-28",
@@ -13133,7 +13093,20 @@
       }
     ],
     "quality": "original-imagegen-preschool-store",
-    "repairs": [],
+    "repairs": [
+      {
+        "group": 4,
+        "frame": 0,
+        "masterSource": "local-only/gallery-quality/masters/stamps.png",
+        "cell": 0
+      },
+      {
+        "group": 5,
+        "frame": 0,
+        "masterSource": "local-only/gallery-quality/masters/stamps.png",
+        "cell": 1
+      }
+    ],
     "sources": [
       {
         "path": "glib/girl/1/00.gir",
@@ -13366,7 +13339,20 @@
       }
     ],
     "quality": "original-imagegen-preschool-store",
-    "repairs": [],
+    "repairs": [
+      {
+        "group": 0,
+        "frame": 0,
+        "masterSource": "local-only/gallery-quality/masters/stamps.png",
+        "cell": 2
+      },
+      {
+        "group": 1,
+        "frame": 0,
+        "masterSource": "local-only/gallery-quality/masters/stamps.png",
+        "cell": 3
+      }
+    ],
     "sources": [
       {
         "path": "glib/girl/1/01.gir",
@@ -13563,7 +13549,18 @@
       }
     ],
     "quality": "original-imagegen-preschool-store",
-    "repairs": [],
+    "repairs": [
+      {
+        "group": 0,
+        "frame": 0,
+        "sourceCommit": "4baa48c59ea282e33db30f99b343259db6443933"
+      },
+      {
+        "group": 1,
+        "frame": 0,
+        "sourceCommit": "4baa48c59ea282e33db30f99b343259db6443933"
+      }
+    ],
     "sources": [
       {
         "path": "glib/girl/1/02.gir",

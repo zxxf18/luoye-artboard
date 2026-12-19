@@ -4,6 +4,7 @@ import { makeCanvas, loadImage } from '../core/engine.js';
 import { projectFromFile } from '../core/storage-format.js';
 import { DrawingEngine } from '../core/drawing.js';
 import { mountPaperGuide } from '../ui/paper-guide.js';
+import { mountLayerPanel } from '../ui/layer-panel.js';
 import { mountGallery } from '../ui/gallery-ui.js';
 import { mountAssetLibrary } from '../ui/asset-library.js';
 import { mountRecorder } from '../ui/recorder-ui.js';
@@ -25,7 +26,7 @@ import { mountPlayfulControls } from '../ui/playful-controls.js';
 import { mountMaterials } from '../ui/materials-ui.js';
 import { mountAssist } from '../ui/assist-ui.js';
 import { applyStoredTheme, mountTheme } from '../ui/theme-ui.js';
-import { DEFAULT_BRUSH_SIZE, usesPixelPen } from '../core/brushes.js';
+import { DEFAULT_BRUSH_SIZE, rgbHex, usesPixelPen } from '../core/brushes.js';
 import { mountAnimationEditor } from '../ui/animation-editor.js';
 import { mountPixelEditor } from '../ui/pixel-art.js';
 import { collectPointerSamples, createLatestFrameQueue, isHighFrequencyEraser } from '../core/input-sampling.js';
@@ -192,42 +193,6 @@ function layoutCanvas() {
   viewport.style.justifyContent = zoom > 1 ? 'flex-start' : 'center'; viewport.style.alignItems = zoom > 1 ? 'flex-start' : 'center';
   $('zoom-value').textContent = zoom === 1 ? '已适配' : `${Math.round(zoom * 100)}%`;
 }
-function renderLayerList() {
-  if (!$('layer-dialog')?.open) return;
-  $('current-layer-name').textContent = '正在调整：' + engine.active.name;
-  $('layer-opacity').value = engine.active.opacity * 100;
-  const rows = document.createDocumentFragment();
-  for (const layer of [...engine.layers].reverse()) {
-    const row = document.createElement('div'); row.className = `layer-row ${layer.id === engine.activeId ? 'active' : ''}`;
-    const thumb = makeCanvas(64, 42, false); thumb.className = 'layer-thumb';
-    const fit = Math.min(64 / layer.width, 42 / layer.height), context = thumb.getContext('2d');
-    context.drawImage(layer.canvas, (64 - layer.width * fit) / 2, (42 - layer.height * fit) / 2, layer.width * fit, layer.height * fit);
-    for(const mask of [layer.eraseMask,layer.spriteClip])if(mask){context.globalCompositeOperation='destination-in';context.drawImage(mask,(64-layer.width*fit)/2,(42-layer.height*fit)/2,layer.width*fit,layer.height*fit);}
-    const name = document.createElement('button'); name.className = 'layer-name'; name.innerHTML = ''; const caption = document.createElement('span'); caption.textContent = (layer.role === 'background' ? '画纸背景 · ' : '') + layer.name; name.append(thumb,caption); name.setAttribute('aria-pressed', layer.id === engine.activeId);
-    name.disabled = ['scratch-base'].includes(layer.role);
-    name.onclick = () => { if (busy || name.disabled) return; engine.activeId = layer.id; renderLayers(); document.dispatchEvent(new Event('controlschange')); };
-    const eye = document.createElement('button'); eye.className = 'eye-button'; eye.innerHTML = icon(layer.visible ? 'eye' : 'hidden'); eye.setAttribute('aria-label', `${layer.visible ? '藏起来：' : '显示：'}${layer.name}`);
-    eye.disabled = ['scratch','scratch-base'].includes(layer.role);
-    eye.onclick = () => run(() => engine.setProperty(layer, 'visible', !layer.visible));
-    eye.append(document.createTextNode(layer.visible ? '藏起来' : '显示')); row.append(name, eye); rows.append(row);
-  }
-  $('layer-list').replaceChildren(rows);
-}
-function renderLayers() {
-  const count = $('layer-count');
-  if (count.textContent !== String(engine.layers.length)) count.textContent = engine.layers.length;
-  renderLayerList();
-  const protectedLayer=['background','scratch','scratch-base'].includes(engine.active.role);
-  $('smaller').disabled=$('bigger').disabled=protectedLayer;
-  for(const id of ['rotate','mirror-x','mirror-y']) if($(id)) $(id).disabled=protectedLayer;
-  $('undo').disabled = !engine.history.past.length && !paperGuide?.canRecover;
-  $('redo').disabled = !engine.history.future.length;
-  $('delete-layer').disabled = engine.layers.length < 2 || protectedLayer;
-  $('layer-up').disabled = engine.active === engine.layers.at(-1) || protectedLayer;
-  $('layer-down').disabled = engine.layers.indexOf(engine.active) === 0 || protectedLayer || ['background','scratch-base'].includes(engine.layers[engine.layers.indexOf(engine.active)-1]?.role);
-  if($('move-selected-layer')) $('move-selected-layer').disabled = protectedLayer;
-  document.dispatchEvent(new Event('objectchange'));
-}
 const drawingSession = createDrawingSession({
   currentTitle,
   onEdit() {
@@ -235,7 +200,7 @@ const drawingSession = createDrawingSession({
     autosave.schedule();
   },
 });
-let paperWidth, paperHeight, paperGuide;
+let paperWidth, paperHeight, paperGuide, layerPanel;
 function changed() {
   if (!engine) return;
   if (paperWidth !== engine.width || paperHeight !== engine.height) {
@@ -247,7 +212,9 @@ function changed() {
   }
   paperGuide?.edited();
   drawingSession.changed();
-  renderLayers();
+  $('undo').disabled = !engine.history.past.length && !paperGuide?.canRecover;
+  $('redo').disabled = !engine.history.future.length;
+  layerPanel?.render();
 }
 const autosave = createDraftAutosave({
   revision: () => drawingSession.revision,
@@ -319,11 +286,7 @@ const classic = mountClassic({
   clearAnimations: () => run(() => engine.clearAnimated()),
   features: { animation: openAnimationEditor, pixel: openPixelEditor },
 });
-const layerDialog = $('layer-dialog');
-new MutationObserver(() => {
-  if (layerDialog.open) renderLayerList();
-  else $('layer-list').replaceChildren();
-}).observe(layerDialog, { attributes: true, attributeFilter: ['open'] });
+layerPanel = mountLayerPanel({ engine, bind, run, isBusy: () => busy });
 theme = mountTheme();
 assist=mountAssist({engine,toast});
 document.addEventListener('scratch-reset', () => run(() => engine.resetScratchCard()));
@@ -366,13 +329,6 @@ bind('undo', () => {
   engine.undo();
 });
 bind('redo', () => engine.redo());
-bind('add-layer', () => engine.addLayer(`画笔图层 ${engine.layers.length + 1}`));
-bind('delete-layer', () => engine.removeActive()); bind('layer-up', () => engine.reorder(1)); bind('layer-down', () => engine.reorder(-1));
-bind('rotate', () => engine.setProperty(engine.active, 'rotation', (engine.active.rotation + 15) % 360));
-bind('mirror-x', () => engine.setProperty(engine.active, 'flipX', !engine.active.flipX));
-bind('mirror-y', () => engine.setProperty(engine.active, 'flipY', !engine.active.flipY));
-bind('smaller', () => engine.resizeActiveObject(1/1.15));
-bind('bigger', () => engine.resizeActiveObject(1.15));
 bind('zoom-out', () => { zoom = Math.max(.5, zoom / 1.25); layoutCanvas(); });
 bind('zoom-in', () => { zoom = Math.min(4, zoom * 1.25); layoutCanvas(); });
 bind('fit', () => { zoom = 1; layoutCanvas(); });
@@ -509,9 +465,13 @@ $('painting').addEventListener('pointerdown', event => {
   if(tool==='clone'&&(event.ctrlKey||studio.pickingClone())){engine.setCloneSource(point);studio.clonePicked();toast('仿制源点已设定');return;}
   if(['polygon','bezier'].includes(tool)||(tool==='select'&&studio.options().selectionShape==='bezier')){try{if(tool!=='select'&&!engine.path)engine.ensureDrawingLayer();engine.addVertex(point,{tool:tool==='select'?'select-bezier':tool,color,size:Number($('size').value),opacity:Number($('opacity').value)/100,...studio.options(),...materials.options(),...assist.options()});}catch(e){toast(e.message);}return;}
   if (tool === 'picker') {
-    const x = Math.max(0, Math.min(engine.width - 1, Math.floor(point.x))), y = Math.max(0, Math.min(engine.height - 1, Math.floor(point.y)));
-    const composite=makeCanvas(engine.width,engine.height);engine.paint(composite.getContext('2d'));const pixel = composite.getContext('2d').getImageData(x, y, 1, 1).data;
-    const picked='#'+[...pixel.slice(0,3)].map(n=>n.toString(16).padStart(2,'0')).join('');if(event.ctrlKey){$('background-color').value=picked;$('background-color').dispatchEvent(new Event('input'));}else setColor(picked);setTool('pen');return;
+    const picked = rgbHex(engine.sampleColor(point));
+    if (event.ctrlKey) {
+      $('background-color').value = picked;
+      $('background-color').dispatchEvent(new Event('input'));
+    } else setColor(picked);
+    setTool('pen');
+    return;
   }
   if (tool === 'text') { styledText.open(point); return; }
   if(tool==='fractal'){run(()=>{placeFractal(engine,point,{color});toast('分形已放到画纸上，可以移动和放大它');});return;}
@@ -529,7 +489,8 @@ $('painting').addEventListener('pointerdown', event => {
     if(tool==='move'){
       const hit=engine.pickLayer(point);
       if(!hit){toast('请点住画里的小伙伴或笔迹来移动，背景会留在最下面');return;}
-      engine.activeId=hit.id;renderLayers();
+      engine.activeId = hit.id;
+      layerPanel.render();
     }
     if ((tool === 'pen') || (tool === 'stamp' && engine.fairyMode !== 'dynamic') || ['line','triangle','rect','pentagon','hexagon','roundrect','ellipse','star'].includes(tool)) engine.ensureDrawingLayer(tool==='stamp'?'魔法袋笔迹':'我的画笔');
     engine.begin(point, { tool, color, size: classic.strokeSize(), opacity: Number($('opacity').value) / 100, brush: $('brush').value, pointerType: pointer.pointerType, pressure: pointer.pressure, ...studio.options(),...creative.options(),...materials.options(),...assist.options() });

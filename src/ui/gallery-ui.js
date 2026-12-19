@@ -1,4 +1,3 @@
-import { makeCanvas } from '../core/engine.js';
 import { galleryMetadata } from '../core/storage-format.js';
 import { openDialog } from './dialog-focus.js';
 import { hasUICopy } from './i18n.js';
@@ -190,11 +189,7 @@ export function mountGallery({ engine, run, toast, getTitle, setTitle, storage }
   }
 
   async function save(folder, project) {
-    const preview = makeCanvas(240, Math.round(240 * engine.height / engine.width));
-    const composite = makeCanvas(engine.width, engine.height);
-    engine.paint(composite.getContext('2d'));
-    preview.getContext('2d').drawImage(composite, 0, 0, preview.width, preview.height);
-    const item = { id: crypto.randomUUID(), folder, project, thumbnail: preview.toDataURL(), updatedAt: Date.now(), deletedAt: null };
+    const item = { id: crypto.randomUUID(), folder, project, thumbnail: engine.exportThumbnail(240), updatedAt: Date.now(), deletedAt: null };
     await galleryPut(item);
     return galleryMetadata(item);
   }

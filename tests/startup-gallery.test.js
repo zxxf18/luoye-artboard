@@ -35,6 +35,7 @@ function mountShelf(t) {
   const grid = element(), groups = element(), categories = element(), controls = element();
   const studio = { clientWidth: 354 };
   const nodes = {
+    painting: element(),
     'asset-grid': grid, 'library-groups': groups, 'asset-count': element(), categories,
     '.classic-parameters': controls, '.studio': studio, '.classic-left>h2': element(),
   };
@@ -63,11 +64,14 @@ function mountShelf(t) {
     addAsset(asset) { this.added = asset; },
     setFairyGroups(decoded, mode, behavior) { this.stamp = { decoded, mode, behavior }; },
   };
-  const library = mountAssetLibrary({
-    catalog, engine, run: action => action(), setTool: tool => { engine.tool = tool; }, toast() {},
-  });
+  function setTool(tool) {
+    engine.tool = tool;
+    nodes.painting.dataset.tool = tool;
+    document.dispatchEvent(new Event('toolchange'));
+  }
+  const library = mountAssetLibrary({ catalog, engine, run: action => action(), setTool, toast() {} });
   return {
-    grid, groups, categories, controls, studio, body, sources, engine, library,
+    grid, groups, categories, controls, studio, body, sources, engine, library, setTool,
     open(event = 'opengallery') {
       // classic-ui dispatches before toggling the class or moving controls on small screens.
       document.dispatchEvent(new Event(event));
@@ -183,4 +187,89 @@ test('resize keeps a selected card visible and a pending resize does no work aft
   shelf.open();
   assert.equal(shelf.grid.children.length, 6);
   assert.equal(shelf.grid.children[5].getAttribute('aria-pressed'), 'true');
+});
+
+test('switching categories and magic bag modes restores each page, even across a resize', async t => {
+  const shelf = mountShelf(t);
+  shelf.open();
+  const [background, sticker] = shelf.categories.children;
+  shelf.groups.children.find(button => button.dataset.collection === 'bg-space').click();
+  shelf.pager()[2].click();
+  const space = shelf.visibleIds();
+  sticker.click();
+  shelf.pager()[2].click();
+  const friends = shelf.visibleIds();
+  background.click();
+  assert.deepEqual(shelf.visibleIds(), space);
+  assert.equal(shelf.groups.children.find(button => button.dataset.collection === 'bg-space').getAttribute('aria-pressed'), 'true');
+  sticker.click();
+  assert.deepEqual(shelf.visibleIds(), friends);
+
+  shelf.open('openfairy');
+  const [single, combination] = shelf.groups.children;
+  shelf.pager()[2].click();
+  const patterns = shelf.visibleIds();
+  combination.click();
+  shelf.pager()[2].click();
+  const combos = shelf.visibleIds();
+  await shelf.grid.children[2].click();
+  single.click();
+  assert.deepEqual(shelf.visibleIds(), patterns);
+  shelf.close();
+  shelf.studio.clientWidth = 464;
+  shelf.body.dataset.fairyMode = 'static';
+  document.dispatchEvent(new Event('fairymodechange'));
+  assert.equal(shelf.visibleIds()[1], combos[2]);
+  assert.equal(shelf.grid.children[1].getAttribute('aria-pressed'), 'true');
+});
+
+test('a late magic bag decode cannot switch the brush after the child leaves that mode', async t => {
+  const shelf = mountShelf(t);
+  shelf.open('openfairy');
+  const [single, , dynamic] = shelf.groups.children;
+  dynamic.click();
+  const loading = shelf.grid.children[0].click();
+  single.click();
+  await loading;
+  assert.equal(shelf.engine.stamp, undefined);
+  assert.equal(single.getAttribute('aria-pressed'), 'true');
+  dynamic.click();
+  assert.equal(shelf.grid.children[0].getAttribute('aria-pressed'), 'false');
+  await shelf.grid.children[0].click();
+  assert.equal(shelf.engine.stamp.mode, 'dynamic');
+});
+
+test('returning to the same stamp mode does not reactivate an abandoned request', async t => {
+  const shelf = mountShelf(t);
+  shelf.open('openfairy');
+  const [single, , dynamic] = shelf.groups.children;
+  dynamic.click();
+  const loading = shelf.grid.children[0].click();
+  single.click();
+  dynamic.click();
+  await loading;
+  assert.equal(shelf.engine.stamp, undefined);
+  assert.equal(shelf.grid.children[0].getAttribute('aria-pressed'), 'false');
+});
+
+test('moving an object supersedes a pending stamp, but resizing the shelf does not', async t => {
+  const shelf = mountShelf(t);
+  shelf.open('openfairy');
+  shelf.groups.children[2].click();
+  const loading = shelf.grid.children[0].click();
+  shelf.close();
+  shelf.setTool('move');
+  await loading;
+  assert.equal(shelf.engine.tool, 'move');
+  assert.equal(shelf.engine.stamp, undefined);
+
+  shelf.setTool('stamp');
+  shelf.open('openfairy');
+  const retry = shelf.grid.children[0].click();
+  shelf.studio.clientWidth = 684;
+  window.dispatchEvent(new Event('resize'));
+  t.mock.timers.tick(150);
+  await retry;
+  assert.equal(shelf.engine.stamp.mode, 'dynamic');
+  assert.equal(shelf.grid.children[0].getAttribute('aria-pressed'), 'true');
 });

@@ -31,9 +31,11 @@
   },
   {
     "id": "frame-2",
-    "method": "original-drawing",
-    "theme": "moon",
-    "edgeStyle": "cloud"
+    "method": "built-in-imagegen-text-only",
+    "generationFile": "exec-38293132-9e39-4ece-99d6-f05e4234e8d1.png",
+    "prompt": "Use case: illustration-story. Create ONE original, professional children's picture-book FRAME OVERLAY for a creative drawing app, landscape 16:9. True RGBA transparency is essential. A rectangular open picture frame only, NOT a scene. Fully transparent empty central opening occupies nearly the entire canvas. All watercolor artwork hugs the extreme perimeter. Let the thin painted bands reach all four outer edges of the canvas with NO outside padding, all the way around. Use only 4 to 7 percent thickness at the middle of each side. Corner illustrations can expand to 15 percent of height, confined to corners. Leave the entire inner 80% width by 75% height absolutely clear and empty with alpha ZERO. Distinct simple silhouettes visible even in a tiny gallery thumbnail, premium hand-painted gouache, delicate grain and lively confident brushwork, a few bold shapes rather than fussy detail. NO writing, letters, logos, symbols, signature, faces on objects, checkerboard, wall, ground shadows, background, or marks inside the opening. Midnight indigo and periwinkle sky ribbon edged in softly scalloped lavender clouds, golden buttery crescent moon nestled into the upper left clouds, little golden five-pointed stars along the narrow navy border. A cute small hand-painted hot air balloon striped peach and gold nestles on cloud puffs at the lower right. Soothing bedtime magic.",
+    "masterSha256": "955907494d25fc22bd8d7f03b968e593b03e1ee1a99f7e31963c9e52d13944a5",
+    "spriteSha256": "dba74199b0be5ea4b7e1c583a5b96fa592326718bd5799761e2a50634f142a19"
   },
   {
     "id": "frame-3",
@@ -121,9 +123,11 @@
   },
   {
     "id": "frame-17",
-    "method": "original-drawing",
-    "theme": "lamb",
-    "edgeStyle": "quilt"
+    "method": "built-in-imagegen-text-only",
+    "generationFile": "exec-575ebc86-32d5-428b-8981-e5a23f4950c7.png",
+    "prompt": "Use case: illustration-story. Create ONE original, professional children's picture-book FRAME OVERLAY for a creative drawing app, landscape 16:9. True RGBA transparency is essential. A rectangular open picture frame only, NOT a scene. Fully transparent empty central opening occupies nearly the entire canvas. All watercolor artwork hugs the extreme perimeter. Let the thin painted bands reach all four outer edges of the canvas with NO outside padding, all the way around. Use only 4 to 7 percent thickness at the middle of each side. Corner illustrations can expand to 15 percent of height, confined to corners. Leave the entire inner 80% width by 75% height absolutely clear and empty with alpha ZERO. Distinct simple silhouettes visible even in a tiny gallery thumbnail, premium hand-painted gouache, delicate grain and lively confident brushwork, a few bold shapes rather than fussy detail. NO writing, letters, logos, symbols, signature, faces on objects, checkerboard, wall, ground shadows, background, or marks inside the opening. A little spring meadow, delicate leaf green stems with butter yellow daisies form an airy rectangular chain all along the edges. At the bottom left a fluffy small ivory lamb with a soft brown face looks towards the center, safely tucked in the corner, and at the bottom right a second little lamb lying down among daisies. Painted grass along bottom edge. A couple of small pink flowers along the top. Fresh, sweet and sunlit.",
+    "masterSha256": "a9e0188992ee78610f83a5ad85cc975fe0830ee75b6527ebe216a286c2a1c49f",
+    "spriteSha256": "67bedea60d6fe93ffbaf1dfbfb596eee8f9a7068ddab1dfc5b56721dc4df03bb"
   },
   {
     "id": "frame-18",
@@ -163,9 +167,11 @@
   },
   {
     "id": "frame-24",
-    "method": "original-drawing",
-    "theme": "winter",
-    "edgeStyle": "cloud"
+    "method": "built-in-imagegen-text-only",
+    "generationFile": "exec-37097697-3c53-458c-8b5f-d0d22584afe0.png",
+    "prompt": "Use case: illustration-story. Create ONE original, professional children's picture-book FRAME OVERLAY for a creative drawing app, landscape 16:9. True RGBA transparency is essential. A rectangular open picture frame only, NOT a scene. Fully transparent empty central opening occupies nearly the entire canvas. All watercolor artwork hugs the extreme perimeter. Let the thin painted bands reach all four outer edges of the canvas with NO outside padding, all the way around. Use only 4 to 7 percent thickness at the middle of each side. Corner illustrations can expand to 15 percent of height, confined to corners. Leave the entire inner 80% width by 75% height absolutely clear and empty with alpha ZERO. Distinct simple silhouettes visible even in a tiny gallery thumbnail, premium hand-painted gouache, delicate grain and lively confident brushwork, a few bold shapes rather than fussy detail. NO writing, letters, logos, symbols, signature, faces on objects, checkerboard, wall, ground shadows, background, or marks inside the opening. Snowy teal-blue winter ribbon trimmed with white snowcaps, little decorative white six pointed snowflakes painted along the icy blue rim, miniature dark jade fir trees laden with white snow nestled into lower corners. One tiny red log cabin with glowing amber windows at lower right and a small red cardinal perched on a snowy twig at upper left. Cozy, crisp, and festive.",
+    "masterSha256": "108485b9187b1029cc231b1c7f415d15b02559c5b6e93afd0bf9193521aaf163",
+    "spriteSha256": "8dcc23d8bae5d2f6e62e5c70a44eb3aa2368dd3810a5f867a90abfa013edcc37"
   },
   {
     "id": "frame-25",
@@ -181,9 +187,11 @@
   },
   {
     "id": "frame-27",
-    "method": "original-drawing",
-    "theme": "candy",
-    "edgeStyle": "stripe"
+    "method": "built-in-imagegen-text-only",
+    "generationFile": "exec-679f2665-d57c-4776-a2d9-b091c8b91c6e.png",
+    "prompt": "Use case: illustration-story. Create ONE original, professional children's picture-book FRAME OVERLAY for a creative drawing app, landscape 16:9. True RGBA transparency is essential. A rectangular open picture frame only, NOT a scene. Fully transparent empty central opening occupies nearly the entire canvas. All watercolor artwork hugs the extreme perimeter. Let the thin painted bands reach all four outer edges of the canvas with NO outside padding, all the way around. Use only 4 to 7 percent thickness at the middle of each side. Corner illustrations can expand to 15 percent of height, confined to corners. Leave the entire inner 80% width by 75% height absolutely clear and empty with alpha ZERO. Distinct simple silhouettes visible even in a tiny gallery thumbnail, premium hand-painted gouache, delicate grain and lively confident brushwork, a few bold shapes rather than fussy detail. NO writing, letters, logos, symbols, signature, faces on objects, checkerboard, wall, ground shadows, background, or marks inside the opening. Playful candy shop frame. A slender round candy rope with diagonal peppermint red and warm white stripes traces the entire softly rounded rectangle. A peach, red and cream swirl lollipop with a teal bow at bottom left and a few small teal, yellow and pink wrapped sweets at upper right. Scattered gumdrops sitting ON the border. Delightful and bright, clean candy colors with deep coral highlights.",
+    "masterSha256": "ac78220c4723bb9c89daae7ca0a0545e4a9b5d0ddc4355dbb328c3772e15fae4",
+    "spriteSha256": "74b21c26253f0b61a63f4faa35699fcd7d9e2e47bfb9475d0c021d4da8d12a6e"
   },
   {
     "id": "frame-28",

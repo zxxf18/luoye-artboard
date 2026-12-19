@@ -121,6 +121,23 @@ function hasVisibleAnimation(layer) {
   return layer.visible && layer.opacity > 0 && (layer.frames?.length || layer.sprites?.length);
 }
 
+// Render only the requested paper region. The visible canvas also contains
+// guides and handles, which must stay out of both thumbnails and picked colors.
+function paintPaperRegion(engine, canvas, x, y, width, height) {
+  const ctx = canvas.getContext('2d');
+  const cached = engine.staticComposite;
+  if (cached && !engine.gesture && !(engine.playing && engine.layers.some(hasVisibleAnimation))) {
+    ctx.drawImage(cached, x, y, width, height, 0, 0, canvas.width, canvas.height);
+  } else {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.scale(canvas.width / width, canvas.height / height);
+    ctx.translate(-x, -y);
+    engine.drawLayers(ctx);
+  }
+  return ctx;
+}
+
 export class PaintEngine {
   constructor(canvas, onChange) {
     this.canvas = canvas; this.ctx = canvas.getContext('2d'); this.onChange = onChange;
@@ -390,7 +407,8 @@ export class PaintEngine {
     return null;
   }
   captureTiles(layer, bounds, tiles, touched = null) {
-    const context = layer.canvas.getContext('2d'), size = 128;
+    const size = 128;
+    let context;
     const minX = Math.max(0, Math.floor(bounds.x / size)), minY = Math.max(0, Math.floor(bounds.y / size));
     const maxX = Math.min(Math.ceil(layer.width / size) - 1, Math.floor((bounds.x + bounds.width) / size));
     const maxY = Math.min(Math.ceil(layer.height / size) - 1, Math.floor((bounds.y + bounds.height) / size));
@@ -398,32 +416,12 @@ export class PaintEngine {
       const key = `${x}:${y}`;
       let tile = tiles.get(key);
       if (!tile) {
+        context ??= layer.canvas.getContext('2d');
         const left = x * size, top = y * size;
         tile = { x: left, y: top, before: context.getImageData(left, top, Math.min(size, layer.width - left), Math.min(size, layer.height - top)) };
         tiles.set(key, tile);
       }
       touched?.add(tile);
-    }
-  }
-  captureTilesMany(layer, boundsList, tiles) {
-    if (boundsList.length === 1) { this.captureTiles(layer, boundsList[0], tiles); return; }
-    // Radial symmetry scatters copies across the sheet. Capture each copy's
-    // own tiles instead of the union rectangle, so distant copies never pay
-    // for a whole-canvas readback of the area between them.
-    const context = layer.canvas.getContext('2d'), size = 128, pending = [], seen = new Set();
-    for (const bounds of boundsList) {
-      if (!bounds || bounds.width <= 0 || bounds.height <= 0) continue;
-      const minX = Math.max(0, Math.floor(bounds.x / size)), minY = Math.max(0, Math.floor(bounds.y / size));
-      const maxX = Math.min(Math.ceil(layer.width / size) - 1, Math.floor((bounds.x + bounds.width) / size));
-      const maxY = Math.min(Math.ceil(layer.height / size) - 1, Math.floor((bounds.y + bounds.height) / size));
-      for (let y = minY; y <= maxY; y++) for (let x = minX; x <= maxX; x++) {
-        const key = `${x}:${y}`; if (tiles.has(key) || seen.has(key)) continue;
-        seen.add(key); pending.push({ key, x, y });
-      }
-    }
-    for (const { key, x, y } of pending) {
-      const left = x * size, top = y * size;
-      tiles.set(key, { x: left, y: top, before: context.getImageData(left, top, Math.min(size, layer.width - left), Math.min(size, layer.height - top)) });
     }
   }
   recordPixels(layer, tiles) {
@@ -749,6 +747,20 @@ export class PaintEngine {
     this.width = value.width; this.height = value.height; this.canvas.width = value.width; this.canvas.height = value.height;
     this.layers = layers; this.activeId = layers.at(-1).id; this.history.clear(); this.operations.adopt(value.operations); this.gesture = null; this.changed();
     return value.title;
+  }
+  sampleColor(point) {
+    const x = Math.max(0, Math.min(this.width - 1, Math.floor(point.x)));
+    const y = Math.max(0, Math.min(this.height - 1, Math.floor(point.y)));
+    const ctx = paintPaperRegion(this, makeCanvas(1, 1), x, y, 1, 1);
+    const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+    return [r, g, b];
+  }
+  exportThumbnail(maxEdge) {
+    const size = fitInside(this.width, this.height, maxEdge, maxEdge);
+    const preview = makeCanvas(Math.max(1, size.width), Math.max(1, size.height), false);
+    preview.getContext('2d').imageSmoothingQuality = 'high';
+    paintPaperRegion(this, preview, 0, 0, this.width, this.height);
+    return preview.toDataURL('image/png');
   }
   exportLayerPNG() { const layer=this.active,canvas=makeCanvas(layer.width,layer.height,false);this.drawLayer(canvas.getContext('2d'),layer);return canvas.toDataURL('image/png'); }
   exportPNG() { const canvas = makeCanvas(this.width, this.height, false); this.paint(canvas.getContext('2d')); return canvas.toDataURL('image/png'); }

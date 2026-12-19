@@ -11,7 +11,7 @@ function visible(node){return node?.getClientRects().length>0;}
 async function click(id){assert(el(id),'找不到 '+id);el(id).click();await idle();}
 async function choice(id,value){await click(id+'-choose');assert(el('choice-dialog').open,'图卡没有打开');const b=[...el('choice-grid').querySelectorAll('button')].find(b=>b.dataset.value===value);assert(b,'找不到选项 '+value);b.click();await idle();assert(el(id).value===value,'选项未生效 '+id);}
 function paint(x,y,brush='crayon',color='#d9715f'){
-  document.querySelector(`[data-brush="${brush}"]`).click();document.querySelector(`[data-color="${color}"]`).click();
+  document.querySelector(`.brush-card[data-brush="${brush}"]`).click();document.querySelector(`[data-color="${color}"]`).click();
   const canvas=el('painting'),box=canvas.getBoundingClientRect(),capture=canvas.setPointerCapture;
   canvas.setPointerCapture=()=>{};
   try{for(let n=0;n<15;n++){const end=n===14;canvas.dispatchEvent(new PointerEvent(n===0?'pointerdown':end?'pointerup':'pointermove',{bubbles:true,pointerId:71,pointerType:'mouse',button:0,buttons:end?0:1,clientX:box.x+box.width*(x+n*.007),clientY:box.y+box.height*(y+Math.sin(n/14*Math.PI*2)*.018)}));}}
@@ -51,10 +51,35 @@ await check('舒适、大按钮、特大按钮都可返回画画',async()=>{for(
 await check('所有选择器使用图卡',()=>{const raw=[...document.querySelectorAll('select')].filter(visible);assert(!raw.length,'仍有默认下拉框');return document.querySelectorAll('.choice-button').length;});
 await check('颜色芯片、选中状态与画笔颜色同步',()=>{const swatch=document.querySelector('[data-color="#d9715f"]');swatch.click();assert(el('color').value==='#d9715f','画笔颜色没改变');assert(el('foreground-palette').style.backgroundColor===swatch.style.backgroundColor,'左侧调色板颜色没更新');assert(swatch.getAttribute('aria-pressed')==='true','色块没有选中');});
 await check('2K 新画纸与画法图卡',async()=>{await click('paper-size-open');await choice('preset','2560,1440');el('new-dialog').querySelector('[value="create"]').click();await idle();assert(el('painting').width===2560&&el('painting').height===1440,'画纸尺寸错误：'+el('painting').width+'x'+el('painting').height+'，选择值 '+el('preset').value);const free=document.querySelector('[data-stroke-mode="free"]'),line=document.querySelector('[data-stroke-mode="line"]');assert(free&&line,'缺少自由绘制／直线图标按钮');line.click();assert(line.getAttribute('aria-pressed')==='true'&&free.getAttribute('aria-pressed')==='false','画法按钮没有互斥');free.click();assert(free.getAttribute('aria-pressed')==='true'&&el('stroke-mode').value==='free','自由绘制没有生效');});
-await check('九种画笔都能实际作画',async()=>{let i=0;for(const b of [...document.querySelectorAll('[data-brush]')]){const before=pixels();paint(.13+(i%3)*.25,.12+Math.floor(i/3)*.15,b.dataset.brush,['#d9715f','#285b49','#7694b9'][i%3]);await pause(30);assert(different(before,pixels())>20,b.dataset.brush+' 没画出来');i++;}return i;});
+await check('画笔盒里的每种笔都能实际作画',async()=>{
+  const brushes=document.querySelectorAll('.brush-card[data-brush]');
+  assert(brushes.length===el('brush').options.length,'画笔盒与画笔列表不一致');
+  for(const [i,button] of brushes.entries()){
+    const before=pixels();
+    paint(.13+(i%3)*.25,.12+Math.floor(i/3)*.15,button.dataset.brush,['#d9715f','#285b49','#7694b9'][i%3]);
+    await pause(30);
+    assert(different(before,pixels())>20,button.dataset.brush+' 没画出来');
+  }
+  return brushes.length;
+});
 await check('纸纹及图片颜料可画、可撤销、可重做',async()=>{await openOptions();await choice('paper-grain','grain-0');await choice('paint-source','texture-0');await closeOptions();const before=pixels();paint(.15,.68);await pause(50);const after=pixels();assert(different(before,after)>20,'纸纹笔没画出来');await click('undo');assert(different(before,pixels())===0,'撤销没有回到原画');await click('redo');assert(different(after,pixels())===0,'重做发生像素漂移');await openOptions();await choice('paper-grain','none');await choice('paint-source','color');await closeOptions();});
 await check('加入小伙伴后，继续在空白处画画',async()=>{await openLibrary();document.querySelector('[data-category="sticker"]').click();await pause(40);el('asset-grid').querySelector('button').click();await idle();assert(document.body.classList.contains('library-open'),'选择后应保留底部素材栏');const tray=document.querySelector('.right-panel').getBoundingClientRect(),paperBox=el('viewport').getBoundingClientRect();assert(tray.left>=0&&tray.right<=innerWidth+1&&tray.bottom<=innerHeight+1,'素材栏超出窗口');if(!matchMedia('(max-width: 860px), (max-height: 600px)').matches)assert(tray.top>=paperBox.bottom-1,'素材遮挡画纸');await closeLibrary();const before=regionPixels(.7,.85);paint(.7,.85,'marker');await pause(50);assert(different(before,regionPixels(.7,.85))>100,'选中小伙伴后，空白处无法画画');assert(el('mode-library').getAttribute('aria-pressed')==='false','回到画笔后应显示笔迹和宽窄');});
-await check('文字、字体和样式可以放进画里',async()=>{const button=document.querySelector('[data-tool="text"]');if(!button)await click('tool-page');document.querySelector('[data-tool="text"]').click();[...document.querySelectorAll('.subtool-box button')].find(b=>b.textContent==='写几个字').click();await pause(40);el('text-content').value='小熊的彩虹';el('text-content').dispatchEvent(new Event('input',{bubbles:true}));await choice('text-font','Kaiti SC');el('text-shadow').click();el('text-gradient').click();await click('text-add');assert(!el('text-dialog').open,'文字没有放入');assert(el('layer-list').textContent.includes('小熊的彩虹'),'文字图层丢失');});
+await check('文字、字体和样式可以放进画里',async()=>{
+  const button=document.querySelector('[data-tool="text"]');
+  if(!button)await click('tool-page');
+  document.querySelector('[data-tool="text"]').click();
+  [...document.querySelectorAll('.subtool-box button')].find(b=>b.textContent==='写几个字').click();
+  await pause(40);
+  const title='小熊的彩虹';
+  el('text-content').value=title;
+  el('text-content').dispatchEvent(new Event('input',{bubbles:true}));
+  await choice('text-font','Kaiti SC');
+  el('text-shadow').click();
+  el('text-gradient').click();
+  await click('text-add');
+  assert(!el('text-dialog').open,'文字没有放入');
+  assert((await project()).layers.some(layer=>layer.name===title),'文字图层丢失');
+});
 await check('动画小伙伴后可继续作画',async()=>{await openLibrary();document.querySelector('[data-category="animation"]').click();await pause(40);el('asset-grid').querySelector('button').click();await idle();await closeLibrary();const before=regionPixels(.72,.72);paint(.72,.72,'tube');await pause(40);assert(different(before,regionPixels(.72,.72))>100,'加入动画后没有画出笔迹');});
 await check('工具分页及更多玩法均可达',async()=>{let count=0;const toolPage=el('tool-page'),pages=toolPage?.hidden?1:2;for(const page of Array.from({length:pages},(_,i)=>i)){if(pages>1&&((toolPage.textContent.includes('1 / 2')?0:1)!==page))await click('tool-page');const ids=[...el('tools').children].map(b=>b.dataset.tool);for(const id of ids){document.querySelector(`[data-tool="${id}"]`).click();await idle();if(document.body.classList.contains('library-open'))await closeLibrary();await openOptions();const parameters=document.querySelector('.classic-parameters');assert(parameters&&!([...parameters.querySelectorAll('select')].some(visible)),'更多玩法有默认下拉框');await closeOptions();count++;}}return count;});
 await check('我的图层能找到并选择绘画层',async()=>{await click('layer-menu');assert(visible(el('layer-list')),'图层列表不可见');const target=[...el('layer-list').querySelectorAll('.layer-name')].find(b=>b.textContent.includes('画笔'));assert(target,'画笔图层丢失');target.click();assert(target.getAttribute('aria-pressed')==='true'||el('current-layer-name').textContent.includes('画笔'),'图层没有选中');el('layer-opacity').value=50;el('layer-opacity').dispatchEvent(new Event('input',{bubbles:true}));el('layer-opacity').dispatchEvent(new Event('change',{bubbles:true}));await idle();const other=[...el('layer-list').querySelectorAll('.layer-name')].find(b=>b.textContent.includes('小熊'));other.click();assert(Number(el('layer-opacity').value)===100,'切换图层后透明度没有同步');[...el('layer-list').querySelectorAll('.layer-name')].find(b=>b.textContent.includes('画笔')).click();assert(Number(el('layer-opacity').value)===50,'画笔图层透明度没有恢复显示');el('layer-opacity').value=100;el('layer-opacity').dispatchEvent(new Event('input',{bubbles:true}));el('layer-opacity').dispatchEvent(new Event('change',{bubbles:true}));await idle();const closer=el('layer-dialog').querySelector('[data-close="layer-dialog"]');assert(closer,'图层无关闭按钮');closer.click();});

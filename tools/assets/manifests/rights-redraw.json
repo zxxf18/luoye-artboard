@@ -184,5 +184,46 @@
     "generationFile": "exec-2b0198b2-1be4-47a9-acca-fcc78a3b53cc.png",
     "masterSha256": "1fb0d5d0bbd7dd4078fb63dd7e4ab98294d619dd3ef02cd0a7527a88470477c3",
     "prompt": "Original watercolor 16:9 landscape for a preschool drawing app. A small invented airship like a round mint-colored hot-air balloon with a rattan basket, floating above an open lake on a lightly imaginative distant planet. In the far background rounded lavender hills and a tiny moon, on one side flat pebbles and low ferns. Gentle translucent watercolor, distinct open foreground and broad areas for children's drawing. No resembling media franchises, no mechanical portals, no spacecraft from popular media, no text, no logo, full bleed."
+  },
+  {
+    "group": "nature-stamps",
+    "ids": [
+      "girl-1-0",
+      "girl-1-1"
+    ],
+    "method": "built-in-imagegen-text-only",
+    "generationFile": "exec-d1d1e41d-cd65-48c4-ba61-7a405245c03f.png",
+    "prompt": "Use case: illustration-story. One ORIGINAL four-stamp watercolor sprite sheet for a preschool nature drawing app, SQUARE 1024 x 1024, true transparent RGBA. Arranged in an exact invisible 2 by 2 grid of equal square cells, one full small object centered in each quadrant. Each subject takes up 75 percent of its cell width. Big empty transparent gutters. Every outline complete, no crossing the cell border, nothing cropped. Top left centered at 25%,25%: one five-armed blue sea star with rounded tips, cerulean and ultramarine, little pearl cream bumps on each arm. Top right at 75%,25%: one rounded peach and cream spotted cowrie seashell showing the long narrow ridged slit diagonally, amber spots. Bottom left at 25%,75%: a monarch butterfly from above with two fully spread symmetrical pairs of amber orange wings, dark brown vein lines, crisp cream dots on the dark rim, thin curved antennae, slender body. Bottom right at 75%,75%: a lilac violet butterfly in a slight flying angle facing up-right with two pairs of lavender shaped wings, deep plum scalloped edges and pale dots, antennae and slim body. Charmingly rounded naturalistic shapes. Hand-painted gouache watercolor picture book cutouts, textured paint flecks inside, vivid colors, clean smooth sharp silhouettes, filled and opaque. No cartoon faces, no anthropomorphic features, no decorations outside each shape, no ground shadow, no outline sticker border, no grid lines, no background, no letters or words.",
+    "masterSha256": "a0ba4eade7fa5baf879edd4dde57103cfe7a9cd5fff74b53934d4cf2ecc7818c",
+    "grid": [
+      2,
+      2
+    ],
+    "cells": [
+      {
+        "id": "girl-1-0",
+        "group": 4,
+        "frame": 0,
+        "spriteSha256": "5294ad2293c4c3fc67254fd7c2771591b5fa050d76fa4286e343c4957b119bdc"
+      },
+      {
+        "id": "girl-1-0",
+        "group": 5,
+        "frame": 0,
+        "spriteSha256": "1c43c633b3e15d3ed6b7fe29b49584fca59fb2c08124038a8b9f43c5681c0ee5"
+      },
+      {
+        "id": "girl-1-1",
+        "group": 0,
+        "frame": 0,
+        "spriteSha256": "3c6365fb30fda7405b312ede309ff27ea6d169df06bb8c5b703c89776e0ca35f"
+      },
+      {
+        "id": "girl-1-1",
+        "group": 1,
+        "frame": 0,
+        "spriteSha256": "678c270fb6c47cc6c1e9bc295b301f51e2f19a1f90192b8c814e41417b9a9701"
+      }
+    ]
   }
 ]

@@ -24,6 +24,12 @@ export function previewBoundsForLine(start,end,size,scale,width,height,copies=[]
   const right=Math.min(width,Math.ceil(Math.max(...points.map(point=>point.x))+pad)),bottom=Math.min(height,Math.ceil(Math.max(...points.map(point=>point.y))+pad));
   return {x:left,y:top,width:Math.max(1,right-left),height:Math.max(1,bottom-top)};
 }
+function brushSegmentBounds(start, end, pad) {
+  return {
+    x: Math.min(start.x, end.x) - pad, y: Math.min(start.y, end.y) - pad,
+    width: Math.abs(end.x - start.x) + 2 * pad, height: Math.abs(end.y - start.y) + 2 * pad,
+  };
+}
 function stampGroup(group,size){
   const edge=Math.max(...group.frames.map(f=>Math.max(f.width,f.height)));
   const target=Math.min(edge,Math.max(128,Math.ceil(size/32)*32));
@@ -423,60 +429,56 @@ export class DrawingEngine extends EditorEngine {
     }
     super.begin(point,options);
   }
-  segment(a,b){
-    const g=this.gesture,ctx=g.layer.canvas.getContext('2d');
-    if(usesPixelPen(g.options)){
-      const touched = new Set();
+  segment(a, b) {
+    const g = this.gesture, ctx = g.layer.canvas.getContext('2d');
+    if (g.selectionMask === undefined) g.selectionMask = this.layerMask(g.layer);
+    const pixelPen = usesPixelPen(g.options);
+    // Keep the entire stroke in g.tiles for undo. A new sample only needs
+    // clipping on tiles it painted, including previously captured tiles.
+    const touched = pixelPen || g.selectionMask ? (g.touchedTiles ??= new Set()) : null;
+    if (pixelPen) {
       const capture = ({ x, y, width, height }) =>
         this.captureTiles(g.layer, { x, y, width: width - 1, height: height - 1 }, g.tiles, touched);
       for (const { start, end } of this.assistPairs(a, b, g.options, g.layer))
         drawPixelPenSegment(ctx, g, start, end, capture);
-      if (touched.size) {
-        if (g.selectionMask === undefined) g.selectionMask = this.layerMask(g.layer);
-        this.maskTiles(g.layer, touched, g.selectionMask, null, g.pixelPenCoverage ??= new Map());
-        this.render();
-      }
-      return;
+      if (!touched.size) return;
+    } else {
+      this.drawBrushSegment(ctx, g, a, b, touched);
     }
-    const width=g.options.size/g.layer.scale,pad=width*2+4;
-    const texture=g.options.fillSource==='texture'?this.paintTexture:null,paper=g.options.paperGrain?this.paperTexture:null;
-    let maskBounds=null,gradientDistance=Math.max(0,Number(g.gradientDistance)||0);
-    const material = g.options.tool==='pen' && (texture || paper);
-    const distance=Math.hypot(b.x-a.x,b.y-a.y),maxSpan=material?Math.max(96,Math.min(320,width*1.5)):distance;
-    const steps=Math.max(1,Math.ceil(distance/Math.max(1,maxSpan)));
-    for(let part=0;part<steps;part++){
-      const from=part/steps,to=(part+1)/steps,startPoint={x:a.x+(b.x-a.x)*from,y:a.y+(b.y-a.y)*from},endPoint={x:a.x+(b.x-a.x)*to,y:a.y+(b.y-a.y)*to};
-      g.gradientDistance=gradientDistance+distance*from;
-      const sourceBounds={x:Math.min(startPoint.x,endPoint.x)-pad,y:Math.min(startPoint.y,endPoint.y)-pad,width:Math.abs(endPoint.x-startPoint.x)+pad*2,height:Math.abs(endPoint.y-startPoint.y)+pad*2};
-      const gradientStops=prepareGradientStops(g,startPoint,endPoint);
-      const copies=this.assistPairs(startPoint,endPoint,g.options,g.layer);
-      if(copies.length===1){
-        const { start, end, transformIndex }=copies[0],bounds={x:Math.min(start.x,end.x)-pad,y:Math.min(start.y,end.y)-pad,width:Math.abs(end.x-start.x)+pad*2,height:Math.abs(end.y-start.y)+pad*2};
-        this.captureTiles(g.layer,bounds,g.tiles);
-        this.drawAssistSegment(ctx,g,startPoint,endPoint,material&&texture?texture:null,material&&paper?paper:null,sourceBounds,transformIndex,gradientStops);
-        maskBounds=maskBounds?{x:Math.min(maskBounds.x,bounds.x),y:Math.min(maskBounds.y,bounds.y),width:Math.max(maskBounds.x+maskBounds.width,bounds.x+bounds.width)-Math.min(maskBounds.x,bounds.x),height:Math.max(maskBounds.y+maskBounds.height,bounds.y+bounds.height)-Math.min(maskBounds.y,bounds.y)}:bounds;
-        g.gradientDistance=gradientDistance+distance*to;
-        continue;
-      }
-      const copyBounds=[]; let unionMinX=Infinity,unionMinY=Infinity,unionMaxX=-Infinity,unionMaxY=-Infinity;
-      // assistPairs receives the untransformed source segment and the draw
-      // helper applies the selected transform exactly once. Keep each copy's
-      // bounds separate so distant radial copies do not trigger a union-sized
-      // readback; the gesture tile map still deduplicates overlapping tiles.
-      for(const { start, end } of copies){
-        const minX=Math.min(start.x,end.x)-pad,minY=Math.min(start.y,end.y)-pad,maxX=Math.max(start.x,end.x)+pad,maxY=Math.max(start.y,end.y)+pad;
-        copyBounds.push({x:minX,y:minY,width:maxX-minX,height:maxY-minY});
-        unionMinX=Math.min(unionMinX,minX);unionMinY=Math.min(unionMinY,minY);unionMaxX=Math.max(unionMaxX,maxX);unionMaxY=Math.max(unionMaxY,maxY);
-      }
-      if(copies.length){
-        const bounds={x:unionMinX,y:unionMinY,width:unionMaxX-unionMinX,height:unionMaxY-unionMinY};
-        this.captureTilesMany(g.layer,copyBounds,g.tiles);
-        maskBounds=maskBounds?{x:Math.min(maskBounds.x,bounds.x),y:Math.min(maskBounds.y,bounds.y),width:Math.max(maskBounds.x+maskBounds.width,bounds.x+bounds.width)-Math.min(maskBounds.x,bounds.x),height:Math.max(maskBounds.y+maskBounds.height,bounds.y+bounds.height)-Math.min(maskBounds.y,bounds.y)}:bounds;
-        for(const { transformIndex } of copies) this.drawAssistSegment(ctx,g,startPoint,endPoint,material&&texture?texture:null,material&&paper?paper:null,sourceBounds,transformIndex,gradientStops);
-      }
-      g.gradientDistance=gradientDistance+distance*to;
+    if (g.selectionMask && touched.size) {
+      this.maskTiles(g.layer, touched, g.selectionMask, null, g.selectionCoverage ??= new Map());
+      g.clippedMask = g.selectionMask;
     }
-    if(g.selectionMask===undefined)g.selectionMask=this.layerMask(g.layer);this.maskTiles(g.layer,g.tiles,g.selectionMask,maskBounds);this.render();
+    touched?.clear();
+    this.render();
+  }
+  drawBrushSegment(ctx, g, a, b, touched) {
+    const width = g.options.size / g.layer.scale, pad = width * 2 + 4;
+    const pen = g.options.tool === 'pen';
+    const texture = pen && g.options.fillSource === 'texture' ? this.paintTexture : null;
+    const paper = pen && g.options.paperGrain ? this.paperTexture : null;
+    const gradientDistance = Math.max(0, Number(g.gradientDistance) || 0);
+    const distance = Math.hypot(b.x - a.x, b.y - a.y);
+    const maxSpan = texture || paper ? Math.max(96, Math.min(320, width * 1.5)) : distance;
+    const steps = Math.max(1, Math.ceil(distance / Math.max(1, maxSpan)));
+    for (let part = 0; part < steps; part++) {
+      const from = part / steps, to = (part + 1) / steps;
+      const startPoint = { x: a.x + (b.x - a.x) * from, y: a.y + (b.y - a.y) * from };
+      const endPoint = { x: a.x + (b.x - a.x) * to, y: a.y + (b.y - a.y) * to };
+      g.gradientDistance = gradientDistance + distance * from;
+      const gradientStops = prepareGradientStops(g, startPoint, endPoint);
+      const copies = this.assistPairs(startPoint, endPoint, g.options, g.layer);
+      const sourceBounds = brushSegmentBounds(startPoint, endPoint, pad);
+      // Capture each copy separately before painting. The tile map deduplicates
+      // overlaps, and no pixels between distant copies need to be read.
+      for (const { start, end, transformIndex } of copies) {
+        const bounds = transformIndex === 0 ? sourceBounds : brushSegmentBounds(start, end, pad);
+        this.captureTiles(g.layer, bounds, g.tiles, touched);
+      }
+      for (const { transformIndex } of copies)
+        this.drawAssistSegment(ctx, g, startPoint, endPoint, texture, paper, sourceBounds, transformIndex, gradientStops);
+      g.gradientDistance = gradientDistance + distance * to;
+    }
   }
   specialDab(p){
     const g=this.gesture,o=g.options,ctx=g.layer.canvas.getContext('2d'),size=o.size/g.layer.scale;

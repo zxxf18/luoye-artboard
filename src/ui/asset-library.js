@@ -37,6 +37,16 @@ function librarySection(catalog, category, mode) {
   return { all, collections };
 }
 
+function restoredPage(location, size, selectedAssetId) {
+  if (!location) return 0;
+  const { items, page, pageSize } = location;
+  if (pageSize === size) return page;
+  // Keep the selected card (or the first visible card) in view after resizing.
+  const start = page * pageSize;
+  const selected = items.slice(start, start + pageSize).findIndex(asset => asset.id === selectedAssetId);
+  return Math.floor((start + Math.max(0, selected)) / size);
+}
+
 function assetThumbnail(asset) {
   const img = document.createElement('img');
   img.alt = '';
@@ -94,7 +104,8 @@ export function mountAssetLibrary({ catalog, engine, run, setTool, toast }) {
   const sections = new Map();
   const fairyCache = new Map();
   let selectedAssetId = '';
-  let gallery = { category: 'background', collection: '', page: 0 };
+  let galleryCategory = 'background';
+  let stampRequest = 0;
   let current, updateControls, resizeTimer;
 
   async function fairyGroups(asset) {
@@ -115,7 +126,11 @@ export function mountAssetLibrary({ catalog, engine, run, setTool, toast }) {
   async function addAsset(asset) {
     engine.end();
     if (asset.fairyGroups) {
-      engine.setFairyGroups(await fairyGroups(asset), asset.fairyMode, asset.fairyBehavior);
+      const request = ++stampRequest;
+      const decoded = await fairyGroups(asset);
+      // Leaving a mode cancels this choice even if the child has since returned.
+      if (request !== stampRequest) return;
+      engine.setFairyGroups(decoded, asset.fairyMode, asset.fairyBehavior);
       engine.stampName = asset.name;
       setTool('stamp');
       toast(asset.name + '：调好大小，在画纸上拖一拖');
@@ -168,7 +183,7 @@ export function mountAssetLibrary({ catalog, engine, run, setTool, toast }) {
       const label = document.createElement('span');
       label.textContent = key ? (collectionNames[key] || key) : '全部图案';
       button.append(assetThumbnail(sample), label);
-      button.onclick = () => show(category, key);
+      button.onclick = () => show(category, key, 0);
       return button;
     });
   }
@@ -177,12 +192,15 @@ export function mountAssetLibrary({ catalog, engine, run, setTool, toast }) {
     show(current.category, current.collection, current.page + delta);
   }
 
-  function show(category, collection = '', page = 0, pageSize = libraryPageSize()) {
+  function show(category, collection, page) {
     const fairy = category === 'fairy';
     const mode = fairy ? document.body.dataset.fairyMode || 'single' : '';
     const key = fairy ? 'fairy-' + mode : category;
     if (!sections.has(key)) sections.set(key, librarySection(catalog, category, mode));
     const section = sections.get(key);
+    const pageSize = libraryPageSize();
+    collection ??= section.location?.collection ?? '';
+    page ??= restoredPage(section.location, pageSize, selectedAssetId);
     const items = collection ? section.collections.get(collection) || [] : section.all;
     const pages = Math.max(1, Math.ceil(items.length / pageSize));
     page = Math.max(0, Math.min(page, pages - 1));
@@ -196,8 +214,10 @@ export function mountAssetLibrary({ catalog, engine, run, setTool, toast }) {
     if (heading && document.body.classList.contains('library-open')) heading.textContent = fairy ? '我的魔法袋' : '找一找图案';
     markLibraryChoice(groups, fairy ? 'fairyMode' : 'collection', fairy ? mode : collection);
     if (current?.items === items && current.page === page && current.pageSize === pageSize) return;
-    current = { category, collection, page, pageSize, items };
-    if (!fairy) gallery = current;
+    if (current?.mode !== mode) stampRequest++;
+    current = { category, mode, collection, page, pageSize, items };
+    section.location = current;
+    if (!fairy) galleryCategory = category;
 
     // The mobile shelf moves these nodes as soon as the opening event returns.
     updateControls ??= createLibraryControls(turnPage);
@@ -207,21 +227,11 @@ export function mountAssetLibrary({ catalog, engine, run, setTool, toast }) {
     grid.replaceChildren(...items.slice(start, start + pageSize).map(assetCard));
   }
 
-  function restore(location) {
-    const { category, collection, items, page, pageSize } = location;
-    const size = libraryPageSize();
-    if (!pageSize || size === pageSize) return show(category, collection, page, size);
-    // Keep the selected card (or the first visible card) in view after resizing.
-    const start = page * pageSize;
-    const selected = items.slice(start, start + pageSize).findIndex(asset => asset.id === selectedAssetId);
-    show(category, collection, Math.floor((start + Math.max(0, selected)) / size), size);
-  }
-
   function queueResize() {
     if (!current || !document.body.classList.contains('library-open')) return;
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
-      if (document.body.classList.contains('library-open')) restore(current);
+      if (document.body.classList.contains('library-open')) show(current.category);
     }, 100);
   }
 
@@ -232,8 +242,11 @@ export function mountAssetLibrary({ catalog, engine, run, setTool, toast }) {
   }
   window.addEventListener('resize', queueResize);
   document.addEventListener('uisizechange', queueResize);
+  document.addEventListener('toolchange', () => {
+    if (document.getElementById('painting').dataset.tool !== 'stamp') stampRequest++;
+  });
   document.addEventListener('fairymodechange', () => show('fairy'));
   document.addEventListener('openfairy', () => show('fairy'));
-  document.addEventListener('opengallery', () => restore(gallery));
+  document.addEventListener('opengallery', () => show(galleryCategory));
   return { clearSelection: () => selectAsset('') };
 }

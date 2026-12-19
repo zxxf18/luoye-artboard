@@ -17,3 +17,16 @@ export function renderRuntimeAssetCatalog(catalog) {
 export async function readAssetCatalog(root) {
   return JSON.parse(await readFile(path.join(root, 'public/assets/catalog.json'), 'utf8'));
 }
+
+// The old store batch publishes a whole sheet and a single cover at once.
+// Replaying it for a partially replaced sheet would undo later cell repairs.
+export function storeArtJobs(plan, catalog) {
+  const items = new Map(catalog.map(item => [item.id, item]));
+  return plan.filter(job => {
+    const item = items.get(job.id);
+    if (!item) throw new Error('Unknown asset ' + job.id);
+    if (item.quality === 'original-imagegen-text-only') return false;
+    if (item.masterSource?.startsWith('local-only/gallery-quality/')) return false;
+    return !item.repairs?.some(repair => repair.masterSource || repair.sourceCommit);
+  });
+}

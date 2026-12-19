@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { bundle, root } from './bundle.mjs';
 import { canvasAssets } from './canvas-assets.mjs';
 import { renderTabletShell } from './tablet-shell.mjs';
-import { runtimeAssetPaths, includeAsset } from './assets/runtime-assets.mjs';
+import { copyRuntimeAssets } from './assets/runtime-assets.mjs';
 import { readAssetCatalog, renderRuntimeAssetCatalog } from './assets/asset-distribution.mjs';
 import { addOfflineWebShell, finalizeOfflineWeb, offlineWebFiles } from './offline-web.mjs';
 import { Script } from 'node:vm';
@@ -50,12 +50,13 @@ export async function build({ client = false, distribution = 'community', showPr
     await mkdir(output, { recursive: true });
     const publicRoot = path.join(root, 'public');
     const catalog = await readAssetCatalog(root);
-    const assetPaths = runtimeAssetPaths(catalog);
+    await copyRuntimeAssets(publicRoot, output, catalog);
     await cp(publicRoot, output, { recursive: true, filter: source => {
       const relative = path.relative(publicRoot, source).split(path.sep).join('/');
+      if (relative === 'assets') return false;
       if (offlineWebFiles.has(relative)) return offlineWeb;
       if (offlineWeb && /^(?:tablet(?:-shell\.(?:js|css)|\.html)|branding\/.+\.(?:ico|icns))$/.test(relative)) return false;
-      return includeAsset(relative, assetPaths);
+      return true;
     } });
     await writeFile(path.join(output,'assets/catalog.json'),JSON.stringify(catalog,null,2)+'\n');
     await writeFile(path.join(output,'assets/catalog.js'),renderRuntimeAssetCatalog(catalog));

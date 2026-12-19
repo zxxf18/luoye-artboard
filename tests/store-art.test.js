@@ -1,8 +1,44 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile,access} from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { storeArtJobs } from '../tools/assets/asset-distribution.mjs';
 const plan=JSON.parse(await readFile(new URL('../tools/assets/manifests/store-refresh.json',import.meta.url)));
 const catalog=JSON.parse(await readFile(new URL('../public/assets/catalog.json',import.meta.url)));
+
+test('republishing old store sheets preserves later master and individual stamp replacements', () => {
+  const jobs = new Set(storeArtJobs(plan, catalog).map(job => job.id));
+  for (const id of ['girl-1-0', 'girl-1-1', 'girl-1-2', 'girl-2-2', 'bg178-parking-realistic'])
+    assert.ok(!jobs.has(id), id);
+  assert.ok(jobs.has('girl-2-17'), 'a metadata correction alone does not supersede a sheet');
+  assert.ok(jobs.has('animation-0'));
+  assert.throws(() => storeArtJobs([{ id: 'missing' }], catalog), /Unknown asset missing/);
+});
+
+test('numbered frames and repaired sheet cells match the recorded originals', async () => {
+  const readManifest = async name => JSON.parse(await readFile(new URL(
+    '../tools/assets/manifests/' + name + '.json', import.meta.url)));
+  const hashAsset = async path => createHash('sha256')
+    .update(await readFile(new URL('../public/' + path, import.meta.url))).digest('hex');
+  const gallery = await readManifest('gallery-quality-provenance');
+  const sheets = await readManifest('rights-redraw');
+  for (const item of catalog) {
+    if (item.category === 'frame' && item.quality === 'original-imagegen-text-only') {
+      const record = gallery.find(record => record.id === item.id);
+      assert.equal(record.spriteSha256, await hashAsset(item.src), item.id);
+    }
+    for (const repair of item.repairs ?? []) {
+      if (!repair.masterSource) continue;
+      const sheet = sheets.find(sheet => sheet.cells && sheet.ids.includes(item.id));
+      const cell = sheet.cells[repair.cell];
+      assert.equal(cell.id, item.id);
+      assert.equal(cell.group, repair.group);
+      assert.equal(cell.frame, repair.frame);
+      const file = item.fairyGroups[cell.group].frames[cell.frame];
+      assert.equal(cell.spriteSha256, await hashAsset(file), file);
+    }
+  }
+});
 test('all replacement assets preserve IDs, categories and animation contracts', async()=>{
  for(const spec of plan){
   const item=catalog.find(x=>x.id===spec.id);assert.ok(item,spec.id);

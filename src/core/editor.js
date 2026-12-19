@@ -100,7 +100,14 @@ export class EditorEngine extends PaintEngine {
     }
   }
   segment(a,b){super.segment(a,b);const g=this.gesture;if(g.selectionMask===undefined)g.selectionMask=this.layerMask(g.layer);this.maskTiles(g.layer,g.tiles,g.selectionMask);}
-  recordPixels(layer,tiles,mask=this.layerMask(layer)){this.maskTiles(layer,tiles,mask);super.recordPixels(layer,tiles);}
+  recordPixels(layer, tiles, mask = this.layerMask(layer)) {
+    // Only skip clipping for this stroke's own tiles and the exact mask used
+    // by its segments. A new selection or layer projection needs a fresh pass.
+    const stroke = this.gesture;
+    const alreadyClipped = stroke?.layer === layer && stroke.tiles === tiles && stroke.clippedMask === mask;
+    if (mask && !alreadyClipped) this.maskTiles(layer, tiles, mask);
+    super.recordPixels(layer, tiles);
+  }
   assertRaster(){if(!this.active?.visible)throw new Error('请先显示当前图层。');if(this.active.frames?.length||this.active.sprites)throw new Error('动画层请先定格为图片，再修改像素。');}
   mutatePixels(callback) {
     this.assertRaster();const layer=this.active,ctx=layer.canvas.getContext('2d'),before=ctx.getImageData(0,0,layer.width,layer.height);

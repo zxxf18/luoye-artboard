@@ -11,12 +11,13 @@ src/platform/drawing-session.js   跟踪编辑版本和手动保存基线
 src/platform/draft-autosave.js    处理延迟保存、笔画结束、重试和放弃
 src/platform/window-drafts.js     按窗口存储草稿并归档
 src/platform/recording-drafts.js  在同一事务内比对录像版本并写入
-src/ui/asset-library.js    图库和魔法袋，打开后才关联缩略图
+src/ui/asset-library.js    图库和魔法袋，按分类记住页码并忽略已失效的异步选择
+src/ui/layer-panel.js      图层列表、操作按钮和焦点管理，关闭面板时释放预览
 src/ui/paper-guide.js      首笔引导和误点新画纸后的找回操作
 src/core/engine.js         PaintEngine：图层模型、合成与缓存、采样合并、序列化
 src/core/editor.js         EditorEngine：选区、填充、回放命令（继承 PaintEngine）
 src/core/drawing.js        DrawingEngine：笔触/贴图/刮刮画/辅助对称（继承 EditorEngine）
-src/core/brushes.js        11 种笔刷的绘制规则与渐变停靠点缓存
+src/core/brushes.js        12 种笔刷的绘制规则与渐变停靠点缓存
 src/core/assist.js         对称几何（纯函数，含快速路径描述符）
 src/core/paper-tools.js    画板级橡皮/变形手势（engine 首参的独立函数）
 src/core/input-sampling.js 指针采样：合并样本 + 橡皮原始指针流判定
@@ -29,6 +30,11 @@ UI 挂载模块                 classic-ui（编排）、classic-scratch（刮�
 ```
 
 编辑器入口把打开小动画和像素画的回调传给 `mountClassic`。首次点击工具时才挂载相应编辑器。图库打开时创建分类封面和当前页的卡片，隐藏时跳过窗口缩放引起的重排
+
+## 画面合成与选区
+
+- 取色和画夹预览共用 `paintPaperRegion`。静态画面复用不含辅助线的合成缓存，动画播放时按当前时间重新合成。取色只创建 1×1 输出，画夹预览长边最多 240 像素
+- 选区内画笔按每次采样触及的图块裁剪。撤销仍保存整笔覆盖的图块，只有同一笔迹、图层、图块集合和选区掩码才能略过收笔时的再次裁剪
 
 ## 作品保存与找回
 
@@ -43,6 +49,7 @@ UI 挂载模块                 classic-ui（编排）、classic-scratch（刮�
 - `tools/bundle.mjs` 从 `src/platform/app.js` 开始，递归解析单行、无别名的相对路径具名导入。每个模块按依赖顺序输出一次，循环依赖会中断构建
 - 各模块拼进同一个 IIFE，顶层函数和常量不能重名。新增模块后运行 `tests/bundle-collision.test.js` 和打包测试
 - `npm run build` 生成网站资源并保留可选的统计脚本。macOS、Windows、Android 和 iOS 均使用 `tools/build-client.mjs`，在构建期移除统计脚本
+- `tools/assets/runtime-assets.mjs` 从素材索引收集正图、缩略图、动画帧和魔法袋分组，另加两张笔触纸纹。按路径去重后直接复制，缺失文件会中断构建
 - `tools/build-docker.mjs` 在 Docker 构建目录中组装在线版和离线版。同一路径且字节完全相同的文件使用硬链接，单次 COPY 保留链接关系。两个入口和离线预缓存清单独立生成，发布后不要就地改写共享文件
 
 ## 测试层次

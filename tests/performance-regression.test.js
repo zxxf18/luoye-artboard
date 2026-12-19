@@ -1,6 +1,7 @@
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { DrawingEngine } from '../src/core/drawing.js';
 import {
   assistSegmentCopies,
   assistSegmentCopiesFromGeometry,
@@ -65,10 +66,102 @@ test('update 使用平方距离比较并且收笔前释放被合并的采样点'
 });
 
 test('环形对称的多个副本各自捕获磁贴而不是整张并集', () => {
-  const engineSource = read('src/core/engine.js');
-  const drawingSource = read('src/core/drawing.js');
-  assert.match(engineSource, /captureTilesMany\(layer, boundsList, tiles\)/);
-  assert.match(drawingSource, /this\.captureTilesMany\(g\.layer,copyBounds,g\.tiles\)/);
+  const drawing = new DrawingEngine(new CanvasDouble());
+  silenceEngine(drawing);
+  drawing.reset(1024, 1024);
+  drawing.begin({ x: 64, y: 448 }, {
+    tool: 'pen', brush: 'pencil', size: 4, color: '#285b49', opacity: 1,
+    assist: { enabled: true, mode: 'radial', axes: 4 },
+  });
+  assert.deepEqual([...drawing.gesture.tiles.keys()].sort(), ['0:3', '3:7', '4:0', '7:4']);
+});
+
+test('选区内对称画笔只回读本次触及的边界磁贴，撤销仍恢复完整笔迹', () => {
+  const drawing = new DrawingEngine(new CanvasDouble());
+  silenceEngine(drawing);
+  drawing.reset(1024, 1);
+  const ctx = drawing.active.canvas.getContext('2d');
+  const pixels = new Uint8ClampedArray(drawing.width * 4);
+  const reads = [];
+  ctx.getImageData = (x, y, width, height) => {
+    reads.push(x);
+    return { width, height, data: pixels.slice(x * 4, (x + width) * 4) };
+  };
+  ctx.putImageData = (image, x) => pixels.set(image.data, x * 4);
+  // Two pixels at each tip straddle the alternating selection boundary.
+  drawing.selection = Uint8ClampedArray.from({ length: drawing.width }, (_, x) => x % 2 ? 0 : 255);
+  drawing.drawAssistSegment = (context, g, start, end, texture, paper, bounds, copy) => {
+    const x = copy ? drawing.width - end.x : end.x;
+    pixels.fill(255, x * 4, (x + 2) * 4);
+  };
+  drawing.begin({ x: 448, y: .5 }, {
+    tool: 'pen', brush: 'pencil', size: 4, color: '#285b49', opacity: 1,
+    assist: { enabled: true, mode: 'vertical' },
+  });
+  drawing.update({ x: 64, y: .5 });
+  assert.equal(drawing.gesture.tiles.size, 8);
+  reads.length = 0;
+  drawing.update({ x: 72, y: .5 });
+  assert.deepEqual(reads, [0, 896]);
+  const painted = new Uint8ClampedArray(pixels.length);
+  for (const x of [448, 576, 64, 960, 72, 952]) painted.fill(255, x * 4, (x + 1) * 4);
+  assert.deepEqual(pixels, painted);
+  reads.length = 0;
+  drawing.end();
+  assert.equal(reads.length, 8, '收笔时每块只读取一次重做快照');
+  drawing.undo();
+  assert.ok(!pixels.some(Boolean));
+  drawing.redo();
+  assert.deepEqual(pixels, painted);
+});
+
+test('整块选中和整块未选中时重复落笔无需额外读取像素', t => {
+  const drawing = new DrawingEngine(new CanvasDouble());
+  silenceEngine(drawing);
+  drawing.reset(256, 128);
+  drawing.selection = Uint8ClampedArray.from({ length: 256 * 128 }, (_, i) => i % 256 < 128 ? 255 : 0);
+  const ctx = drawing.active.canvas.getContext('2d');
+  const reads = t.mock.method(ctx, 'getImageData');
+  const writes = t.mock.method(ctx, 'putImageData');
+  drawing.begin({ x: 64, y: 64 }, { tool: 'pen', brush: 'pencil', size: 4, color: '#285b49', opacity: 1 });
+  drawing.update({ x: 192, y: 64 });
+  drawing.update({ x: 200, y: 64 });
+  assert.equal(reads.mock.callCount(), 2, '两块各读取一次撤销快照');
+  assert.deepEqual(writes.mock.calls.map(call => call.arguments[1]), [128, 128]);
+  drawing.end();
+  assert.equal(reads.mock.callCount(), 4, '收笔只补两份重做快照');
+  assert.equal(writes.mock.callCount(), 2, '已裁剪的图块不重复回写');
+});
+
+test('更换选区或提交独立图块时不能沿用笔迹的裁剪结果', t => {
+  const drawing = new DrawingEngine(new CanvasDouble());
+  silenceEngine(drawing);
+  drawing.reset(16, 16);
+  drawing.selection = new Uint8ClampedArray(16 * 16).fill(255);
+  const writes = t.mock.method(drawing.active.canvas.getContext('2d'), 'putImageData');
+  drawing.begin({ x: 8, y: 8 }, { tool: 'pen', brush: 'pencil', size: 2, color: '#123456', opacity: 1 });
+  assert.equal(writes.mock.callCount(), 0);
+  drawing.recordPixels(drawing.active, new Map(drawing.gesture.tiles));
+  assert.equal(writes.mock.callCount(), 1, '独立提交仍应裁剪');
+  drawing.selection = new Uint8ClampedArray(16 * 16);
+  drawing.end();
+  assert.equal(writes.mock.callCount(), 2, '新选区必须在收笔时生效');
+});
+
+test('形状和局部变形在提交时仍对图块应用选区', t => {
+  const drawing = new DrawingEngine(new CanvasDouble());
+  silenceEngine(drawing);
+  drawing.reset(16, 16);
+  drawing.selection = new Uint8ClampedArray(16 * 16);
+  drawing.drawShape = () => {};
+  const writes = t.mock.method(drawing.active.canvas.getContext('2d'), 'putImageData');
+  for (const tool of ['line', 'triangle', 'warp']) {
+    drawing.begin({ x: 1, y: 1 }, { tool, size: 2, opacity: 1 });
+    drawing.update({ x: 8, y: 8 });
+    const before = writes.mock.callCount();
+    drawing.end();
+    assert.equal(writes.mock.callCount(), before + 1, tool);
+  }
 });
 
 test('缓存的对称几何与慢速路径给出完全相同的线段副本', () => {
