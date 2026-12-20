@@ -70,6 +70,55 @@ async function checkCompactLabels(page) {
   assert.deepEqual(problems, [], 'compact controls keep their labels on one line within the button');
 }
 
+async function checkHeader(page) {
+  const clipped = await page.locator('.header-actions').evaluate(bar => {
+    const bounds = bar.getBoundingClientRect();
+    return [...bar.querySelectorAll('button')].filter(button => {
+      const rect = button.getBoundingClientRect();
+      if (!rect.width || !rect.height) return button.id === 'new-quick';
+      return rect.left < bounds.left - 1 || rect.right > bounds.right + 1 ||
+        rect.top < -1 || rect.bottom > innerHeight + 1;
+    }).map(button => button.id);
+  });
+  assert.deepEqual(clipped, [], 'header buttons fit without clipping the new paper button');
+}
+
+async function checkPixelParameters(page) {
+  await page.locator('#pixel-pen-level').waitFor();
+  const panel = await page.locator('.classic-parameters').evaluate(element => ({
+    overflow: getComputedStyle(element).overflowX,
+    extraWidth: element.scrollWidth - element.clientWidth,
+  }));
+  assert.equal(panel.extraWidth, 0, 'pixel parameters fit without horizontal scrolling');
+  assert.match(panel.overflow, /^(hidden|clip)$/);
+  for (const id of ['selection-actions', 'selection-combination']) {
+    assert.ok(await page.locator('#' + id).isHidden(), id + ' is unrelated to pixel drawing');
+  }
+}
+
+async function checkBrushVisibility(page) {
+  const cards = page.locator('#classic-left .brush-card');
+  const results = await cards.evaluateAll(buttons => buttons.map(button => {
+    const label = button.querySelector('.brush-label');
+    const bounds = button.getBoundingClientRect();
+    const inside = ['.brush-box', '#classic-left'].every(selector => {
+      const box = button.closest(selector).getBoundingClientRect();
+      return bounds.left >= box.left && bounds.right <= box.right &&
+        bounds.top >= box.top && bounds.bottom <= box.bottom;
+    });
+    return {
+      brush: button.dataset.brush,
+      visible: inside && bounds.width >= 44 && bounds.height >= 44 &&
+        label.clientWidth > 0 && label.scrollWidth <= label.clientWidth,
+    };
+  }));
+  assert.equal(results.length, 12);
+  assert.deepEqual(results.filter(item => !item.visible), [], 'all brush names fit without scrolling');
+  const pixel = page.locator('#classic-left [data-brush="pixel-pen"]');
+  await pixel.tap();
+  assert.equal(await pixel.getAttribute('aria-pressed'), 'true');
+}
+
 async function checkColorSelection(page) {
   const color = page.locator('.swatch[aria-pressed="false"]').first();
   const expected = await color.getAttribute('data-color');
@@ -117,6 +166,7 @@ for (const name of names.length ? names : Object.keys(browsers)) {
     const dismiss = page.locator('#offline-dismiss');
     if (await dismiss.isVisible()) await dismiss.tap();
     await checkLockedViewport(page);
+    await checkHeader(page);
     await checkCompactLabels(page);
     assert.equal(await page.evaluate(() => window.LUOYE_ASSETS.length), expectedAssetCount, 'offline catalog has the complete edition');
     const offlineBackgrounds = await page.evaluate(async () => {
@@ -143,6 +193,12 @@ for (const name of names.length ? names : Object.keys(browsers)) {
     await page.locator('#palette-dialog[open]').waitFor();
     await page.locator('#palette-cancel').tap();
     await checkColorSelection(page);
+    await page.locator('#swap-colors').tap();
+    await page.locator('#foreground-history button').first().waitFor();
+    await checkBrushVisibility(page);
+    await checkPixelParameters(page);
+    await pencil.tap();
+    await page.locator('#swap-colors').tap();
     const parameters = await page.locator('.classic-parameters').boundingBox();
     const size = await page.locator('#size').boundingBox();
     const paintColor = await page.locator('#paint-color-open').boundingBox();
@@ -151,6 +207,7 @@ for (const name of names.length ? names : Object.keys(browsers)) {
     'both parameter rows remain visible beside the drawing area');
     await page.locator('#mode-library').tap();
     await page.locator('#asset-grid img').first().waitFor();
+    assert.equal(await page.getByRole('button', { name: /收藏/ }).count(), 0);
     await page.locator('#library-groups').hover();
     await page.mouse.wheel(0, 160);
     await page.waitForFunction(() => document.querySelector('#library-groups').scrollTop > 0);
@@ -193,6 +250,19 @@ for (const name of names.length ? names : Object.keys(browsers)) {
     await darkroom.waitFor({ state: 'hidden' });
     await page.waitForFunction(() => document.querySelector('#tool-hint').textContent.includes('暗房效果已应用'));
     assert.deepEqual(await page.locator('#painting').boundingBox(), restoredBounds, 'applying a darkroom effect preserves the canvas layout');
+    await page.locator('#new-quick').tap();
+    const recover = page.locator('#undo[aria-label="找回上一张"]');
+    await recover.waitFor();
+    assert.equal(await recover.evaluate(button => getComputedStyle(button).outlineStyle), 'none');
+    await recover.tap();
+    await page.locator('#undo[aria-label="撤销"]').waitFor();
+    await page.setViewportSize({ width: 768, height: 1024 });
+    await checkHeader(page);
+    await page.locator('.mobile-command[data-mobile-panel="brushes"]').tap();
+    await page.locator('#classic-left .brush-card').first().waitFor();
+    await checkBrushVisibility(page);
+    await page.locator('.mobile-command[data-mobile-panel="options"]').tap();
+    await checkPixelParameters(page);
     assert.deepEqual(errors, []);
     console.log(`${name}: Home Screen setup, offline launch, iPad layout and gestures, darkroom, touch drawing, draft save and recovery passed`);
   } finally {

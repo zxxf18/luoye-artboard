@@ -63,31 +63,22 @@ await check('画笔盒里的每种笔都能实际作画',async()=>{
   return brushes.length;
 });
 await check('纸纹及图片颜料可画、可撤销、可重做',async()=>{await openOptions();await choice('paper-grain','grain-0');await choice('paint-source','texture-0');await closeOptions();const before=pixels();paint(.15,.68);await pause(50);const after=pixels();assert(different(before,after)>20,'纸纹笔没画出来');await click('undo');assert(different(before,pixels())===0,'撤销没有回到原画');await click('redo');assert(different(after,pixels())===0,'重做发生像素漂移');await openOptions();await choice('paper-grain','none');await choice('paint-source','color');await closeOptions();});
-await check('点亮星星不落图，收藏的贴纸能从最近使用里找回',async()=>{
+await check('贴纸可直接放进画里并从最近用过找回',async()=>{
   await openLibrary();
   document.querySelector('[data-category="sticker"]').click();
   await pause(40);
   const grid=el('asset-grid');
   const first=()=>grid.querySelector('[data-asset-id]');
   const id=first().dataset.assetId;
-  const star=grid.querySelector('.asset-favorite');
   const count=el('layer-count').textContent;
-  const shelf=key=>el('library-pagination').querySelector('[data-shelf="'+key+'"]').click();
-  star.click();
-  await idle();
-  assert(star.getAttribute('aria-pressed')==='true','没点亮星星');
-  assert(el('layer-count').textContent===count,'点星星不应添加贴纸');
-  shelf('favorites');
-  assert(first()?.dataset.assetId===id,'找不到收藏的贴纸');
+  const recent=el('library-pagination').querySelector('[data-shelf="recent"]');
+  assert(!grid.querySelector('.asset-favorite'),'贴纸不应有收藏按钮');
   first().click();
   await idle();
-  assert(el('layer-count').textContent!==count,'收藏的贴纸没有放上画纸');
-  shelf('recent');
+  assert(el('layer-count').textContent!==count,'贴纸没有放上画纸');
+  recent.click();
   assert(first()?.dataset.assetId===id,'刚放下的贴纸没有出现在最前面');
-  grid.querySelector('.asset-favorite').click();
-  shelf('favorites');
-  assert(!first(),'取消后仍显示收藏');
-  shelf('favorites');
+  recent.click();
   return id;
 });
 await check('加入小伙伴后，继续在空白处画画',async()=>{

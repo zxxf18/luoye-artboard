@@ -176,20 +176,17 @@ function checkLibraryDrawer(doc) {
     const image = asset.querySelector('img'), label = asset.querySelector('span:not(.asset-add)');
     if (image && visible(image)) assert(inside(image, asset), '素材缩略图超出卡片');
     if (label && visible(label)) assert(inside(label, asset), '素材名称超出卡片');
-    const star = asset.parentElement.querySelector('.asset-favorite');
-    assert(visible(star) && inside(star, asset.parentElement), '素材收藏按钮不可见或越界');
-    assert(rect(star).width >= 32 && rect(star).height >= 32, '素材收藏按钮过小');
-    noOverlap([image, label, star], '素材缩略图、名称与收藏按钮');
+    noOverlap([image, label], '素材缩略图与名称');
   }
+  assert(!grid.querySelector('.asset-favorite'), '素材卡片不应显示收藏按钮');
   const pager = library.querySelector('#library-pagination'), instruction = library.querySelector('#library-instruction');
   if (pager && visible(pager)) {
     const narrow = frame.contentWindow.innerWidth <= 640 || frame.contentWindow.innerHeight <= 500;
     if (narrow) assert(horizontallyInside(pager, drawer), '素材分页横向超出抽屉'); else inViewport(pager, '素材分页超出窗口');
     noOverlap([...pager.querySelectorAll('button')], '素材分页按钮');
-    for (const shelf of ['favorites', 'recent']) {
-      const filter = pager.querySelector(`[data-shelf="${shelf}"]`);
-      assert(visible(filter) && horizontallyInside(filter, pager), '素材快捷入口被裁切');
-    }
+    const recent = pager.querySelector('[data-shelf="recent"]');
+    assert(visible(recent) && horizontallyInside(recent, pager), '最近用过入口被裁切');
+    assert(!pager.querySelector('[data-shelf="favorites"]'), '素材不应显示收藏入口');
     // At the narrowest height the page count may be visually collapsed to
     // preserve the two touch buttons; the buttons and their scroll container
     // are the actionable contract we verify here.

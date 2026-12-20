@@ -3,6 +3,14 @@ import path from 'node:path';
 
 const assetReadme = 'assets/README.md';
 
+// Safari also requests conventional filenames at the site root for Web Clips.
+// Keep these in both static outputs so they work on any host, including offline.
+export const webIconAliases = new Map([
+  ['apple-touch-icon-152x152.png', 'branding/apple-touch-icon-152.png'],
+  ['apple-touch-icon-180x180.png', 'apple-touch-icon.png'],
+  ['apple-touch-icon-precomposed.png', 'apple-touch-icon.png'],
+]);
+
 // Derive the exact list once, including non-cover animation and stamp frames.
 export function runtimeAssetPaths(catalog) {
   const paths = new Set(['assets/grain-0.png', 'assets/grain-1.png']);
@@ -20,6 +28,12 @@ export function runtimeAssetPaths(catalog) {
 export function includeAsset(relative, paths) {
   return !relative.startsWith('assets/') || paths.has(relative) ||
     relative === assetReadme || relative === 'assets/catalog.js' || relative === 'assets/catalog.json';
+}
+
+export async function copyWebIconAliases(output) {
+  for (const [file, source] of webIconAliases) {
+    await copyFile(path.join(output, source), path.join(output, file));
+  }
 }
 
 export async function copyRuntimeAssets(publicRoot, output, catalog) {

@@ -6,7 +6,7 @@ import path from 'node:path';
 import { renderTabletShell } from './tablet-shell.mjs';
 import { bundle, root } from './bundle.mjs';
 import { readAssetCatalog, renderRuntimeAssetCatalog } from './assets/asset-distribution.mjs';
-import { runtimeAssetPaths, includeAsset } from './assets/runtime-assets.mjs';
+import { runtimeAssetPaths, includeAsset, webIconAliases } from './assets/runtime-assets.mjs';
 const publicRoot = path.join(root, 'public');
 const catalog = await readAssetCatalog(root);
 const assetPaths = runtimeAssetPaths(catalog);
@@ -42,7 +42,8 @@ const server = http.createServer(async (request, response) => {
     if (pathname.includes('\0')) throw new Error('Invalid path');
     // Development-only test/source routes; never copied into the client bundle.
     const allowedRoot = pathname.startsWith('/tests/') ? path.join(root,'tests') : pathname.startsWith('/src/') ? path.join(root,'src') : publicRoot;
-    const relative = allowedRoot === publicRoot ? (pathname === '/' ? 'index.html' : pathname) : pathname.split('/').slice(2).join('/');
+    const publicFile = pathname === '/' ? 'index.html' : webIconAliases.get(pathname.slice(1)) ?? pathname;
+    const relative = allowedRoot === publicRoot ? publicFile : pathname.split('/').slice(2).join('/');
     const target = await realpath(path.join(allowedRoot, relative));
     if (!target.startsWith(allowedRoot + path.sep)) { response.writeHead(403); response.end(); return; }
     if (allowedRoot === publicRoot && !includeAsset(path.relative(publicRoot, target).split(path.sep).join('/'), assetPaths)) {

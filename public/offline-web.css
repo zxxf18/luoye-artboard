@@ -17,6 +17,14 @@
   font: 15px/1.45 system-ui, sans-serif;
 }
 #offline-setup p { margin: 0; }
+#offline-setup[data-state="install"]::before {
+  content: "";
+  width: 48px;
+  height: 48px;
+  border-radius: 11px;
+  background: url("apple-touch-icon-152x152.png") center / cover no-repeat;
+}
+#offline-setup[data-state="install"] p { flex: 1 1 180px; }
 #offline-setup progress { width: 100%; height: 8px; accent-color: #285b49; }
 #offline-setup button {
   min-height: 40px;
@@ -29,16 +37,6 @@
   cursor: pointer;
 }
 #offline-setup[hidden], #offline-setup [hidden] { display: none; }
-
-html[data-offline-web] .playroom .swatch[aria-pressed="true"] {
-  outline: none;
-  box-shadow: 0 0 0 2px var(--theme-accent, #874b30);
-}
-
-html[data-offline-web] .playroom .swatch:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 2px var(--theme-surface, #fff8e7), 0 0 0 4px var(--theme-accent, #874b30);
-}
 
 /* Lock the document on a touchscreen. The app's internal scroll areas and
    the drawing surface keep their own scrolling and pointer behavior. */
@@ -72,6 +70,26 @@ html[data-offline-web] .playroom .swatch:focus-visible {
   }
 }
 
+/* A portrait tablet has space for two rows. Keep the last pair of pens
+   visible without having to discover the phone strip's horizontal scroll. */
+@media (orientation: portrait) and (min-width: 700px) and (max-width: 860px) and (any-pointer: coarse) {
+  html[data-offline-web] .playroom[data-mobile-panel="brushes"] .classic-left .brush-box:not([hidden]) {
+    flex-basis: auto !important;
+    height: auto !important;
+    max-height: none !important;
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    grid-template-rows: none !important;
+    grid-auto-rows: 70px !important;
+    grid-auto-flow: row !important;
+    gap: 6px !important;
+  }
+
+  html[data-offline-web] .playroom[data-mobile-panel="brushes"] .classic-left .brush-card {
+    width: auto !important;
+    min-width: 0 !important;
+  }
+}
+
 /* Keep the wide tablet workspace in CSS pixels so the paper grows without
    shrinking the entire interface, including its touch targets. */
 @media (orientation: landscape) and (min-width: 861px) and (min-height: 601px) and (any-pointer: coarse) {
@@ -83,7 +101,7 @@ html[data-offline-web] .playroom .swatch:focus-visible {
 
   html[data-offline-web] .playroom .app-header {
     height: var(--header);
-    padding: 3px 8px;
+    padding: 1px 8px;
     gap: 6px;
   }
 
@@ -94,12 +112,22 @@ html[data-offline-web] .playroom .swatch:focus-visible {
   html[data-offline-web] .playroom .header-actions button {
     height: 44px;
     min-width: 44px;
-    padding: 1px 4px;
+    padding: 0 2px;
   }
 
-  html[data-offline-web] .playroom .header-actions button .playful-icon {
-    width: 22px;
-    height: 22px;
+  html[data-offline-web] .playroom .header-actions button > span:not(.playful-icon) {
+    line-height: 1.15;
+  }
+
+  html[data-offline-web] .playroom .header-actions button .playful-icon,
+  html[data-offline-web] .playroom .header-actions button svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  html[data-offline-web] .playroom[data-pixel-pen]:not(.library-open) .classic-parameters {
+    overflow: hidden;
+    touch-action: none;
   }
 
   html[data-offline-web] .playroom .workspace {
@@ -134,27 +162,33 @@ html[data-offline-web] .playroom .swatch:focus-visible {
   }
 
   html[data-offline-web] .playroom .classic-left .brush-box {
+    /* Scroll the whole rail on shorter screens. A nested scrollbar used to
+       steal the width of the third character in labels such as 像素笔. */
+    flex: none;
+    overflow: visible;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 2px;
-    padding-inline: 1px;
+    padding: 2px 1px;
   }
 
   html[data-offline-web] .playroom .classic-left .brush-card {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto auto;
     justify-items: center;
-    gap: 2px;
-    min-height: 52px;
-    padding: 2px;
+    gap: 0;
+    min-height: clamp(44px, calc(10vh - 33px), 52px);
+    padding: 1px 0;
     border-radius: 10px;
   }
 
   html[data-offline-web] .playroom .brush-card > .playful-icon {
-    width: 24px;
-    height: 24px;
+    width: 22px;
+    height: 22px;
   }
 
   html[data-offline-web] .playroom .brush-card > span:not(.brush-sample) {
     font-size: 12px;
+    line-height: 16px;
     text-align: center;
   }
 
@@ -163,13 +197,14 @@ html[data-offline-web] .playroom .swatch:focus-visible {
   }
 
   html[data-offline-web] .playroom .classic-colors {
+    gap: 2px;
     padding: 1px 0;
     border-width: 1px;
     border-radius: 12px;
   }
 
   html[data-offline-web] .playroom .classic-colors h3 {
-    margin: 2px 0;
+    margin: 0;
     font-size: 12px;
   }
 
@@ -192,6 +227,14 @@ html[data-offline-web] .playroom .swatch:focus-visible {
 
   html[data-offline-web] .playroom #foreground-history:has(> span:only-child) {
     display: none;
+  }
+
+  html[data-offline-web] .playroom .left-actions {
+    gap: 4px;
+  }
+
+  html[data-offline-web] .playroom .left-actions button {
+    min-height: 44px;
   }
 
   html[data-offline-web] .playroom :is(.left-actions button, .classic-colors button, .subtool-box > .primary) {

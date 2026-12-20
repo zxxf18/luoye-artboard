@@ -269,8 +269,22 @@
 .playroom[data-pixel-pen] :is(.paint-texture-option, .primary-brush-options label:has(#paper-grain, #paper-grain-strength)) {
   display: none !important;
 }
-.playroom #pixel-pen-size {
-  min-width: 4ch;
+/* Pixel size, opacity and color always fit in one row on wide screens.
+   The panel must not pan sideways when dragging a slider on iPad. */
+.playroom[data-pixel-pen]:not(.library-open) .classic-parameters {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  overflow-x: hidden;
+  overscroll-behavior-x: none;
+  touch-action: pan-y;
+}
+.playroom .classic-parameters input[type="range"] {
+  touch-action: none;
+}
+.playroom #pixel-pen-size,
+.playroom[data-pixel-pen] #opacity-value {
+  /* The track must not move when 1 px becomes 96 px or 100% becomes 9%. */
+  flex: 0 0 3em;
+  font-variant-numeric: tabular-nums;
   text-align: end;
   white-space: nowrap;
 }
@@ -590,37 +604,6 @@
 .playroom .tool-dock .asset img { min-height: 24px; }
 .playroom .tool-dock .asset span { font-size: 12px; line-height: 1.2; }
 
-/* Keep the star out of both the thumbnail and a wrapped two-line title. */
-.playroom .asset-tile {
-  --star-size: clamp(32px, 3vw, 44px);
-  position: relative;
-  min-width: 0;
-  min-height: 0;
-}
-.playroom .asset-tile .asset { width: 100%; height: 100%; }
-.playroom .tool-dock .asset-tile .asset :is(img, span) {
-  align-self: flex-start;
-  max-width: calc(100% - var(--star-size));
-  width: 100%;
-}
-.playroom .asset-tile .asset-favorite {
-  position: absolute;
-  top: 2px;
-  right: 2px;
-  width: var(--star-size);
-  height: var(--star-size);
-  min-width: 0;
-  min-height: 0;
-  padding: 3px;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  box-shadow: none;
-}
-.playroom .asset-favorite .playful-icon { width: 100%; height: 100%; }
-.playroom .asset-favorite[aria-pressed=false] path { fill: none; stroke: currentColor; }
-.playroom .asset-favorite[aria-pressed=true] { background: var(--theme-selected, #ffdb97); }
-.playroom .asset-tile button:focus-visible { outline-offset: -3px; }
 .playroom .asset-empty {
   grid-column: 1 / -1;
   min-width: 0;
@@ -709,6 +692,22 @@
   .playroom .app-header .brand { height: 44px; }
   .playroom[data-theme] .brand > .brand-icon { width: 38px; height: 38px; }
   .playroom .header-actions { gap: 2px; }
+}
+/* Fit every command without a scroll strip on tablets. Leave room at both
+   ends for the rounded buttons even on Safari without safe flex alignment. */
+@media (min-width: 700px) and (any-pointer: coarse) {
+  .playroom .app-header .brand {
+    flex-basis: clamp(128px, 18vw, 220px);
+  }
+  .playroom .header-actions {
+    justify-content: flex-end;
+    padding: 0 3px;
+    overflow: visible;
+  }
+  .playroom[data-theme] .header-actions > button {
+    flex-shrink: 1;
+    min-width: 44px;
+  }
 }
 @media (max-width: 640px) {
   .playroom .app-header .brand { flex-basis: 36px; height: 36px; }
@@ -1221,11 +1220,6 @@
   user-select: none;
 }
 .playroom .paper-guide .playful-icon { flex: none; width: 30px; height: 30px; }
-.playroom #undo[data-recover],
-.playroom #save[data-warning] {
-  outline: 3px solid var(--theme-accent, var(--green));
-  outline-offset: -3px;
-}
 .playroom #save[data-warning] { position: relative; }
 .playroom #save[data-warning]::after {
   content: "!";

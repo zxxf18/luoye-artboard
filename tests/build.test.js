@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { build, buildIndex } from '../tools/build.mjs';
 import { addOfflineWebShell } from '../tools/offline-web.mjs';
+import { copyWebIconAliases } from '../tools/assets/runtime-assets.mjs';
 
 const index = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
 
@@ -29,24 +30,36 @@ test('client build removes the remote tracker and keeps local scripts', () => {
   assert.match(output, /<script src="app\.js\?v=1\.12\.0"><\/script>/);
 });
 
-test('both web entrances advertise correctly sized home screen icons', async () => {
+test('both web entrances advertise correctly sized home screen icons', async t => {
   const publicFile = name => readFile(new URL(`../public/${name}`, import.meta.url));
+  const output = await mkdtemp(path.join(tmpdir(), 'luoye-web-icons-'));
+  t.after(() => rm(output, { recursive: true, force: true }));
+  for (const src of ['apple-touch-icon.png', 'branding/apple-touch-icon-152.png', 'apple-touch-icon-167x167.png']) {
+    await cp(new URL(`../public/${src}`, import.meta.url), path.join(output, src));
+  }
+  await copyWebIconAliases(output);
+  const built = name => readFile(path.join(output, name));
+  assert.deepEqual(await built('apple-touch-icon-precomposed.png'), await publicFile('apple-touch-icon.png'));
   const online = buildIndex(index);
   const offline = addOfflineWebShell(buildIndex(index, { client: true }));
   for (const html of [online, offline]) {
-    assert.match(html, /rel="apple-touch-icon" sizes="152x152" href="branding\/apple-touch-icon-152\.png"/);
-    assert.match(html, /rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon\.png"/);
+    assert.match(html, /rel="apple-touch-icon" href="apple-touch-icon\.png"/);
+    assert.match(html, /rel="apple-touch-icon-precomposed" href="apple-touch-icon-precomposed\.png"/);
+    for (const size of ['152x152', '167x167', '180x180']) {
+      assert.ok(html.includes(`rel="apple-touch-icon" sizes="${size}" href="apple-touch-icon-${size}.png"`));
+    }
     assert.match(html, /rel="icon" type="image\/png" sizes="192x192" href="branding\/web-app-icon-192\.png"/);
-    assert.equal(html.match(/rel="apple-touch-icon"/g).length, 2);
   }
   const manifest = JSON.parse(await publicFile('manifest.webmanifest'));
   assert.match(offline, /rel="manifest" href="manifest\.webmanifest"/);
   for (const [src, size] of [
-    ['branding/apple-touch-icon-152.png', '152x152'],
+    ['apple-touch-icon-152x152.png', '152x152'],
+    ['apple-touch-icon-167x167.png', '167x167'],
+    ['apple-touch-icon-180x180.png', '180x180'],
     ['apple-touch-icon.png', '180x180'],
     ...manifest.icons.map(icon => [icon.src, icon.sizes]),
   ]) {
-    const png = await publicFile(src);
+    const png = await (src.startsWith('apple-touch-') ? built(src) : publicFile(src));
     assert.equal(png.toString('ascii', 12, 16), 'IHDR', src);
     assert.equal(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`, size, src);
   }

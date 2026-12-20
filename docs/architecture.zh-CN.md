@@ -14,7 +14,7 @@ src/platform/draft-autosave.js    处理延迟保存、笔画结束、重试和�
 src/platform/window-drafts.js     按窗口存储草稿并归档
 src/platform/recording-drafts.js  在同一事务内比对录像版本并写入
 src/ui/asset-library.js    图库和魔法袋，按分类记住页码并忽略已失效的异步选择
-src/ui/asset-lists.js      收藏与最近使用，按图库和魔法袋分别保存素材 ID
+src/ui/asset-lists.js      按图库和魔法袋分别保存最近使用的素材 ID
 src/ui/layer-panel.js      图层列表、操作按钮和焦点管理，关闭面板时释放预览
 src/ui/paper-guide.js      首笔引导和误点新画纸后的找回操作
 src/core/engine.js         PaintEngine：图层模型、合成与缓存、采样合并、序列化
@@ -35,7 +35,7 @@ UI 挂载模块                 classic-ui（编排）、classic-scratch（刮�
 
 编辑器入口把打开小动画和像素画的回调传给 `mountClassic`。首次点击工具时才挂载相应编辑器。图库打开时创建分类封面和当前页的卡片，隐藏时跳过窗口缩放引起的重排
 
-图库与魔法袋各保留最近成功使用的 24 个不同素材。浏览、点星收藏和取消加载不会写入最近使用。两个入口分别将收藏和最近使用的 ID 写入本机 localStorage，过滤清单中已移除的 ID。其他窗口的变更通过 storage 事件同步，写入失败时保留本次会话的列表
+图库与魔法袋各保留最近成功使用的 24 个不同素材。浏览和取消加载不会写入最近使用。两个入口在本机 localStorage 中各自更新 `recent` 字段，保留旧版写入的其他字段。读取时过滤清单中已移除的素材 ID，其他窗口的变更通过 storage 事件同步，读写失败时保留本次会话的列表
 
 ## 画面合成与选区
 

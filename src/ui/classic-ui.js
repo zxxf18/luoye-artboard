@@ -46,6 +46,12 @@ export function createPenSettings(el) {
 
 export function mountClassic({setTool,getColor,setColor,clearAnimations,features}){
   const el=id=>document.getElementById(id);document.body.classList.add('playroom');
+  // Safari can leave a ring on a slider or a dialog's return target after
+  // a tap. Keep focus in place and restore its indicator for keyboard users.
+  document.addEventListener('pointerdown', () => document.body.toggleAttribute('data-pointer-focus', true), true);
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Tab' || event.key.startsWith('Arrow')) document.body.removeAttribute('data-pointer-focus');
+  }, true);
   const workspace=document.querySelector('.workspace'),studio=document.querySelector('.studio');
   const left=document.createElement('aside');left.id='classic-left';left.className='classic-left';left.setAttribute('aria-label','画笔盒');workspace.prepend(left);const paletteApi=mountPalette({getColor,setColor});
   const heading=document.createElement('div');heading.className='canvas-topbar';const tabs=document.querySelector('.workspace-tabs');heading.append(tabs);const tip=document.createElement('span');tip.className='canvas-welcome';tip.textContent='每一笔，都是新发现';heading.append(tip);studio.prepend(heading);

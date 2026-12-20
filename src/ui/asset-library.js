@@ -1,5 +1,5 @@
 import { loadImage } from '../core/engine.js';
-import { createAssetLists } from './asset-lists.js';
+import { createRecentAssets } from './asset-lists.js';
 import { playfulIcon } from './playful-icons.js';
 
 const assetCategories = [
@@ -23,8 +23,6 @@ const collectionCoverIds = { 'road-signs': 'road-sign-v178-sign-crosswalk', role
 
 function libraryPageSize() {
   const width = document.querySelector('.studio')?.clientWidth || 600;
-  // The star uses its own column in each tile. Allow larger pictures as the
-  // touch target grows on a wide screen.
   const cardWidth = Math.max(110, Math.min(184, window.innerWidth * .09));
   return Math.max(3, Math.floor((width - 24) / cardWidth));
 }
@@ -73,7 +71,7 @@ function markLibraryChoice(buttons, key, value) {
   }
 }
 
-function createLibraryControls(turnPage, toggleShelf) {
+function createLibraryControls(turnPage, toggleRecent) {
   const pager = document.createElement('div');
   pager.id = 'library-pagination';
   const previous = libraryButton('上一页', 'undo', () => turnPage(-1));
@@ -84,25 +82,22 @@ function createLibraryControls(turnPage, toggleShelf) {
   next.setAttribute('aria-label', '下一页');
   const count = document.createElement('span');
   count.setAttribute('aria-live', 'polite');
-  const shelves = [['favorites', '我的收藏', 'favorite'], ['recent', '最近用过', 'recent']].map(([key, label, icon]) => {
-    const button = libraryButton(label, icon, () => toggleShelf(key));
-    button.dataset.shelf = key;
-    button.setAttribute('aria-label', label);
-    button.setAttribute('aria-controls', 'asset-grid');
-    button.title = label;
-    return button;
-  });
-  pager.append(previous, count, next, ...shelves);
+  const recent = libraryButton('最近用过', 'recent', toggleRecent);
+  recent.dataset.shelf = 'recent';
+  recent.setAttribute('aria-label', '最近用过');
+  recent.setAttribute('aria-controls', 'asset-grid');
+  recent.title = '最近用过';
+  pager.append(previous, count, next, recent);
   const instruction = document.createElement('div');
   instruction.id = 'library-instruction';
   document.querySelector('.classic-parameters').append(pager, instruction);
 
   let instructionCategory;
-  return function update(page, pages, total, category, shelf) {
+  return function update(page, pages, total, category, showingRecent) {
     previous.disabled = page === 0;
     next.disabled = page === pages - 1;
     count.textContent = `${page + 1} / ${pages} · ${total} 个`;
-    markLibraryChoice(shelves, 'shelf', shelf);
+    recent.setAttribute('aria-pressed', showingRecent);
     document.getElementById('asset-count').textContent = `${total} 个灵感`;
     if (instructionCategory === category) return;
     instructionCategory = category;
@@ -124,12 +119,12 @@ export function mountAssetLibrary({ catalog, engine, run, setTool, toast, storag
   let stampRequest = 0;
   let current, updateControls, resizeTimer;
 
-  function listsFor(category) {
+  function recentsFor(category) {
     const fairy = category === 'fairy';
     const surface = fairy ? 'fairy' : 'gallery';
     if (!lists.has(surface)) {
       const assets = catalog.filter(asset => asset.category !== 'texture' && (asset.category === 'fairy') === fairy);
-      lists.set(surface, createAssetLists(assets, surface, storage));
+      lists.set(surface, createRecentAssets(assets, surface, storage));
     }
     return lists.get(surface);
   }
@@ -167,68 +162,28 @@ export function mountAssetLibrary({ catalog, engine, run, setTool, toast, storag
       setTool(backdrop || asset.category === 'frame' ? 'pen' : 'move');
       toast(`${asset.name} ${backdrop ? '已换好，画里的小伙伴都还在' : '来到画里了'}`);
     }
-    const saved = listsFor(asset.category);
+    const saved = recentsFor(asset.category);
     saved.remember(asset.id);
     selectAsset(asset.id);
     // A picture can finish loading after the child has opened Recents.
     // Leave existing cards in place while they're being tapped.
-    if (current.shelf === 'recent' && saved === listsFor(current.category) && !current.items.includes(asset)) {
-      showShelf('recent', 0);
+    if (current.showingRecent && saved === recentsFor(current.category) && !current.items.includes(asset)) {
+      showRecent();
     }
   }
 
-  function syncStar(star, asset, saved) {
-    const active = saved.isFavorite(asset.id);
-    if (star.getAttribute('aria-pressed') === String(active)) return;
-    star.setAttribute('aria-pressed', active);
-    star.title = (active ? '取消收藏：' : '收藏：') + asset.name;
-  }
-
-  function syncLists(event) {
-    for (const saved of lists.values()) {
-      if (!saved.refresh(event.key) || saved !== listsFor(current.category)) continue;
-      if (current.shelf) {
-        const items = saved.items(current.shelf);
-        const changed = items.length !== current.items.length || items.some((asset, index) =>
-          current.shelf === 'recent' ? !current.items.includes(asset) : current.items[index] !== asset);
-        if (changed) {
-          render({ ...current, items });
-          continue;
-        }
-      }
-      // Update the visible stars even when the drawer is closed. Reopening
-      // the same page reuses these buttons and their decoded thumbnails.
-      const start = current.page * current.pageSize;
-      for (let i = 0; i < grid.children.length; i++) {
-        const star = grid.children[i].querySelector('.asset-favorite');
-        if (star) syncStar(star, current.items[start + i], saved);
-      }
+  function syncRecent(event) {
+    if (!current?.showingRecent) return;
+    const saved = recentsFor(current.category);
+    if (!saved.affectedBy(event.key)) return;
+    const items = saved.items();
+    // A changed order alone should not move the card under a child's finger.
+    if (items.length !== current.items.length || items.some(asset => !current.items.includes(asset))) {
+      render({ ...current, items });
     }
   }
 
-  function favoriteButton(asset, index) {
-    const saved = listsFor(asset.category);
-    const star = document.createElement('button');
-    star.className = 'asset-favorite';
-    star.innerHTML = playfulIcon('favorite');
-    star.setAttribute('aria-label', '收藏：' + asset.name);
-    star.onclick = () => {
-      saved.setFavorite(asset.id, star.getAttribute('aria-pressed') !== 'true');
-      if (current.shelf !== 'favorites') return syncStar(star, asset, saved);
-      const focus = document.activeElement === star;
-      showShelf('favorites', current.page);
-      if (focus) {
-        const neighbor = grid.children[Math.min(index, grid.children.length - 1)];
-        (neighbor.querySelector('.asset-favorite') || neighbor).focus({ preventScroll: true });
-      }
-    };
-    syncStar(star, asset, saved);
-    return star;
-  }
-
-  function assetCard(asset, index) {
-    const tile = document.createElement('div');
-    tile.className = 'asset-tile';
+  function assetCard(asset) {
     const button = document.createElement('button');
     button.className = 'asset';
     button.title = asset.name;
@@ -239,9 +194,7 @@ export function mountAssetLibrary({ catalog, engine, run, setTool, toast, storag
     label.textContent = asset.name;
     button.append(assetThumbnail(asset), label);
     button.onclick = () => run(() => addAsset(asset));
-    // Keep the star and the drawing action as independent keyboard targets.
-    tile.append(button, favoriteButton(asset, index));
-    return tile;
+    return button;
   }
 
   function fairyButton([mode, label, picture]) {
@@ -273,19 +226,19 @@ export function mountAssetLibrary({ catalog, engine, run, setTool, toast, storag
   }
 
   function turnPage(delta) {
-    if (current.shelf) return render({ ...current, page: current.page + delta });
+    if (current.showingRecent) return render({ ...current, page: current.page + delta });
     show(current.category, current.collection, current.page + delta);
   }
 
-  function toggleShelf(shelf) {
-    if (shelf === current.shelf) show(current.category);
-    else showShelf(shelf, 0);
+  function toggleRecent() {
+    if (current.showingRecent) show(current.category);
+    else showRecent();
   }
 
-  function showShelf(shelf, page) {
+  function showRecent() {
     // A snapshot keeps recent cards in place while the child taps or pages.
-    const items = listsFor(current.category).items(shelf);
-    render({ ...current, items, page, shelf });
+    const items = recentsFor(current.category).items();
+    render({ ...current, items, page: 0, showingRecent: true });
   }
 
   function show(category, collection, page) {
@@ -309,23 +262,22 @@ export function mountAssetLibrary({ catalog, engine, run, setTool, toast, storag
     if (!fairy) galleryCategory = category;
   }
 
-  function render({ category, mode, collection, page, pageSize, items, shelf }) {
+  function render({ category, mode, collection, page, pageSize, items, showingRecent = false }) {
     const fairy = category === 'fairy';
     const pages = Math.max(1, Math.ceil(items.length / pageSize));
     page = Math.max(0, Math.min(page, pages - 1));
-    markLibraryChoice(categories.children, 'category', shelf ? null : category);
-    markLibraryChoice(groups.children, fairy ? 'fairyMode' : 'collection', shelf ? null : fairy ? mode : collection);
+    markLibraryChoice(categories.children, 'category', showingRecent ? null : category);
+    markLibraryChoice(groups.children, fairy ? 'fairyMode' : 'collection', showingRecent ? null : fairy ? mode : collection);
     if (current?.items === items && current.page === page && current.pageSize === pageSize) return;
-    if (current?.mode !== mode || current?.shelf !== shelf) stampRequest++;
-    current = { category, mode, collection, page, pageSize, items, shelf };
+    if (current?.mode !== mode || current?.showingRecent !== showingRecent) stampRequest++;
+    current = { category, mode, collection, page, pageSize, items, showingRecent };
 
     // The mobile shelf moves these nodes as soon as the opening event returns.
-    updateControls ??= createLibraryControls(turnPage, toggleShelf);
-    updateControls(page, pages, items.length, shelf && !fairy ? 'gallery' : category, shelf);
+    updateControls ??= createLibraryControls(turnPage, toggleRecent);
+    updateControls(page, pages, items.length, showingRecent && !fairy ? 'gallery' : category, showingRecent);
     grid.style.setProperty('--shelf-columns', pageSize);
-    if (shelf && !items.length) {
-      const hint = shelf === 'favorites' ? '点亮图案上的星星就能收藏，去挑一挑' : '用过的图案会出现在这里，去挑一挑';
-      const back = libraryButton(hint, shelf === 'favorites' ? 'favorite' : 'recent', () => show(category));
+    if (showingRecent && !items.length) {
+      const back = libraryButton('用过的图案会出现在这里，去挑一挑', 'recent', () => show(category));
       back.className = 'asset-empty';
       grid.replaceChildren(back);
       return;
@@ -339,7 +291,7 @@ export function mountAssetLibrary({ catalog, engine, run, setTool, toast, storag
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
       if (!document.body.classList.contains('library-open')) return;
-      if (!current.shelf) return show(current.category);
+      if (!current.showingRecent) return show(current.category);
       const pageSize = libraryPageSize();
       render({ ...current, pageSize, page: restoredPage(current, pageSize, selectedAssetId) });
     }, 100);
@@ -351,7 +303,7 @@ export function mountAssetLibrary({ catalog, engine, run, setTool, toast, storag
     categories.append(button);
   }
   window.addEventListener('resize', queueResize);
-  window.addEventListener('storage', syncLists);
+  window.addEventListener('storage', syncRecent);
   document.addEventListener('uisizechange', queueResize);
   document.addEventListener('toolchange', () => {
     if (document.getElementById('painting').dataset.tool !== 'stamp') stampRequest++;

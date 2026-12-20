@@ -35,7 +35,6 @@ export function mountPaperGuide({ painting, undo, backup, load, restore, reset }
     undo.querySelector('[data-i18n-compact]').textContent = recover ? '找回' : label;
     undo.title = label;
     undo.setAttribute('aria-label', label);
-    undo.toggleAttribute('data-recover', recover);
   }
 
   function edited() {

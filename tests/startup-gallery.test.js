@@ -26,8 +26,6 @@ function mountShelf(t, storage) {
       dataset: {}, children: [], style: { setProperty() {} },
       setAttribute(key, value) { attributes.set(key, String(value)); },
       getAttribute(key) { return attributes.get(key); },
-      focus() { document.activeElement = this; },
-      querySelector(selector) { return this.children.find(node => '.' + node.className === selector); },
       append(...nodes) { this.children.push(...nodes); },
       replaceChildren(...nodes) { this.children = nodes; },
       set src(source) { sources.push({ source, loading: this.loading, decoding: this.decoding }); },
@@ -37,7 +35,7 @@ function mountShelf(t, storage) {
   const grid = element(), groups = element(), categories = element(), controls = element();
   grid.querySelectorAll = selector => {
     assert.equal(selector, '[data-asset-id]');
-    return grid.children.map(node => node.querySelector('.asset')).filter(Boolean);
+    return grid.children.filter(node => node.dataset.assetId);
   };
   const studio = { clientWidth: 354 };
   const nodes = {
@@ -85,8 +83,7 @@ function mountShelf(t, storage) {
     },
     close() { classes.delete('library-open'); },
     pager() { return controls.children.find(node => node.id === 'library-pagination').children; },
-    card(i) { return grid.children[i].querySelector('.asset'); },
-    star(i) { return grid.children[i].querySelector('.asset-favorite'); },
+    card(i) { return grid.children[i]; },
     filter(name) { return this.pager().find(button => button.dataset.shelf === name); },
     visibleIds() { return grid.querySelectorAll('[data-asset-id]').map(node => node.dataset.assetId); },
   };
@@ -122,35 +119,53 @@ test('startup and hidden resizes bind no gallery images, then the gallery opens 
   assert.equal(previous.disabled, true);
 });
 
-test('stars work independently of drawing and favorites span gallery categories without losing the page', async t => {
+test('the gallery and magic bag have one action per picture and only a recent filter', t => {
+  const shelf = mountShelf(t);
+  const checkCards = () => {
+    assert.ok(shelf.grid.children.length);
+    assert.deepEqual(shelf.pager().map(node => node.dataset.shelf).filter(Boolean), ['recent']);
+    for (const card of shelf.grid.children) {
+      assert.equal(card.className, 'asset');
+      assert.ok(card.dataset.assetId);
+      assert.equal(card.children.length, 2, 'only a preview and title belong on the card');
+    }
+  };
+  shelf.open();
+  for (const button of shelf.categories.children) {
+    button.click();
+    checkCards();
+  }
+  shelf.open('openfairy');
+  for (const button of shelf.groups.children) {
+    button.click();
+    checkCards();
+  }
+});
+
+test('recent pictures span gallery categories without losing the previous page', async t => {
   const shelf = mountShelf(t);
   shelf.open();
-  const favorites = shelf.filter('favorites');
-  favorites.click();
-  assert.equal(favorites.getAttribute('aria-pressed'), 'true');
+  const recent = shelf.filter('recent');
+  recent.click();
+  assert.equal(recent.getAttribute('aria-pressed'), 'true');
   assert.equal(shelf.grid.children[0].className, 'asset-empty');
   shelf.grid.children[0].click();
   shelf.groups.children.find(button => button.dataset.collection === 'bg-space').click();
   shelf.pager()[2].click();
   const page = shelf.visibleIds();
-  const star = shelf.star(1);
-  star.click();
-  assert.equal(star.getAttribute('aria-pressed'), 'true');
-  assert.equal(shelf.card(1).getAttribute('aria-pressed'), 'false');
-  assert.equal(shelf.engine.added, undefined);
+  await shelf.card(1).click();
   shelf.categories.children[1].click();
   const sticker = shelf.visibleIds()[0];
-  shelf.star(0).click();
+  await shelf.card(0).click();
   shelf.categories.children[0].click();
-  favorites.click();
+  recent.click();
   assert.deepEqual(shelf.visibleIds(), [sticker, page[1]]);
   await shelf.card(0).click();
   assert.equal(shelf.engine.tool, 'move');
   await shelf.card(1).click();
   assert.equal(shelf.engine.tool, 'pen');
-  favorites.click();
+  recent.click();
   assert.deepEqual(shelf.visibleIds(), page);
-  assert.equal(shelf.star(1).getAttribute('aria-pressed'), 'true');
   assert.equal(shelf.card(1).getAttribute('aria-pressed'), 'true');
 });
 
@@ -159,35 +174,13 @@ test('opening the gallery restores only available gallery IDs and does not recor
   const stamp = catalog.find(asset => asset.category === 'fairy');
   const writes = [];
   const shelf = mountShelf(t, {
-    getItem: () => JSON.stringify({ favorites: [saved.id, saved.id, stamp.id, 'retired'], recent: [stamp.id] }),
+    getItem: () => JSON.stringify({ favorites: [backgrounds[1].id], recent: [saved.id, saved.id, stamp.id, 'retired'] }),
     setItem: (key, value) => writes.push({ key, value }),
   });
   shelf.open();
-  assert.equal(shelf.star(0).getAttribute('aria-pressed'), 'true');
-  shelf.filter('favorites').click();
-  assert.deepEqual(shelf.visibleIds(), [saved.id]);
   shelf.filter('recent').click();
-  assert.deepEqual(shelf.visibleIds(), []);
+  assert.deepEqual(shelf.visibleIds(), [saved.id]);
   assert.equal(writes.length, 0);
-});
-
-test('removing the last favorite on a page clamps paging and restores keyboard focus', t => {
-  const shelf = mountShelf(t);
-  shelf.open();
-  for (let i = 0; i < 3; i++) shelf.star(i).click();
-  shelf.pager()[2].click();
-  shelf.star(0).click();
-  shelf.filter('favorites').click();
-  shelf.pager()[2].click();
-  assert.deepEqual(shelf.visibleIds(), [backgrounds[0].id]);
-  shelf.star(0).focus();
-  shelf.star(0).click();
-  assert.equal(shelf.visibleIds().length, 3);
-  assert.equal(document.activeElement, shelf.star(0));
-  assert.ok(shelf.pager()[0].disabled && shelf.pager()[2].disabled);
-  for (let i = 0; i < 3; i++) shelf.star(0).click();
-  assert.equal(document.activeElement, shelf.grid.children[0]);
-  assert.equal(shelf.grid.children[0].className, 'asset-empty');
 });
 
 test('recent cards stay still while choosing, resize around selection and exclude failures', async t => {
@@ -195,7 +188,6 @@ test('recent cards stay still while choosing, resize around selection and exclud
   shelf.studio.clientWidth = 684;
   shelf.open();
   const recent = shelf.filter('recent');
-  shelf.star(5).click();
   const add = shelf.engine.addAsset;
   shelf.engine.addAsset = () => { throw new Error('No image'); };
   await assert.rejects(shelf.card(5).click(), /No image/);
@@ -241,61 +233,64 @@ test('opening recents during a pending gallery insert picks up the completed ite
   assert.equal(shelf.card(0), card, 'an existing card should not move or reload');
 });
 
-test('a different drawing window can change a mounted star without reloading pictures', t => {
+test('another window can change recent pictures without reloading gallery thumbnails', t => {
   let value;
   const key = 'luoye-asset-lists-v1-gallery';
   const shelf = mountShelf(t, { getItem: () => value, setItem: (_, data) => { value = data; } });
   shelf.open();
-  const star = shelf.star(0), count = shelf.sources.length;
+  const first = shelf.card(0), count = shelf.sources.length;
   shelf.close();
-  value = JSON.stringify({ favorites: [backgrounds[0].id] });
+  value = JSON.stringify({ recent: backgrounds.slice(0, 4).map(asset => asset.id) });
   window.dispatchEvent(Object.assign(new Event('storage'), { key }));
   shelf.open();
-  assert.equal(shelf.star(0), star);
-  assert.equal(star.getAttribute('aria-pressed'), 'true');
+  assert.equal(shelf.card(0), first);
   assert.equal(shelf.sources.length, count);
-  shelf.filter('favorites').click();
-  assert.deepEqual(shelf.visibleIds(), [backgrounds[0].id]);
+  shelf.filter('recent').click();
+  shelf.pager()[2].click();
+  assert.deepEqual(shelf.visibleIds(), [backgrounds[3].id]);
+  value = JSON.stringify({ recent: [backgrounds[1].id] });
+  window.dispatchEvent(Object.assign(new Event('storage'), { key }));
+  assert.deepEqual(shelf.visibleIds(), [backgrounds[1].id]);
+  assert.ok(shelf.pager()[0].disabled && shelf.pager()[2].disabled);
   value = null;
   window.dispatchEvent(Object.assign(new Event('storage'), { key: null }));
   assert.deepEqual(shelf.visibleIds(), []);
 });
 
-test('storage events cannot discard stars held in memory after a quota failure', t => {
+test('storage events cannot discard recent pictures held in memory after a quota failure', async t => {
   const shelf = mountShelf(t, { getItem: () => '{}', setItem: () => { throw new Error('quota'); } });
   shelf.open();
-  shelf.star(1).click();
+  await shelf.card(1).click();
+  shelf.filter('recent').click();
   window.dispatchEvent(Object.assign(new Event('storage'), { key: null }));
-  assert.equal(shelf.star(1).getAttribute('aria-pressed'), 'true');
-  shelf.filter('favorites').click();
   assert.deepEqual(shelf.visibleIds(), [backgrounds[1].id]);
 });
 
-test('magic bag favorites span modes, and superseded loads never enter recents', async t => {
+test('magic bag recents span modes and exclude superseded loads', async t => {
   const shelf = mountShelf(t);
   shelf.open('openfairy');
-  const favorites = shelf.filter('favorites'), recent = shelf.filter('recent');
+  const recent = shelf.filter('recent');
   const single = shelf.visibleIds()[0];
-  shelf.star(0).click();
   shelf.groups.children[2].click();
   const dynamic = shelf.visibleIds()[0];
-  shelf.star(0).click();
   const loading = shelf.card(0).click();
   recent.click();
   await loading;
   assert.equal(shelf.engine.stamp, undefined);
-  favorites.click();
+  assert.deepEqual(shelf.visibleIds(), []);
+  recent.click();
+  shelf.groups.children[0].click();
+  await shelf.card(0).click();
+  shelf.groups.children[2].click();
+  await shelf.card(0).click();
+  recent.click();
   assert.deepEqual(shelf.visibleIds(), [dynamic, single]);
   await shelf.card(1).click();
   assert.equal(shelf.engine.stamp.mode, 'single');
   assert.equal(shelf.body.dataset.fairyMode, 'single');
   recent.click();
-  assert.deepEqual(shelf.visibleIds(), [single]);
-  recent.click();
   assert.equal(shelf.groups.children[0].getAttribute('aria-pressed'), 'true');
   shelf.open();
-  favorites.click();
-  assert.deepEqual(shelf.visibleIds(), []);
   recent.click();
   assert.deepEqual(shelf.visibleIds(), []);
 });

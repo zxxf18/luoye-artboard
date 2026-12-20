@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { bundle, root } from './bundle.mjs';
 import { canvasAssets } from './canvas-assets.mjs';
 import { renderTabletShell } from './tablet-shell.mjs';
-import { copyRuntimeAssets } from './assets/runtime-assets.mjs';
+import { copyRuntimeAssets, copyWebIconAliases } from './assets/runtime-assets.mjs';
 import { readAssetCatalog, renderRuntimeAssetCatalog } from './assets/asset-distribution.mjs';
 import { addOfflineWebShell, finalizeOfflineWeb, offlineWebFiles } from './offline-web.mjs';
 import { Script } from 'node:vm';
@@ -58,6 +58,7 @@ export async function build({ client = false, distribution = 'community', showPr
       if (offlineWeb && /^(?:tablet(?:-shell\.(?:js|css)|\.html)|branding\/.+\.(?:ico|icns))$/.test(relative)) return false;
       return true;
     } });
+    await copyWebIconAliases(output);
     await writeFile(path.join(output,'assets/catalog.json'),JSON.stringify(catalog,null,2)+'\n');
     await writeFile(path.join(output,'assets/catalog.js'),renderRuntimeAssetCatalog(catalog));
     const indexPath = path.join(output, 'index.html');
