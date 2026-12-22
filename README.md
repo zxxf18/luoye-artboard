@@ -2,7 +2,7 @@
   <img src="public/branding/app-icon-windows.png" alt="落叶画板 App 图标" width="128" height="128">
 </p>
 
-<h1 align="center">落叶画板 · Fallen Leaf Studio</h1>
+<h1 align="center">落叶画板 · luoye artboard</h1>
 
 <p align="center"><strong>小小画室，装下大大的想象。</strong></p>
 

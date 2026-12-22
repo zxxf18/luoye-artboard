@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="public/branding/app-icon-windows.png" alt="Fallen Leaf Studio app icon" width="128" height="128">
+  <img src="public/branding/app-icon-windows.png" alt="luoye artboard app icon" width="128" height="128">
 </p>
 
-<h1 align="center">Fallen Leaf Studio · 落叶画板</h1>
+<h1 align="center">luoye artboard · 落叶画板</h1>
 
 <p align="center"><strong>A little painting studio for big imaginations.</strong></p>
 
@@ -16,13 +16,13 @@
   <a href="#build-from-source">Build</a>
 </p>
 
-## About Fallen Leaf Studio
+## About luoye artboard
 
 - **Start with a blank page or a landscape.** Choose a background, add characters, and make the scene your own
 - **Explore at your own pace.** Illustrated tools, brush previews, and a warm color palette help children find their way around
 - **Keep creating offline.** Artwork, drafts, the art library, and music stay on your device
 
-![Fallen Leaf Studio desktop app with a mountain lake background and painting tools](docs/images/interface.png)
+![luoye artboard desktop app with a mountain lake background and painting tools](docs/images/interface.png)
 
 ## Features
 
@@ -49,7 +49,7 @@ From a blank page to a finished little scene, the brushes, gallery, drawing help
 ## Getting started
 
 1. Open [Releases](https://github.com/zxxf18/luoye-artboard/releases) and choose the package for your system
-2. Launch Fallen Leaf Studio and start with a blank page, or choose **Gallery → Colored backgrounds** to set a scene
+2. Launch luoye artboard and start with a blank page, or choose **Gallery → Colored backgrounds** to set a scene
 3. Pick a brush or open the magic bag. Save your project to keep editing, or export an image to share
 
 If you tap **New** by accident, tap **Back** before you start drawing. Once you edit the new page, look for the previous picture in **Albums**. You can also undo a move to Trash directly in the album
