@@ -4,6 +4,7 @@ import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { build, buildIndex } from '../tools/build.mjs';
+import { version } from '../tools/release-paths.mjs';
 import { addOfflineWebShell } from '../tools/offline-web.mjs';
 import { copyWebIconAliases } from '../tools/assets/runtime-assets.mjs';
 
@@ -27,7 +28,7 @@ test('client build removes the remote tracker and keeps local scripts', () => {
   const output = buildIndex(index, { client: true });
   assert.doesNotMatch(output, /https:\/\/yebuluo\.com\.cn/);
   assert.match(output, /<script src="android-bridge\.js"><\/script>/);
-  assert.match(output, /<script src="app\.js\?v=1\.12\.0"><\/script>/);
+  assert.ok(output.includes('<script src="app.js?v=' + version + '"></script>'));
 });
 
 test('both web entrances advertise correctly sized home screen icons', async t => {
