@@ -52,6 +52,8 @@ From a blank page to a finished little scene, the brushes, gallery, drawing help
 2. Launch luoye artboard and start with a blank page, or choose **Gallery → Colored backgrounds** to set a scene
 3. Pick a brush or open the magic bag. Save your project to keep editing, or export an image to share
 
+The first time you open luoye artboard, the little artist in the bear-ear hat points out the controls. Follow along, tap **Skip**, or start drawing right away. The tour only appears once on this device
+
 If you tap **New** by accident, tap **Back** before you start drawing. Once you edit the new page, look for the previous picture in **Albums**. You can also undo a move to Trash directly in the album
 
 The interface supports Simplified Chinese, English, Japanese, German, Korean, and French. It follows the system or browser by default, and you can switch with **Language** in the toolbar. See the [build guide](docs/build.md) to run the editor from source

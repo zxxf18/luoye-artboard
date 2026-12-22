@@ -1232,3 +1232,93 @@
   background: #a13420;
   font: bold 16px/20px sans-serif;
 }
+
+/* The first-visit mascot and its spotlight are never part of the drawing. */
+.playroom .first-visit {
+  position: fixed;
+  inset: 0;
+  z-index: 98;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  font-size: calc(16px * var(--tablet-dialog-zoom, 1));
+}
+.first-visit > * { position: absolute; }
+.first-visit .visit-spot {
+  border-radius: 17px;
+  border: 3px solid #e99330;
+  box-shadow: 0 0 0 3px #fff9da, 0 0 15px 6px #ffc65699, 0 0 0 200vmax #34231329;
+}
+.first-visit .visit-spot.on-paper { border-radius: 50%; border-style: dashed; }
+.first-visit .visit-child {
+  height: min(11em, 28vw, 29vh);
+  width: auto;
+  filter: drop-shadow(0 3px 1px #fffbe5) drop-shadow(0 6px 6px #533b2226);
+}
+.playroom .first-visit .visit-card {
+  width: min(17.5em, 100vw - 16px);
+  padding: .8em .95em;
+  border: 2px solid #d59b54;
+  border-radius: 1.4em;
+  background: #fffcf2;
+  color: #473021;
+  box-shadow: 0 4px 0 #e7bd7a, 0 10px 24px #39250833;
+  pointer-events: auto;
+}
+.first-visit .visit-card::before {
+  content: "";
+  position: absolute;
+  top: 38%;
+  width: .9em;
+  height: .9em;
+  border: solid #d59b54;
+  border-width: 0 0 2px 2px;
+  background: inherit;
+  transform: rotate(45deg);
+  left: -.55em;
+}
+.first-visit[data-side="left"] .visit-card::before {
+  left: auto;
+  right: -.55em;
+  transform: rotate(225deg);
+}
+.first-visit[data-side="stack"] .visit-card::before { display: none; }
+.first-visit .visit-count {
+  color: #875521;
+  font-size: .82em;
+  font-weight: 750;
+  letter-spacing: .08em;
+}
+.playroom .first-visit #visit-tip {
+  margin: .22em 0 .68em;
+  font-size: 1.12em;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.first-visit .visit-actions { display: flex; align-items: center; gap: .45em; }
+.playroom .first-visit .visit-actions button {
+  min-height: 2.85em;
+  padding: .4em .65em;
+  font-size: .94em;
+  border-radius: 1.5em;
+  font-weight: 700;
+  white-space: normal;
+  line-height: 1.2;
+}
+#first-visit .visit-skip { color: #735135; background: transparent; border-color: transparent; box-shadow: none; }
+#first-visit .visit-next {
+  flex: 1;
+  background: #336747;
+  border-color: #265238;
+  color: #fff;
+  box-shadow: 0 2px 0 #214f38;
+}
+#first-visit .visit-next:hover { background: #27563a; }
+#first-visit .visit-skip:hover { background: #faebcd; }
+.playroom .first-visit .visit-actions button:focus-visible { outline: 3px solid #be711c; outline-offset: 2px; }
+@media (max-width: 540px), (max-height: 380px) {
+  .playroom .first-visit { font-size: 14px; }
+  .playroom .first-visit .visit-card { padding: .55em .75em; width: min(19em, 100vw - 16px); }
+  .playroom .first-visit .visit-actions button { min-height: 44px; }
+}

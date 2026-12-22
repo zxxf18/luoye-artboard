@@ -4,16 +4,9 @@ import { mountPaperGuide } from '../src/ui/paper-guide.js';
 
 function setup(t, overrides = {}) {
   const prior = globalThis.document;
-  const local = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
   t.after(() => {
     if (prior === undefined) delete globalThis.document;
     else globalThis.document = prior;
-    if (local) Object.defineProperty(globalThis, 'localStorage', local);
-    else delete globalThis.localStorage;
-  });
-  const seen = new Map();
-  Object.defineProperty(globalThis, 'localStorage', {
-    configurable: true, value: { getItem: key => seen.get(key), setItem: (key, value) => seen.set(key, value) },
   });
   const hint = { setAttribute() {} }, label = {};
   globalThis.document = Object.assign(new EventTarget(), { createElement: () => hint });
@@ -37,16 +30,19 @@ function setup(t, overrides = {}) {
     restore: async project => { state.restored.push(project); guide.edited(); },
     ...overrides,
   });
-  return { guide, state, hint, label, undo, painting, seen };
+  return { guide, state, hint, label, undo, painting };
 }
 
-test('the first stroke dismisses the hint and marks it seen without cancelling input', t => {
-  const { hint, painting, seen } = setup(t);
+test('only recovery shows a paper hint and it never consumes a stroke', async t => {
+  const { hint, painting, guide } = setup(t);
+  assert.equal(hint.hidden, true);
+  guide.edited();
+  await guide.newPaper();
   assert.equal(hint.hidden, false);
-  assert.match(hint.innerHTML, /选个颜色/);
+  assert.match(hint.innerHTML, /找回/);
   assert.ok(painting.dispatchEvent(new Event('pointerdown', { cancelable: true })));
   assert.equal(hint.hidden, true);
-  assert.equal(seen.size, 1);
+  assert.equal(guide.canRecover, true);
 });
 
 test('a new empty canvas is not backed up, and two New taps recover the same drawing', async t => {

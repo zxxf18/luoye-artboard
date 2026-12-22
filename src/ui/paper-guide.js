@@ -8,9 +8,7 @@ export function mountPaperGuide({ painting, undo, backup, load, restore, reset }
   hint.id = 'paper-guide';
   hint.setAttribute('role', 'status');
   painting.parentElement.append(hint);
-  const seenKey = 'luoye-first-stroke';
-  let blank = true, previousId, started = false;
-  try { started = localStorage.getItem(seenKey) === '1'; } catch {}
+  let blank = true, previousId;
 
   function show(icon, message) {
     hint.innerHTML = playfulIcon(icon) + '<span>' + message + '</span>';
@@ -21,13 +19,6 @@ export function mountPaperGuide({ painting, undo, backup, load, restore, reset }
   function hide() {
     hint.hidden = true;
     painting.removeAttribute('aria-describedby');
-  }
-
-  function firstStroke() {
-    hide();
-    if (started) return;
-    started = true;
-    try { localStorage.setItem(seenKey, '1'); } catch {}
   }
 
   function labelUndo(recover) {
@@ -71,9 +62,8 @@ export function mountPaperGuide({ painting, undo, backup, load, restore, reset }
     painting.focus({ preventScroll: true });
   }
 
-  if (!started) show('pencil', '选个颜色，在白纸上画一画');
-  else hide();
-  painting.addEventListener('pointerdown', firstStroke);
+  hide();
+  painting.addEventListener('pointerdown', hide);
   document.addEventListener('toolchange', () => {
     if (painting.dataset.tool !== 'pen') hide();
   });

@@ -96,7 +96,7 @@ test('offline launch and versioned assets use the installed scope cache', async 
     request: { url: `${scope}?launch=home`, method: 'GET', mode: 'navigate' },
   });
   const stylesheet = await app.dispatch('fetch', {
-    request: new Request(`${scope}styles.css?v=1.12.1`),
+    request: new Request(`${scope}styles.css?v=1.13.0`),
   });
   assert.equal(await navigated.text(), 'first:index.html');
   assert.equal(await stylesheet.text(), 'first:styles.css');

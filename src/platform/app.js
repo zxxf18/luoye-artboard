@@ -4,6 +4,7 @@ import { makeCanvas, loadImage } from '../core/engine.js';
 import { projectFromFile } from '../core/storage-format.js';
 import { DrawingEngine } from '../core/drawing.js';
 import { mountPaperGuide } from '../ui/paper-guide.js';
+import { claimFirstVisit, showFirstVisit } from '../ui/first-visit.js';
 import { mountLayerPanel } from '../ui/layer-panel.js';
 import { mountGallery } from '../ui/gallery-ui.js';
 import { mountAssetLibrary } from '../ui/asset-library.js';
@@ -35,6 +36,8 @@ import { mountDrawingInput } from './drawing-input.js';
 const $ = id => document.getElementById(id);
 const catalog = window.LUOYE_ASSETS || [];
 const offlineWeb = document.documentElement.dataset.offlineWeb === 'true';
+const firstVisit = claimFirstVisit();
+let offeredDraft = false;
 let closeSnapshot = null;
 let engine, assist, zoom = 1, busy = false, ready = false, theme;
 const DEFAULT_TITLE = '我的奇妙世界';
@@ -440,6 +443,7 @@ document.body.classList.remove('app-loading');
 async function recoverOfflineDraft() {
   const drafts = await readDraftsForRecovery();
   if (!drafts.length) return;
+  offeredDraft = true;
   const dialog = $('recover-dialog');
   const choice = await new Promise(resolve => {
     dialog.addEventListener('close', () => resolve(dialog.returnValue), { once: true });
@@ -497,6 +501,7 @@ function markEditorReady() {
     fairyFrames: catalog.reduce((count, asset) => count + (asset.fairyGroups?.reduce(
       (frames, group) => frames + group.frames.length, 0) || 0), 0),
   });
+  if (firstVisit && !offeredDraft) showFirstVisit();
 }
 
 const macMenu = window.webkit?.messageHandlers?.menuState;
