@@ -48,7 +48,7 @@
 
 ## 开始画画
 
-1. 桌面端、Android 或 iPhone/iPad 打开[发布页面](https://github.com/zxxf18/luoye-artboard/releases)选择安装包；Web 端直接访问 [board.yebuluo.com.cn](https://board.yebuluo.com.cn)
+1. 在[发布页面](https://github.com/zxxf18/luoye-artboard/releases)下载 Android、Windows 或 macOS 安装包，也可以直接访问 [board.yebuluo.com.cn](https://board.yebuluo.com.cn) 开始画画
 2. 启动落叶画板，从白纸开始，或通过 **图库 → 彩色背景** 选一片风景
 3. 拿起画笔或打开魔法袋。保存工程方便继续编辑，导出图片方便分享
 

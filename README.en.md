@@ -48,7 +48,7 @@ From a blank page to a finished little scene, the brushes, gallery, drawing help
 
 ## Getting started
 
-1. Open [Releases](https://github.com/zxxf18/luoye-artboard/releases) and choose the package for your system
+1. Download the Android, Windows or macOS package from [Releases](https://github.com/zxxf18/luoye-artboard/releases)
 2. Launch luoye artboard and start with a blank page, or choose **Gallery → Colored backgrounds** to set a scene
 3. Pick a brush or open the magic bag. Save your project to keep editing, or export an image to share
 
