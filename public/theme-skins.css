@@ -61,7 +61,8 @@
 }
 
 .playroom[data-theme="autumn"] {
-  --skin-scene: url("branding/scenes/autumn.svg");
+  /* The transparent cub and the landscape share a 288:64 aspect ratio. */
+  --skin-scene: url("branding/scenes/autumn-cub.png"), url("branding/scenes/autumn.svg");
 }
 
 .playroom[data-theme="winter"] {
@@ -141,7 +142,10 @@
     align-self: stretch;
     margin-right: -5px;
     pointer-events: none;
-    background: var(--skin-scene) center / contain no-repeat;
+    background-image: var(--skin-scene);
+    background-position: center;
+    background-size: contain;
+    background-repeat: no-repeat;
   }
 }
 

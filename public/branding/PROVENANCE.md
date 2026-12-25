@@ -30,7 +30,9 @@ app-icon.png 是原样复制的成品。AppIcon.icns / AppIcon.ico 是常规多�
 
 「秋」保留原版小画家和工具按钮。「魔法学院」以本项目原有的小画家插画为参考，用 Codex 内置 imagegen 绘制新装扮，再导出为 192 × 192 像素的 RGBA PNG。两份文件分别是 `themes/app-icon-academy.png` 和 `themes/app-icon-academy-windows.png`
 
-9 幅[标题栏插画](scenes/)均为手写 SVG。「秋」的小熊参考用户提供的玩偶照片绘制，保留了金黄色连帽装、白肚皮和金色铃铛。其余 8 套主题还配有手写 SVG [按钮装饰](buttons/)和[工具图案](../../src/ui/themed-icons.js)。这些插画与图案用于界面，不计入 795 项绘画素材
+9 套主题的[标题栏背景](scenes/)均为手写 SVG。「秋」的[小熊前景](scenes/autumn-cub.png)使用 Codex 内置 imagegen 根据用户提供的玩偶原照生成，按枫树背景的比例导出为 1152 × 256 像素的透明 PNG。原照未随应用分发
+
+其余 8 套主题还配有手写 SVG [按钮装饰](buttons/)和[工具图案](../../src/ui/themed-icons.js)。这些插画与图案用于界面，不计入 795 项绘画素材
 
 ## 首次打开时的全身引导角色
 

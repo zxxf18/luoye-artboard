@@ -65,12 +65,16 @@ function readSkin(doc) {
     scene: getComputedStyle(doc.querySelector('.header-actions'), '::before').backgroundImage,
   };
 }
-async function checkSkinImage(background, id, label) {
-  const src = /url\(["']?([^"')]+)["']?\)/.exec(background)?.[1];
-  assert(src && new URL(src, document.baseURI).pathname.endsWith(`/${id}.svg`), `${label}未应用当前主题素材：${id}`);
-  const image = new Image();
-  image.src = src;
-  await image.decode().catch(() => { throw Error(`${label}素材无法显示：${id}`); });
+async function checkSkinImages(background, expected, label) {
+  const sources = [...background.matchAll(/url\(["']?([^"')]+)["']?\)/g)].map(match => match[1]);
+  assert(sources.length === expected.length, `${label}图片层数错误：${background}`);
+  for (const [index, file] of expected.entries()) {
+    const url = new URL(sources[index], document.baseURI);
+    assert(url.pathname.endsWith(`/branding/${file}`), `${label}第 ${index + 1} 层应为 ${file}`);
+    const image = new Image();
+    image.src = url.href;
+    await image.decode().catch(() => { throw Error(`${label}素材无法显示：${file}`); });
+  }
 }
 function artworkStyles(doc) {
   // Pixel checks alone won't catch a tint over the canvas or a covered color swatch.
@@ -196,13 +200,17 @@ for (const [width, height] of [[1280, 720], [568, 320], [375, 240], [2560, 1440]
     for (const id of themeIds) {
       const dialog = await pick(doc, id);
       const skin = readSkin(doc);
-      if (width > 1100 && height >= 580) await checkSkinImage(skin.scene, id, '顶部插画');
-      else assert(skin.scene === 'none', '小屏应将顶部插画位置留给工具按钮');
+      if (width > 1100 && height >= 580) {
+        const layers = [`scenes/${id}.svg`];
+        if (id === 'autumn') layers.unshift('scenes/autumn-cub.png');
+        await checkSkinImages(skin.scene, layers, '顶部插画');
+      } else assert(skin.scene === 'none', '小屏应将顶部插画位置留给工具按钮');
       if (id === 'autumn') {
         assert(JSON.stringify(skin) === originalSkin, '切回秋季后未完整恢复原始按钮与面板');
       } else {
-        await checkSkinImage(skin.penFace, id, '画笔按钮');
-        if (width > 700 && height > 500) await checkSkinImage(skin.headerFace, id, '顶部按钮');
+        const trim = [`buttons/${id}.svg`];
+        await checkSkinImages(skin.penFace, trim, '画笔按钮');
+        if (width > 700 && height > 500) await checkSkinImages(skin.headerFace, trim, '顶部按钮');
       }
       skins.push(skin);
       const box = dialog.getBoundingClientRect();

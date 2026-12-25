@@ -27,7 +27,10 @@ test('all studios ship a header scene and autumn retains the original buttons', 
   const skins = readFileSync(new URL('public/theme-skins.css', root), 'utf8');
   for (const id of themeIds) {
     const block = skins.split(`.playroom[data-theme="${id}"] {`)[1]?.split('}')[0];
-    if (id === 'autumn') assert.doesNotMatch(block, /--skin-trim/);
+    if (id === 'autumn') {
+      assert.doesNotMatch(block, /--skin-trim/);
+      assert.match(block, /branding\/scenes\/autumn-cub\.png/);
+    }
     for (const kind of id === 'autumn' ? ['scenes'] : ['scenes', 'buttons']) {
       const file = `branding/${kind}/${id}.svg`;
       assert.ok(block?.includes(file), file);
@@ -48,6 +51,18 @@ test('all studios ship a header scene and autumn retains the original buttons', 
       assert.doesNotMatch(svg, /undefined|NaN/);
     }
   }
+});
+
+test('the transparent cub and the autumn landscape share the same aspect ratio', () => {
+  const png = readFileSync(new URL('public/branding/scenes/autumn-cub.png', root));
+  const svg = readFileSync(new URL('public/branding/scenes/autumn.svg', root), 'utf8');
+  assert.equal(png.toString('hex', 0, 8), '89504e470d0a1a0a');
+  assert.equal(png.toString('ascii', 12, 16), 'IHDR');
+  assert.ok([4, 6].includes(png[25]) || png.includes('tRNS'), '小熊前景需要透明通道');
+  const width = png.readUInt32BE(16), height = png.readUInt32BE(20);
+  const [, viewWidth, viewHeight] = /viewBox="0 0 (\d+) (\d+)"/.exec(svg);
+  assert.ok(width > 0 && height > 0);
+  assert.equal(width * Number(viewHeight), height * Number(viewWidth));
 });
 
 test('theme picker defines nine stable themes with autumn as the default', () => {
