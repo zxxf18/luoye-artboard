@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="288" height="64" viewBox="0 0 288 64" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="canopy" x2="0" y2="1">
+      <stop stop-color="#ffce58"/><stop offset="1" stop-color="#f07c42"/>
+    </linearGradient>
+    <linearGradient id="meadow" x2="0" y2="1">
+      <stop stop-color="#ffde88"/><stop offset="1" stop-color="#eaa95d"/>
+    </linearGradient>
+    <g id="maple">
+      <path d="M0 5-6 4l1-2-4-4 5 1-1-5 3 2 2-6 2 6 3-2-1 5 5-1-4 4 1 2Z" fill="currentColor"/>
+      <path d="M0-3v11" stroke="#ad5e34" stroke-width="1.3"/>
+    </g>
+  </defs>
+  <circle cx="191" cy="25" r="15" fill="#ffca55"/>
+  <path fill="#fffdf3" d="M159 28q5-7 12-4 7-11 17-2 7-1 13 6Zm38-12q5-6 11-4 10-10 18 0l11 4Z"/>
+  <path fill="#f3c28a" d="M21 49q38-19 79-8 43-20 72-5 43-21 91 12Z"/>
+  <path fill="#d79a5c" d="M148 48q29-13 49-9 24-12 49 1l14 7Z"/>
+  <path fill="#e48848" d="M179 46q-1-13 11-10 8-18 20-5 10-6 15 11Zm-150 3q3-12 13-9 5-11 16-6l13 11Z"/>
+  <path fill="url(#meadow)" d="M8 51q66-23 125-6 61-16 146 6-37 0-66 5-59 9-130 1Z"/>
+  <path fill="#c08047" opacity=".55" d="M58 48q18-4 48 0l-24 2Zm51 6q28-6 80 0-38 6-80 0Z"/>
+  <!-- Maple tree -->
+  <path d="M73 46q9-9 6-31l7 1q-2 22 9 30l-11-2-5 3Z" fill="#ac7147" stroke="#854f31" stroke-width="1.6"/>
+  <path d="m81 36-16-14m19 13 15-14" stroke="#935635" stroke-width="3"/>
+  <path d="M56 31q-11-4-4-14 3-5 10-5Q65 1 78 6q13-8 19 4 14-1 13 10 10 9-3 13-7 3-15-2-11 7-20 0-9 5-16 0Z" fill="url(#canopy)" stroke="#d67539" stroke-width="1.5"/>
+  <path d="M60 17q4-3 9-2 1-5 8-5m8-1 5 1m8 7 4 2" stroke="#ffe597" stroke-width="3"/>
+  <path d="M58 26q6 4 11-1 5 6 15 2m7-3q4 4 11 2" stroke="#d96b34" stroke-width="2.6"/>
+  <!-- A fox nestled in the fallen leaves -->
+  <g stroke="#874629" stroke-width="1.8">
+    <path d="M126 45q1-16 18-16 21-4 26 15 1 10-19 10h-20Z" fill="#e47637"/>
+    <path d="M135 46q-13 0-21-9l4-3q-5-8-4-23 10 2 16 9 8-2 13 0 8-8 15-9 1 12-4 23l4 3q-8 9-23 9Z" fill="#fa8a3d"/>
+    <path d="M153 48q12-9 23-5 12 3 16-5 0 16-17 18-16 2-22-8Z" fill="#f38232"/>
+  </g>
+  <path fill="#a95439" d="m118 16 8 6-6 4Zm36 0-2 10-6-4Z"/>
+  <path fill="#fff6dc" d="M117 37q7-10 19 1 12-11 19-1-18 15-38 0Zm56 7q13 4 18-3-1 10-13 13l1-5-5 1 3-4Z"/>
+  <path d="M124 32q3 4 6 0m12 0q3 4 6 0" stroke="#61382a" stroke-width="2.2"/>
+  <ellipse cx="136" cy="37" rx="2.8" ry="2" fill="#5b3526"/>
+  <path d="M124 51q-1-7 9-4l5 4q6-8 13-2l1 3h-27Z" fill="#fff3cb" stroke="#984c2c" stroke-width="1.5"/>
+  <use href="#maple" color="#e56835" transform="translate(30 24) rotate(-35) scale(.91)"/>
+  <use href="#maple" color="#f4a12d" transform="translate(166 16) rotate(34) scale(.72)"/>
+  <use href="#maple" color="#d95a2e" transform="translate(219 43) rotate(29)"/>
+  <use href="#maple" color="#f28f2f" transform="translate(252 28) rotate(58) scale(.8)"/>
+  <path fill="#c75c2c" d="M45 51q-11 0-13-6 11-1 13 6Zm50-2q3-6 11-5-4 7-11 5Zm136 0q7-8 13-5-4 6-13 5Z"/>
+  <path stroke="#fff0b0" stroke-width="2.6" d="M57 47h3m12 7h6m29-3h4m87-2h4m16 2h3m29-3h2"/>
+</svg>

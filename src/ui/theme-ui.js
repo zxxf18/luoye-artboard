@@ -1,5 +1,5 @@
 import { openDialog } from './dialog-focus.js';
-import { brandIcon, playfulIcon } from './playful-icons.js';
+import { brandIcon, playfulIcon, refreshPlayfulIcons } from './playful-icons.js';
 import { themeScene } from './theme-scenes.js';
 
 export const THEME_STORAGE_KEY = 'luoye-theme';
@@ -14,12 +14,13 @@ const THEMES = Object.freeze([
   { id: 'space', label: '宇宙', caption: '星球漫游', icon: 'star' },
   { id: 'ocean', label: '海洋', caption: '海底花园', icon: 'fish' },
   { id: 'candy', label: '糖果', caption: '甜甜画室', icon: 'palette' },
+  { id: 'academy', label: '魔法学院', caption: '星光魔法', icon: 'star' },
 ]);
 
-const THEME_IDS = new Set(THEMES.map(theme => theme.id));
+const themesById = new Map(THEMES.map(theme => [theme.id, theme]));
 
 function normalizeTheme(value) {
-  return THEME_IDS.has(value) ? value : DEFAULT_THEME;
+  return themesById.has(value) ? value : DEFAULT_THEME;
 }
 
 function readTheme() {
@@ -34,6 +35,7 @@ export function applyTheme(value = DEFAULT_THEME, { persist = false } = {}) {
   const theme = normalizeTheme(value);
   document.body.dataset.themeChanging = 'true';
   document.body.dataset.theme = theme;
+  refreshPlayfulIcons(theme);
   const clearTransition = () => {
     if (document.body.dataset.theme === theme) delete document.body.dataset.themeChanging;
   };
@@ -54,8 +56,6 @@ function themeIcon(theme) {
 }
 
 export function mountTheme() {
-  applyStoredTheme();
-
   const dialog = document.createElement('dialog');
   dialog.id = 'theme-dialog';
   dialog.className = 'theme-dialog';
@@ -63,7 +63,7 @@ export function mountTheme() {
     <div class="theme-dialog-heading">
       <div>
         <h2>换一套画室气氛</h2>
-        <p class="theme-summary" id="theme-summary">选择喜欢的主题，画纸和素材保持不变。</p>
+        <p class="theme-summary" id="theme-summary" role="status">选择喜欢的主题，画纸和素材保持不变。</p>
       </div>
       <button type="button" class="theme-close" aria-label="关闭主题选择">×</button>
     </div>
@@ -85,7 +85,9 @@ export function mountTheme() {
 
   const grid = dialog.querySelector('.theme-grid');
   const summary = dialog.querySelector('#theme-summary');
-  let selected = applyStoredTheme();
+  // The app applies the stored skin before it creates the drawing controls.
+  // Avoid rebuilding every icon a second time when the picker is mounted.
+  let selected = document.body.dataset.theme || applyStoredTheme();
 
   function renderBrandIcon(theme) {
     const brand = document.querySelector('.brand');
@@ -103,7 +105,7 @@ export function mountTheme() {
   renderBrandIcon(selected);
 
   function sync() {
-    const current = THEMES.find(theme => theme.id === selected) || THEMES[2];
+    const current = themesById.get(selected) || themesById.get(DEFAULT_THEME);
     summary.textContent = `当前：${current.label} · ${current.caption}。画纸和素材保持不变。`;
     for (const card of grid.querySelectorAll('[data-theme]')) {
       card.setAttribute('aria-pressed', String(card.dataset.theme === selected));

@@ -26,6 +26,12 @@ app-icon.png 是原样复制的成品。AppIcon.icns / AppIcon.ico 是常规多�
 
 > Create a Windows application icon variant of this attached illustration. Keep the same cute cartoon child, raised paintbrush, rounded ear hat, paper, clothing, warm apricot and sage palette, stars and composition. Change the framing ONLY: a FULL BLEED SQUARE illustration with SOLID PALE APRICOT background extending all the way to all four corners and every outer edge. Absolutely NO rounded-square tile, NO black corners, NO black background, NO transparency, NO checkerboard, NO outer margin, NO border, NO drop shadow. The four corners must all be pale apricot matching the existing warm background. Keep the child and brush crisp and centered and use the full square canvas. No text, no watermark. Return a square high-resolution PNG.
 
+## 画室主题
+
+「秋」保留原版小画家和工具按钮。「魔法学院」以本项目原有的小画家插画为参考，用 Codex 内置 imagegen 绘制新装扮，再导出为 192 × 192 像素的 RGBA PNG。两份文件分别是 `themes/app-icon-academy.png` 和 `themes/app-icon-academy-windows.png`
+
+9 幅[标题栏插画](scenes/)均为手写 SVG。「秋」的插画是枫树下的小狐狸，另外 8 套主题还配有手写 SVG [按钮装饰](buttons/)和[工具图案](../../src/ui/themed-icons.js)。这些插画与图案用于界面，不计入 795 项绘画素材
+
 ## 首次打开时的全身引导角色
 
 2026-12-22，使用 Codex 内置 imagegen，以已有的 `web-app-icon-512.png` 卡通形象为参考绘制横指全身像，再以全身像为参考生成斜向上指的姿势。没有使用原始人物照片。两张透明插画属于界面资源，不加入 795 项素材清单

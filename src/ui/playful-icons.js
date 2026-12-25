@@ -1,3 +1,5 @@
+import { themedIconArt } from './themed-icons.js';
+
 const art={
  recent:'<circle cx="32" cy="32" r="27" fill="#a5d7cf" stroke-width="3"/><circle cx="32" cy="32" r="21" fill="#fffae9"/><path d="M32 17v15l10 7" fill="none" stroke-width="5"/>',
  'new-paper':'<path d="M12 5h28l12 12v42H12Z" fill="#fff3d5"/><path d="M40 5v13h12" fill="#e9c793"/><circle cx="46" cy="46" r="16" fill="#a5cbaa"/><path d="M38 46h16m-8-8v16" stroke-width="4"/>',
@@ -71,14 +73,31 @@ const faces={eraser:[34,37],stamp:[32,43],tube:[33,34],spray:[32,40],text:[33,38
 export function choiceChevron(){
   return '<svg class="choice-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 }
-export function playfulIcon(name){return `<svg viewBox="0 0 68 68" class="playful-icon" aria-hidden="true" focusable="false"><g transform="translate(2 1)" stroke="#705142" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round">${art[name]||art.palette}${faces[name]?`<g transform="translate(${faces[name][0]} ${faces[name][1]})"><ellipse cx="-5" cy="0" rx="1.7" ry="2.3" fill="#684438" stroke="none"/><ellipse cx="5" cy="0" rx="1.7" ry="2.3" fill="#684438" stroke="none"/><path d="M-4 5q4 5 8 0" stroke-width="1.5" fill="none"/><circle cx="-9" cy="4" r="2.5" fill="#e7978e" stroke="none"/><circle cx="9" cy="4" r="2.5" fill="#e7978e" stroke="none"/></g>`:''}</g></svg>`;}
+function classicIconArt(name){return `<g transform="translate(2 1)" stroke="#705142" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round">${art[name]||art.palette}${faces[name]?`<g transform="translate(${faces[name][0]} ${faces[name][1]})"><ellipse cx="-5" cy="0" rx="1.7" ry="2.3" fill="#684438" stroke="none"/><ellipse cx="5" cy="0" rx="1.7" ry="2.3" fill="#684438" stroke="none"/><path d="M-4 5q4 5 8 0" stroke-width="1.5" fill="none"/><circle cx="-9" cy="4" r="2.5" fill="#e7978e" stroke="none"/><circle cx="9" cy="4" r="2.5" fill="#e7978e" stroke="none"/></g>`:''}</g>`;}
+
+// Artwork comes only from the fixed icon catalogue. Keep a single illustration
+// per control, including in dialogs and dynamically created brush pickers.
+function iconArt(name, theme) {
+  return themedIconArt(name, theme) || classicIconArt(name);
+}
+
+export function playfulIcon(name, theme = globalThis.document?.body?.dataset?.theme) {
+  const key = Object.hasOwn(art, name) ? name : 'palette';
+  return `<svg viewBox="0 0 68 68" class="playful-icon" data-playful-icon="${key}" aria-hidden="true" focusable="false">${iconArt(key, theme)}</svg>`;
+}
+
+export function refreshPlayfulIcons(theme) {
+  for (const icon of document.querySelectorAll('svg[data-playful-icon]')) {
+    icon.innerHTML = iconArt(icon.dataset.playfulIcon, theme);
+  }
+}
 
 // The product mark is the illustrated child holding a brush. Each theme has a
 // small cached 192px variant so the outfit, props, brush and backdrop can
 // change without applying destructive filters to the character.
 export function brandIcon(theme = 'autumn', { slot = 'brand', src } = {}) {
   const platform = typeof globalThis !== 'undefined' && globalThis.LUOYE_PLATFORM === 'windows' ? 'windows' : 'mac';
-  const themeId = ['spring', 'summer', 'autumn', 'winter', 'mechanical', 'space', 'ocean', 'candy'].includes(theme) ? theme : 'autumn';
+  const themeId = ['spring', 'summer', 'autumn', 'winter', 'mechanical', 'space', 'ocean', 'candy', 'academy'].includes(theme) ? theme : 'autumn';
   const source = src || `branding/themes/app-icon-${themeId}${platform === 'windows' ? '-windows' : ''}.png`;
   const slotClass = slot === 'about' ? ' about-theme-icon' : slot === 'theme' ? ' theme-card-logo' : '';
   const alt = slot === 'about' ? '落叶画板主题图标' : slot === 'theme' ? `${themeId}主题图标` : '落叶画板应用图标';

@@ -81,7 +81,7 @@ test('Debug iOS host can run bundled native smoke scripts and export evidence', 
 test('iPad journey covers compact layout, themes, drawing, assets and recovery', async () => {
   const journey = await read('tests/native-ipad-journey.js');
   assert.match(journey, /iPad 实际视口足够容纳画板/);
-  assert.match(journey, /八个主题都可切换且不修改画布像素/);
+  assert.match(journey, /九个主题都可切换且不修改画布像素/);
   assert.match(journey, /彩虹笔和双色渐变笔/);
   assert.match(journey, /工具抽屉中的橡皮、填色和形状入口/);
   assert.match(journey, /辅助绘画在 iPad 弹窗中/);

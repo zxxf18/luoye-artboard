@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 88" preserveAspectRatio="none">
+  <!-- Gilded book corners and a small amethyst clasp. -->
+  <g fill="#a88be1" fill-opacity=".29" stroke="#b4853c" stroke-width="1.2" stroke-linejoin="round">
+    <path d="M3 31V13Q4 4 14 4H29C15 7 11 19 3 31Z"/>
+    <path d="M97 31V13Q96 4 86 4H71C85 7 89 19 97 31Z"/>
+  </g>
+  <g fill="#ffcd69" stroke="#b87727" stroke-width="1.1">
+    <path d="M13 5Q14 12 20 13Q14 14 13 21Q12 14 6 13Q12 12 13 5Z"/>
+    <path d="M87 5Q88 12 94 13Q88 14 87 21Q86 14 80 13Q86 12 87 5Z"/>
+  </g>
+  <path d="M5 63V72Q5 82 18 82H43L50 78L57 82H82Q95 82 95 72V63" fill="none" stroke="#bf954f" stroke-width="1.2"/>
+  <path d="M45 82L50 78L55 82L50 86Z" fill="#7951af" stroke="#b48339" stroke-width="1.2"/>
+  <path d="M46 82L50 79V82Z" fill="#fff5c3"/>
+</svg>

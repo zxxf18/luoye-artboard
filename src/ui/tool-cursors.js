@@ -60,7 +60,8 @@ export function cursorSizeForScale(scale = 1) {
 }
 export function toolCursor(entry, scale = 1) {
   const art=cursorArt(entry),size=art.icon?68:64,px=cursorSizeForScale(scale);
-  const artwork=art.icon?playfulIcon(art.icon):`<svg viewBox="0 0 64 64" fill="none" stroke="#705142" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${art.body}</svg>`;
+  // Cursor hotspots refer to the unadorned tool tips, independently of button art.
+  const artwork=art.icon?playfulIcon(art.icon, 'autumn'):`<svg viewBox="0 0 64 64" fill="none" stroke="#705142" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${art.body}</svg>`;
   // playfulIcon 自带 width/height 属性，重复属性时浏览器取先出现的那个；
   // 先剥掉再注入目标尺寸，图标光标才真正跟随缩放，热点也不会越界。
   const stripped=artwork.replace(/(<svg\b[^>]*?)\s+width="[^"]*"/,'$1').replace(/(<svg\b[^>]*?)\s+height="[^"]*"/,'$1');

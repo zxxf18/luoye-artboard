@@ -1,0 +1,262 @@
+/* Every studio has a header scene. Autumn keeps the original untextured
+   controls, icons and default palette.
+   All decoration stays inside existing surfaces, with no layout or hit targets. */
+.playroom[data-theme="academy"] {
+  --ink: #412654;
+  --muted: #674979;
+  --green: #74499d;
+  --green-soft: #ebdcff;
+  --theme-bg: #dfd1f6;
+  --theme-header: #f5edff;
+  --theme-panel: #eee5fd;
+  --theme-rail: #e3d3f8;
+  --theme-surface: #fffaf1;
+  --theme-control: #fff9ee;
+  --theme-classic-control: #f9f4ff;
+  --theme-classic-colors: #dec5f6;
+  --theme-hover: #f1e2ff;
+  --theme-selected: #fae7ff;
+  --theme-border: #b19acb;
+  --theme-accent: #7642a1;
+  --theme-strong: #563078;
+  --theme-shadow: #633d892c;
+  --theme-backdrop: #27144670;
+  --brand-logo-ring: #ad7bd8;
+  --skin-scene: url("branding/scenes/academy.svg");
+  --skin-trim: url("branding/buttons/academy.svg");
+  --skin-radius: 17px 17px 9px 9px;
+  --skin-edge: #8c6ab0;
+  --skin-glint: #ffce67;
+  --skin-face: linear-gradient(170deg, #ffffffa6, transparent 47%, #ebcaff40 95%);
+  --skin-pressed: linear-gradient(155deg, #fff5cd, #ffdb86 90%);
+  --skin-pattern: radial-gradient(ellipse 1.4px 3.2px at center, #9664bd39 75%, transparent),
+                  radial-gradient(ellipse 3.2px 1.4px at center, #9664bd39 75%, transparent),
+                  radial-gradient(circle at 7px 7px, #d7a64269 1.3px, transparent 1.6px);
+  --skin-repeat: 38px 38px;
+}
+
+.playroom[data-theme="spring"] {
+  --skin-scene: url("branding/scenes/spring.svg");
+  --skin-trim: url("branding/buttons/spring.svg");
+  --skin-radius: 20px 11px 20px 11px;
+  --skin-edge: #629b67;
+  --skin-glint: #e8f99a;
+  --skin-face: linear-gradient(150deg, #ffffff9e 12%, transparent 58%, #b6de8b38);
+  --skin-pressed: linear-gradient(135deg,#edfac3, #ade09a);
+  --skin-pattern: radial-gradient(ellipse 3px 1.7px at 9px 8px, #7cb45d48 75%, transparent),
+                  radial-gradient(ellipse 2px 3.2px at 13px 10px, #84b66245 75%, transparent);
+  --skin-repeat: 26px 26px;
+}
+
+.playroom[data-theme="summer"] {
+  --skin-scene: url("branding/scenes/summer.svg");
+  --skin-trim: url("branding/buttons/summer.svg");
+  --skin-radius: 18px 18px 13px 13px;
+  --skin-edge: #499cb0;
+  --skin-glint: #ffc868;
+  --skin-face: linear-gradient(#ffffff8a,transparent 58%,#f7cf8136);
+  --skin-pressed: linear-gradient(#fff1c0,#ffda85);
+  --skin-pattern: repeating-linear-gradient(130deg, #51aec01c 0 5px, transparent 5px 13px);
+  --skin-repeat: auto;
+}
+
+.playroom[data-theme="autumn"] {
+  --skin-scene: url("branding/scenes/autumn.svg");
+}
+
+.playroom[data-theme="winter"] {
+  --skin-scene: url("branding/scenes/winter.svg");
+  --skin-trim: url("branding/buttons/winter.svg");
+  --skin-radius: 13px 18px 11px 15px;
+  --skin-edge: #77a6c8;
+  --skin-glint: #fff;
+  --skin-face: linear-gradient(145deg,#fff9 28%,transparent 29% 56%,#b4e1fc36 57% 77%,#ffffff57 78%);
+  --skin-pressed: linear-gradient(145deg,#fafdff 28%,#addffb 29% 60%,#c9eeff 61%);
+  --skin-pattern: radial-gradient(circle at 10px 12px,#fff 1.6px,transparent 2px),
+                  radial-gradient(circle at 28px 26px,#ffffffbc 1px,transparent 1.5px);
+  --skin-repeat: 36px 36px;
+}
+
+.playroom[data-theme="mechanical"] {
+  --skin-scene: url("branding/scenes/mechanical.svg");
+  --skin-trim: url("branding/buttons/mechanical.svg");
+  --skin-radius: 8px;
+  --skin-edge: #16242c;
+  --skin-glint: #63e0e5;
+  --skin-face: linear-gradient(165deg,#b3e1f329 0%,transparent 50%,#06090e36),
+               repeating-linear-gradient(0deg,#d9f3ff09 0 1px,transparent 1px 3px);
+  --skin-pressed: linear-gradient(#38656d,#1f4a54);
+  --skin-pattern: radial-gradient(circle,#11191e94 1.3px,transparent 1.6px),
+                  radial-gradient(circle at 6px 7px,#b8d5e22b 1.3px,transparent 1.7px);
+  --skin-repeat: 12px 12px;
+}
+
+.playroom[data-theme="space"] {
+  --skin-scene: url("branding/scenes/space.svg");
+  --skin-trim: url("branding/buttons/space.svg");
+  --skin-radius: 22px 9px 22px 9px;
+  --skin-edge: #0e1640;
+  --skin-glint: #7ee9ff;
+  --skin-face: radial-gradient(ellipse at 75% -40%,#91abff4a,transparent 76%),
+               linear-gradient(155deg,transparent 60%,#895bd83d);
+  --skin-pressed: linear-gradient(145deg,#593f8e,#2c4c89);
+  --skin-pattern: radial-gradient(circle at 12px 11px,#f6dc9977 1.1px,transparent 1.4px),
+                  radial-gradient(circle at 41px 30px,#9bbfffa8 1.2px,transparent 1.6px),
+                  radial-gradient(circle at 29px 48px,#d2b2ff84 1px,transparent 1.6px);
+  --skin-repeat: 54px 58px;
+}
+
+.playroom[data-theme="ocean"] {
+  --skin-scene: url("branding/scenes/ocean.svg");
+  --skin-trim: url("branding/buttons/ocean.svg");
+  --skin-radius: 24px;
+  --skin-edge: #519f9d;
+  --skin-glint: #96f2dc;
+  --skin-face: radial-gradient(ellipse at 50% 0%,#fff9,transparent 65%),
+               linear-gradient(165deg,transparent 54%,#5fc7c126);
+  --skin-pressed: linear-gradient(#d3fff2,#89dacd);
+  --skin-pattern: radial-gradient(circle at 11px 13px,transparent 4px,#ffffff72 4.5px 5.2px,transparent 6px),
+                  radial-gradient(circle at 20px 6px,#fff8 1.7px,transparent 2.4px);
+  --skin-repeat: 35px 43px;
+}
+
+.playroom[data-theme="candy"] {
+  --skin-scene: url("branding/scenes/candy.svg");
+  --skin-trim: url("branding/buttons/candy.svg");
+  --skin-radius: 21px;
+  --skin-edge: #cf7e9c;
+  --skin-glint: #fff3ae;
+  --skin-face: linear-gradient(0deg,#faaaca3d,transparent 46%,#ffffff94);
+  --skin-pressed: linear-gradient(#ffe5f1,#ffadcc);
+  --skin-pattern: repeating-linear-gradient(-45deg,#ffffff4a 0 7px,transparent 7px 18px);
+  --skin-repeat: auto;
+}
+
+/* The illustration uses only spare flex space between the logo and commands.
+   The negative end margin offsets the additional flex gap. */
+@media (min-width: 1101px) and (min-height: 580px) {
+  .playroom[data-theme] .header-actions::before {
+    content: "";
+    flex: 1 1 0;
+    align-self: stretch;
+    margin-right: -5px;
+    pointer-events: none;
+    background: var(--skin-scene) center / contain no-repeat;
+  }
+}
+
+.playroom[data-theme]:not([data-theme="autumn"]) {
+  --line: var(--theme-border);
+  --paper: var(--theme-panel);
+  --white: var(--theme-surface);
+  --key-shadow: inset 0 2px 0 #ffffff46, inset 0 -3px 0 var(--theme-shadow), 0 2px 0 var(--skin-edge);
+  --key-inset: inset 0 0 0 2px var(--skin-glint), inset 0 -5px 0 var(--theme-shadow), 0 1px 0 var(--skin-edge);
+  background-image: var(--skin-pattern);
+  background-size: var(--skin-repeat);
+}
+.playroom[data-theme]:not([data-theme="autumn"]) .app-header {
+  background-image: linear-gradient(transparent 80%,var(--theme-shadow));
+  box-shadow: inset 0 -1px 0 #ffffff59;
+}
+.playroom[data-theme]:not([data-theme="autumn"]) :is(.classic-left,.tool-rail,.classic-colors,.tool-dock,.quick-palette) {
+  background-image: var(--skin-pattern) !important;
+  background-size: var(--skin-repeat) !important;
+  box-shadow: inset 0 2px 0 #ffffff50, 0 3px 0 var(--theme-shadow);
+}
+.playroom[data-theme]:not([data-theme="autumn"]) :is(.tool-rail,.classic-left) {
+  border-radius: var(--skin-radius);
+}
+.playroom[data-theme]:not([data-theme="autumn"]) :is(.brush-box,#tools,.classic-parameters) {
+  scrollbar-color: var(--theme-border) transparent;
+}
+.playroom[data-theme]:not([data-theme="autumn"]) :is(.tool-pager,.classic-parameters) {
+  background-color: var(--theme-classic-control) !important;
+  border-color: var(--theme-border) !important;
+}
+.playroom[data-theme]:not([data-theme="autumn"]) #foreground-history > span {
+  color: var(--ink);
+}
+.playroom[data-theme]:not([data-theme="autumn"]) .assist-open-mark {
+  color: var(--theme-accent);
+}
+.playroom[data-theme]:not([data-theme="autumn"]) .status-dot {
+  background-color: var(--theme-accent);
+}
+.playroom[data-theme]:not([data-theme="autumn"]) #stroke-buttons .choice-picture svg > rect:first-child {
+  fill: var(--theme-surface);
+  stroke: var(--theme-border);
+}
+.playroom[data-theme]:not([data-theme="autumn"]) #stroke-buttons .choice-picture svg > path {
+  stroke: var(--theme-strong);
+}
+.playroom[data-theme]:not([data-theme="autumn"]) .workspace-tabs button:not([aria-pressed="true"]) {
+  background-color: var(--theme-control) !important;
+}
+
+/* Use a light finish on controls that hold a real brush sample or a long
+   localized caption. Only the tall command keys get the full illustrated face. */
+.playroom[data-theme]:not([data-theme="autumn"]) :is(
+  .header-actions > button, .workspace-tabs button, .tool-button, .brush-card, .subtool-card,
+  .left-actions button, .tool-page-arrow, .mobile-command, .more-action, .more-colors,
+  .choice-button, .categories button, .zoom-controls button, .dialog-actions button,
+  .number-stepper button, .music-transport button, #palette-open, #stroke-buttons button,
+  #paint-color-open, #assist-open
+) {
+  --finish: var(--skin-face);
+  background-image: var(--key-ornament, none), var(--finish) !important;
+  background-repeat: no-repeat !important;
+  background-size: 100% 100% !important;
+  box-shadow: var(--key-shadow);
+  border-radius: var(--skin-radius);
+}
+.playroom[data-theme]:not([data-theme="autumn"]) :is(
+  .header-actions > button, .tool-button, .brush-card, .subtool-card, .workspace-tabs button,
+  .left-actions button, .mobile-command, .categories button, .more-action, #palette-open,
+  #stroke-buttons button, #assist-open
+)[aria-pressed="true"] {
+  --finish: var(--skin-pressed);
+  border-color: var(--theme-accent) !important;
+  background-color: var(--theme-selected) !important;
+  box-shadow: var(--key-inset);
+  color: var(--ink) !important;
+}
+.playroom[data-theme]:not([data-theme="autumn"]) .brush-card[aria-pressed="true"]::after {
+  color: var(--theme-strong);
+}
+.playroom[data-theme]:not([data-theme="autumn"]) :is(.tool-button, .header-actions > button) {
+  --key-ornament: var(--skin-trim);
+}
+@media (min-width: 701px) and (min-height: 501px) {
+  .playroom[data-theme]:not([data-theme="autumn"]) .header-actions > button {
+    padding-bottom: 4px;
+  }
+}
+.playroom[data-theme]:not([data-theme="autumn"]) :is(.tool-button, .header-actions > button, .brush-card, .workspace-tabs button, #new-quick, #save):hover:not(:disabled) {
+  border-color: var(--theme-accent) !important;
+}
+.playroom[data-theme]:not([data-theme="autumn"]) :is(
+  .header-actions > button,.tool-button,.brush-card,.workspace-tabs button,.subtool-card,.tool-page-arrow,
+  .left-actions button,.more-action,.mobile-command,.dialog-actions button,#palette-open,
+  #stroke-buttons button,#paint-color-open,#assist-open
+):active:not(:disabled) {
+  box-shadow: inset 0 2px 4px var(--theme-shadow), 0 1px 0 var(--skin-edge);
+}
+.playroom[data-theme]:not([data-theme="autumn"]) button:focus-visible {
+  outline: 3px solid var(--theme-strong);
+  outline-offset: 1px;
+}
+.playroom[data-theme]:not([data-theme="autumn"]) :is(.choice-dialog,.about-dialog,.theme-dialog,#more-dialog) {
+  box-shadow: inset 0 0 0 4px var(--theme-panel), 0 6px 0 var(--skin-edge), 0 15px 44px #10052830;
+}
+.playroom[data-theme]:not([data-theme="autumn"]) :is(.parameter-slider,.detail-bar > label,.choice-card) {
+  border-radius: var(--skin-radius);
+  background-image: var(--skin-face) !important;
+}
+
+/* Avoid squeezing the labels between corner art on small touch screens. */
+@media (max-width: 700px), (max-height: 500px) {
+  .playroom[data-theme]:not([data-theme="autumn"]) :is(.header-actions > button,.mobile-command) {
+    --key-ornament: none;
+    border-radius: 10px;
+  }
+}

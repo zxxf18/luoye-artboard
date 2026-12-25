@@ -31,20 +31,39 @@ function layout(){
  const small=[...document.querySelectorAll('.header-actions button,.tool-button,.brush-card,.swatch,.left-actions button')].filter(visible).filter(b=>{const r=b.getBoundingClientRect();return r.width<minTarget||r.height<minTarget;});assert(!small.length,'点击区域过小 '+small.map(b=>b.id||b.textContent));
  return {width:innerWidth,height:innerHeight,scale:document.body.style.getPropertyValue('--u'),controls:mobileControls.map(node=>node.dataset.mobilePanel)};
 }
+const compact=()=>matchMedia('(max-width: 860px), (max-height: 600px)').matches;
 async function openPanel(panel){
- const button=document.querySelector(`.mobile-command[data-mobile-panel="${panel}"]`);
- if(button){if(document.body.dataset.mobilePanel!==panel){button.click();await pause(100);}return true;}
- return false;
+  if(!compact()||document.body.dataset.mobilePanel===panel)return;
+  const button=document.querySelector(`.mobile-command[data-mobile-panel="${panel}"]`);
+  assert(visible(button),'小屏面板入口不可见 '+panel);
+  button.click();
+  await idle();
+  assert(document.body.dataset.mobilePanel===panel,'没有切到小屏面板 '+panel);
 }
-async function closePanel(){
- const button=document.querySelector('.mobile-command[data-mobile-panel="focus"]');
- if(button&&document.body.dataset.mobilePanel!=='focus'){button.click();await pause(100);return;}
- const legacy=el('settings-done');if(legacy)await click('settings-done');
+async function openOptions(){await openPanel('options');}
+async function closeOptions(){await openPanel('focus');}
+async function openLibrary(){
+  if(compact())await openPanel('library');
+  else if(!document.body.classList.contains('library-open'))await click('mode-library');
+  assert(visible(el('categories'))&&visible(el('asset-grid')),'图库未显示');
 }
-async function openOptions(){if(await openPanel('options'))return;await click('tool-settings-open');}
-async function closeOptions(){await closePanel();}
-async function openLibrary(){if(await openPanel('library'))return;await click('mode-library');}
-async function closeLibrary(){await closePanel();}
+async function closeLibrary(){
+  if(compact())await openPanel('focus');
+  else await click('mode-board');
+  assert(!document.body.classList.contains('library-open'),'没有收起素材栏');
+}
+async function chooseTool(button){
+  assert(button,'工具栏缺少按钮');
+  if(compact())await openPanel('tools');
+  else if(!visible(button)){
+    const page=el('tool-page-label').textContent.match(/(\d+)\s*\/\s*(\d+)/);
+    assert(page&&visible(el('tool-page')),'工具分页不可用');
+    for(let n=1;n<Number(page[2])&&!visible(button);n++)await click('tool-page');
+  }
+  assert(visible(button),'无法翻到工具 '+button.dataset.tool);
+  button.click();
+  await idle();
+}
 
 await check('初始布局与点击区域',()=>layout());
 await check('舒适、大按钮、特大按钮都可返回画画',async()=>{for(const size of ['large','largest','auto']){await click('display-open');document.querySelector(`[data-ui-size="${size}"]`).click();await pause(80);await click('display-close');layout();}return document.body.dataset.uiSize;});
@@ -84,9 +103,7 @@ await check('贴纸可直接放进画里并从最近用过找回',async()=>{
 await check('加入小伙伴后，继续在空白处画画',async()=>{
   assert(document.body.classList.contains('library-open'),'选择后应保留底部素材栏');const tray=document.querySelector('.right-panel').getBoundingClientRect(),paperBox=el('viewport').getBoundingClientRect();assert(tray.left>=0&&tray.right<=innerWidth+1&&tray.bottom<=innerHeight+1,'素材栏超出窗口');if(!matchMedia('(max-width: 860px), (max-height: 600px)').matches)assert(tray.top>=paperBox.bottom-1,'素材遮挡画纸');await closeLibrary();const before=regionPixels(.7,.85);paint(.7,.85,'marker');await pause(50);assert(different(before,regionPixels(.7,.85))>100,'选中小伙伴后，空白处无法画画');assert(el('mode-library').getAttribute('aria-pressed')==='false','回到画笔后应显示笔迹和宽窄');});
 await check('文字、字体和样式可以放进画里',async()=>{
-  const button=document.querySelector('[data-tool="text"]');
-  if(!button)await click('tool-page');
-  document.querySelector('[data-tool="text"]').click();
+  await chooseTool(el('tools').querySelector('button[data-tool="text"]'));
   [...document.querySelectorAll('.subtool-box button')].find(b=>b.textContent==='写几个字').click();
   await pause(40);
   const title='小熊的彩虹';
@@ -100,7 +117,31 @@ await check('文字、字体和样式可以放进画里',async()=>{
   assert((await project()).layers.some(layer=>layer.name===title),'文字图层丢失');
 });
 await check('动画小伙伴后可继续作画',async()=>{await openLibrary();document.querySelector('[data-category="animation"]').click();await pause(40);el('asset-grid').querySelector('[data-asset-id]').click();await idle();await closeLibrary();const before=regionPixels(.72,.72);paint(.72,.72,'tube');await pause(40);assert(different(before,regionPixels(.72,.72))>100,'加入动画后没有画出笔迹');});
-await check('工具分页及更多玩法均可达',async()=>{let count=0;const toolPage=el('tool-page'),pages=toolPage?.hidden?1:2;for(const page of Array.from({length:pages},(_,i)=>i)){if(pages>1&&((toolPage.textContent.includes('1 / 2')?0:1)!==page))await click('tool-page');const ids=[...el('tools').children].map(b=>b.dataset.tool);for(const id of ids){document.querySelector(`[data-tool="${id}"]`).click();await idle();if(document.body.classList.contains('library-open'))await closeLibrary();await openOptions();const parameters=document.querySelector('.classic-parameters');assert(parameters&&!([...parameters.querySelectorAll('select')].some(visible)),'更多玩法有默认下拉框');await closeOptions();count++;}}return count;});
+await check('工具分页及更多玩法均可达',async()=>{
+  const tools=el('tools').querySelectorAll('button[data-tool]');
+  const editors={animation:'animation-editor-dialog',pixel:'pixel-art-dialog'};
+  for(const id of ['pen','stamp','fractal','scratch',...Object.keys(editors)]){
+    assert([...tools].some(button=>button.dataset.tool===id),'工具栏缺少 '+id);
+  }
+  for(const button of tools){
+    const id=button.dataset.tool;
+    await chooseTool(button);
+    if(editors[id]){
+      const dialog=el(editors[id]);
+      assert(dialog?.open,id+' 编辑器未打开');
+      dialog.querySelector('button[value="cancel"]').click();
+      await idle();
+      assert(!dialog.open,id+' 编辑器未关闭');
+      continue;
+    }
+    if(document.body.classList.contains('library-open'))await closeLibrary();
+    await openOptions();
+    const parameters=document.querySelector('.classic-parameters');
+    assert(visible(parameters)&&![...parameters.querySelectorAll('select')].some(visible),id+' 参数栏不可见或有默认下拉框');
+    await closeOptions();
+  }
+  return tools.length;
+});
 await check('我的图层能找到并选择绘画层',async()=>{await click('layer-menu');assert(visible(el('layer-list')),'图层列表不可见');const target=[...el('layer-list').querySelectorAll('.layer-name')].find(b=>b.textContent.includes('画笔'));assert(target,'画笔图层丢失');target.click();assert(target.getAttribute('aria-pressed')==='true'||el('current-layer-name').textContent.includes('画笔'),'图层没有选中');el('layer-opacity').value=50;el('layer-opacity').dispatchEvent(new Event('input',{bubbles:true}));el('layer-opacity').dispatchEvent(new Event('change',{bubbles:true}));await idle();const other=[...el('layer-list').querySelectorAll('.layer-name')].find(b=>b.textContent.includes('小熊'));other.click();assert(Number(el('layer-opacity').value)===100,'切换图层后透明度没有同步');[...el('layer-list').querySelectorAll('.layer-name')].find(b=>b.textContent.includes('画笔')).click();assert(Number(el('layer-opacity').value)===50,'画笔图层透明度没有恢复显示');el('layer-opacity').value=100;el('layer-opacity').dispatchEvent(new Event('input',{bubbles:true}));el('layer-opacity').dispatchEvent(new Event('change',{bubbles:true}));await idle();const closer=el('layer-dialog').querySelector('[data-close="layer-dialog"]');assert(closer,'图层无关闭按钮');closer.click();});
 await check('画夹保存、新画、重新打开像素不丢失',async()=>{await click('gallery');el('gallery-folder').value='iOS烟测';await click('gallery-save');await click('gallery-close');const readSaved=()=>new Promise((resolve,reject)=>{const request=indexedDB.open('luoye-studio');request.onsuccess=()=>{const db=request.result,read=db.transaction('gallery').objectStore('gallery').getAll();read.onsuccess=()=>{db.close();const items=read.result.filter(item=>item.folder==='iOS烟测'&&!item.deletedAt).sort((a,b)=>b.updatedAt-a.updatedAt);resolve(items.at(0)?.project);};read.onerror=()=>reject(read.error);};request.onerror=()=>reject(request.error);});const before=await readSaved();assert(before,'画夹工程没有写入');await click('new');await click('gallery');const card=[...el('gallery-items').children].find(c=>c.textContent.includes('iOS烟测'));assert(card,'画夹没有本次烟测作品');[...card.querySelectorAll('button')].find(b=>b.textContent==='打开').click();await idle();const after=await project();const summary=v=>({width:v.width,height:v.height,title:v.title,layers:v.layers.map(l=>({name:l.name,width:l.width,height:l.height,x:l.x,y:l.y,scale:l.scale,rotation:l.rotation,opacity:l.opacity,visible:l.visible,sourceId:l.sourceId,role:l.role,flipX:l.flipX,flipY:l.flipY,frames:l.frames?.length,sprites:l.sprites?.length,spriteGroups:l.spriteGroups?.map(g=>g.frames.length),image:l.image,eraseMask:l.eraseMask}))});const stable=v=>Array.isArray(v)?v.map(stable):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,stable(v[k])])):v;const beforeSummary=summary(before),afterSummary=summary(after);assert(JSON.stringify(stable(beforeSummary))===JSON.stringify(stable(afterSummary)),`重新打开后图层像素或工程属性不同：保存 ${beforeSummary.width}x${beforeSummary.height}/${beforeSummary.layers.length} 层，打开 ${afterSummary.width}x${afterSummary.height}/${afterSummary.layers.length} 层`);});
 await check('退出前能保存完整草稿',async()=>{assert(await window.LUOYEFlushBeforeClose(),'草稿保存失败');return {width:el('painting').width,height:el('painting').height,layers:Number(el('layer-count').textContent)};});

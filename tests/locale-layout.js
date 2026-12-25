@@ -134,6 +134,10 @@ async function checkDrawingDialogs(doc) {
     const dialog = doc.getElementById(id);
     assert(dialog, `${id} was not created`);
     checkDialog(dialog);
+    if (id === 'theme-dialog') {
+      assert(dialog.querySelectorAll('.theme-card').length === 9, 'Missing theme cards');
+      assert(dialog.scrollHeight <= dialog.clientHeight + 2, 'The theme picker needs vertical scrolling');
+    }
     checkControls(dialog, buttons, minimumSize);
     dialog.close();
   }
@@ -242,4 +246,16 @@ try {
 } catch (error) {
   checks.push({ name: 'Load artboard', passed: false, error: error.message });
 }
+const failures = checks.filter(check => !check.passed);
+const summary = document.createElement('h1');
+summary.id = 'summary';
+summary.textContent = `${checks.length - failures.length}/${checks.length} passed`;
+const results = document.createElement('ol');
+results.id = 'results';
+for (const failure of failures) {
+  const item = document.createElement('li');
+  item.textContent = `${failure.name} — ${failure.error}`;
+  results.append(item);
+}
+document.body.prepend(summary, results);
 document.body.dataset.results = JSON.stringify(checks);

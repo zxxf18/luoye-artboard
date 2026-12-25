@@ -91,9 +91,9 @@ await check('关闭前代理和文件桥接保存同一份 v3 工程',async()=>{
  assert(detail.saved===true,'文件桥接没有确认保存');return {bytes:content.length,layers:snapshot.project.layers.length};
 });
 
-await check('八个主题切换不改变画布像素',async()=>{
+await check('九个主题切换不改变画布像素',async()=>{
  const canvas=doc.getElementById('painting'),before=canvas.toDataURL();doc.getElementById('theme-open').click();await idle();
- const cards=[...doc.querySelectorAll('#theme-dialog [data-theme]')];assert(cards.length===8,'主题数量错误');
+ const cards=[...doc.querySelectorAll('#theme-dialog [data-theme]')];assert(cards.length===9,'主题数量错误');
  for(const card of cards){card.click();await pause(30);assert(doc.body.dataset.theme===card.dataset.theme,'主题没有切换');}
  assert(canvas.toDataURL()===before,'主题切换改变画布像素');doc.getElementById('theme-done').click();await idle();
 });

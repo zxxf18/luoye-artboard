@@ -84,11 +84,11 @@ await check('iPad 工具栏和按钮不发生溢出', () => {
   return { headerHeight: header.height, targetCount: targets.length };
 });
 
-await check('八个主题都可切换且不修改画布像素', async () => {
+await check('九个主题都可切换且不修改画布像素', async () => {
   const before = el('painting').toDataURL();
   await click('theme-open');
   const cards = [...document.querySelectorAll('#theme-dialog [data-theme]')];
-  assert(cards.length === 8, `主题数量错误：${cards.length}`);
+  assert(cards.length === 9, `主题数量错误：${cards.length}`);
   for (const card of cards) {
     card.click();
     await pause(50);

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="288" height="64" viewBox="0 0 288 64" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="sea" x2="0" y2="1">
+      <stop stop-color="#8fdae8"/><stop offset="1" stop-color="#449bbc"/>
+    </linearGradient>
+    <g id="coral" stroke-width="4">
+      <path d="M0 0q-4-7-2-14l-2-10m1 14q-10 2-9-10m10 5q9-2 8-12m-7 21q9 1 11-6"/>
+    </g>
+    <g id="fish" stroke="#c37946" stroke-width="1.4">
+      <path d="M-10 0Q-3-10 6-1l6-3v8L6 1Q-1 9-10 0Z" fill="#ffb355"/>
+      <path d="M-2-4Q0 0-2 4" stroke="#fff5cf" stroke-width="2"/>
+      <circle cx="-6" r="1" fill="#654345" stroke="none"/>
+    </g>
+  </defs>
+  <path fill="#b9e8d4" d="M9 49Q32 37 66 44t51 5q38-4 54-1 35-12 65-5l45 8q-49 10-92 3-26-2-56 4-43 5-124-9Z"/>
+  <path fill="#86cdbb" d="M18 53q50-13 107 3-83-2-107-3Zm137-1q64-11 108 2-60-6-77 1Z"/>
+  <g fill="#57ae94">
+    <path d="M60 51Q37 45 42 17q10 9 10 21-1-15 10-29-3 19-1 30 4-11 17-11-3 15-18 23Z"/>
+    <path d="M226 48q-21-9-14-29 8 7 7 14 2-14 14-23 2 12-6 27 9-9 24-11-3 13-25 22Z"/>
+  </g>
+  <use href="#coral" stroke="#ed8a77" transform="translate(67 50) rotate(-12)"/>
+  <use href="#coral" stroke="#ef866f" transform="translate(210 49) rotate(10) scale(.8)"/>
+  <use href="#coral" stroke="#ebaf56" transform="translate(239 50) rotate(20) scale(.6)"/>
+  <path fill="#499d95" d="M31 51q2-9 10-6 4-6 12 0 14-3 19 6Zm160 0q6-9 16-6 11-5 22 5Z"/>
+  <g stroke="#386b8b" stroke-width="1.7">
+    <path fill="url(#sea)" d="M101 26C107 6 139 4 152 23q18 17 26-1-11-3-13-13 10-3 18 5 7-6 18-3-7 11-16 12c-5 19-20 26-43 26-30 2-45-8-41-23Z"/>
+    <path fill="#ffffed" d="M102 36q11 6 22-1 26 15 50 3c-17 17-63 15-72-2Z"/>
+    <path fill="#68b7d4" d="M138 33q8 11 18 4l-7-7"/>
+  </g>
+  <path stroke="#d7f9ff" stroke-width="3" d="M110 21q6-8 17-7"/>
+  <circle cx="115" cy="28" r="2.4" fill="#21506c"/>
+  <path stroke="#f59b93" stroke-width="3.7" d="M120 32h3"/>
+  <use href="#fish" x="86" y="18"/><use href="#fish" transform="translate(88 36) scale(.68)"/>
+  <use href="#fish" transform="translate(260 34) scale(.8)"/>
+  <g stroke="#60b6bd" stroke-width="1.45" fill="#fcfffe">
+    <circle cx="32" cy="30" r="4"/><circle cx="26" cy="20" r="2"/><circle cx="204" cy="22" r="3.2"/>
+    <circle cx="153" cy="9" r="3"/><circle cx="158" cy="17" r="1.5"/><circle cx="250" cy="17" r="3"/>
+  </g>
+</svg>
