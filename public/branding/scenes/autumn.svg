@@ -9,9 +9,18 @@
     <linearGradient id="suit" x1=".3" y1="0" x2=".7" y2="1">
       <stop stop-color="#ffe473"/><stop offset=".54" stop-color="#ffbf31"/><stop offset="1" stop-color="#ed791e"/>
     </linearGradient>
-    <linearGradient id="fur" x1="0" y1="0" x2="0" y2="1">
-      <stop stop-color="#ffc16b"/><stop offset="1" stop-color="#f8b57c"/>
-    </linearGradient>
+    <radialGradient id="hood" cx=".39" cy=".27" r=".74">
+      <stop stop-color="#ffef91"/><stop offset=".64" stop-color="#ffd34e"/><stop offset="1" stop-color="#f38a27"/>
+    </radialGradient>
+    <radialGradient id="fur" cx=".48" cy=".43" r=".57">
+      <stop stop-color="#ffe2af"/><stop offset=".73" stop-color="#fabb79"/><stop offset="1" stop-color="#de8e50"/>
+    </radialGradient>
+    <radialGradient id="cream" cx=".39" cy=".2" r=".8">
+      <stop stop-color="#fffef6"/><stop offset=".7" stop-color="#fff6de"/><stop offset="1" stop-color="#fbdbae"/>
+    </radialGradient>
+    <radialGradient id="bell" cx=".37" cy=".21" r=".8">
+      <stop stop-color="#fff2a1"/><stop offset=".57" stop-color="#ffc84b"/><stop offset="1" stop-color="#ec9323"/>
+    </radialGradient>
     <g id="maple">
       <path d="M0 5-6 4l1-2-4-4 5 1-1-5 3 2 2-6 2 6 3-2-1 5 5-1-4 4 1 2Z" fill="currentColor"/>
       <path d="M0-3v11" stroke="#ad5e34" stroke-width="1.3"/>
@@ -32,50 +41,54 @@
   <path d="M58 26q6 4 11-1 5 6 15 2m7-3q4 4 11 2" stroke="#d96b34" stroke-width="2.6"/>
   <!-- Small cub in a golden hood. The face turns slightly towards the maple. -->
   <ellipse cx="145" cy="58.5" rx="27" ry="3.1" fill="#b46b3a" opacity=".34"/>
-  <g id="autumn-cub" transform="translate(122 2) scale(.49)" stroke="#784027" stroke-width="3.2">
+  <g id="autumn-cub" transform="translate(122 2) scale(.49)" stroke="#894922" stroke-width="2.6">
     <!-- White belly, socks and mittens -->
     <path d="M22 75Q12 78 9 89C8 95 14 98 18 93L29 83Z" fill="#ff951f"/>
     <path d="M9 87Q15 87 19 92Q16 99 10 96Q6 94 9 87Z" fill="#fffdf3"/>
-    <path d="M24 72Q17 83 16 107Q13 114 20 115Q32 119 35 112L39 108Q44 109 45 114Q50 122 62 117Q68 116 64 108L58 77Z" fill="url(#suit)"/>
-    <path d="M26 79Q20 96 18 106Q16 113 22 114Q31 117 34 110L39 106Q44 107 46 113Q49 119 61 116Q65 115 62 108Q46 98 46 80Z" fill="#fffdf5" stroke="none"/>
-    <path d="M20 111Q26 113 32 111M50 114Q55 116 62 113" stroke="#ebccaf" stroke-width="2.6"/>
+    <path d="M24 72Q18 84 16 107C12 117 31 119 35 112Q40 103 45 114C49 122 70 120 64 108L58 75Z" fill="url(#suit)"/>
+    <path d="M28 79Q25 95 17.4 107.5C13.5 115.5 30 117.5 34 111Q40 101 46 113C50 120 68 119 62.6 108Q49 98 46 80Z" fill="#fffdf5" stroke="none"/>
+    <path d="M20 111Q25 114 31 111M49 114Q55 117 62 113" stroke="#f3dcc3" stroke-width="2.4"/>
     <path d="M55 76Q61 92 70 98Q83 104 79 92Q75 81 67 74" fill="#ffac29"/>
     <path d="M69 97Q69 90 77 89Q85 97 78 101Q73 102 69 97Z" fill="#fffdf5"/>
     <!-- Little gold bell -->
     <path d="M32 79L34 87" stroke="#a96225" stroke-width="4"/>
-    <circle cx="34" cy="93" r="7.7" fill="#ffbf31" stroke="#a66529" stroke-width="2.4"/>
+    <circle cx="34" cy="93" r="7.7" fill="url(#bell)" stroke="#a66529" stroke-width="2"/>
     <path d="M30 90q1-2 4-2" stroke="#fff9cd" stroke-width="2.8"/>
     <path d="M28 94q6 2 12 0m-6 1v4" stroke="#b86920" stroke-width="2.3"/>
     <!-- Soft pointed ears behind the hood -->
-    <path d="M12 24Q4 14 11 3Q15-4 30 12Z" fill="#ffbb34"/>
-    <path d="M15 19Q11 2 17 7L24 14Z" fill="#fff9e6" stroke="none"/>
-    <path d="M67 17Q83 2 93 5Q100 8 95 20Q91 30 79 35Z" fill="url(#suit)"/>
-    <path d="M74 18Q93 2 89 15Q85 24 78 27Z" fill="#fffbe8" stroke="none"/>
-    <!-- Oversized hood with a pale blaze and an embroidered eye -->
-    <path d="M4 43C6 15 24 0 46 4C72 7 85 26 84 52C83 74 68 84 43 82C16 81 1 70 4 43Z" fill="url(#suit)"/>
-    <path d="M25 10Q33 4 44 5L49 13Q36 10 29 15Z" fill="#fffcee" stroke="none"/>
-    <path d="M54 10q8 2 13 8" stroke="#ffe88a" stroke-width="3.5"/>
-    <ellipse cx="55" cy="16.5" rx="4" ry="2.8" transform="rotate(32 55 16.5)" fill="#b94a28" stroke="none"/>
-    <path d="M59 22l3 3" stroke="#fff4b6" stroke-width="3"/>
-    <path d="M6 44C10 17 27 9 44 18Q72 31 64 58Q59 79 35 77C12 76 2 65 6 44Z" fill="url(#fur)" stroke="#c26b24" stroke-width="3"/>
-    <path d="M12 30Q22 10 40 16" stroke="#ffdc71" stroke-width="3.2"/>
+    <g stroke="#97512a" stroke-width="2.6">
+      <path d="M13 25C8 18 10 2 16 1Q22 0 31 13Z" fill="url(#suit)"/>
+      <path d="M15 19Q13 3 19 7L26 14Z" fill="#fff9e6" stroke="none"/>
+      <path d="M66 17C78 4 95 0 96 10Q97 25 79 33Z" fill="url(#suit)"/>
+      <path d="M73 18C80 10 92 4 89 14Q86 22 78 27Z" fill="#fff9e6" stroke="none"/>
+    </g>
+    <!-- Round hood with a soft rim around the face -->
+    <circle cx="44" cy="43" r="40.5" fill="url(#hood)" stroke="#965124"/>
+    <path d="M24 9.5Q32 4.5 43 4Q51 11 44 11Q34 10 29 14Z" fill="#fffef0" stroke="none"/>
+    <path d="M56 8Q66 11 71 18" stroke="#ffeda4" stroke-width="2.3"/>
+    <ellipse cx="54" cy="15" rx="3.6" ry="2.4" transform="rotate(30 54 15)" fill="#c94a26" stroke="none"/>
+    <path d="M53 14l1 .5" stroke="#ff9d67" stroke-width="1.2"/>
+    <path d="M58 19l3 3" stroke="#fff9cb" stroke-width="2.6"/>
+    <circle cx="36" cy="46.5" r="30.5" fill="url(#fur)" stroke="#c76c26" stroke-width="2.1"/>
+    <path d="M10 26Q22 10 42 14" stroke="#ffed99" stroke-width="2.2"/>
     <!-- A bright-eyed three-quarter profile -->
     <g stroke="none">
-      <ellipse cx="15" cy="42.5" rx="6.8" ry="9.5" fill="#fffdfa"/>
-      <ellipse cx="43" cy="46" rx="11" ry="11.6" fill="#fffdfa"/>
-      <ellipse cx="14.6" cy="42.6" rx="4.3" ry="6.6" fill="#502726"/>
-      <ellipse cx="41" cy="46.4" rx="7.2" ry="7.8" fill="#502726"/>
+      <ellipse cx="16.5" cy="43.5" rx="6.3" ry="8.6" fill="#fffdfa"/>
+      <circle cx="44" cy="47" r="10.6" fill="#fffdfa"/>
+      <ellipse cx="16.3" cy="43.7" rx="4" ry="6.2" fill="#502726"/>
+      <ellipse cx="41.7" cy="47.4" rx="6.8" ry="7.1" fill="#502726"/>
       <g fill="#fff">
-        <circle cx="13.5" cy="40" r="1.8"/>
-        <circle cx="39" cy="43.5" r="2.6"/>
-        <circle cx="44" cy="49.5" r="1.1"/>
+        <circle cx="15.2" cy="41" r="1.4"/>
+        <circle cx="39.7" cy="44.7" r="2.2"/>
+        <circle cx="44" cy="50" r=".9"/>
       </g>
-      <ellipse cx="50" cy="59.5" rx="6.3" ry="3.4" fill="#ff9782"/>
-      <ellipse cx="10.6" cy="53.5" rx="3" ry="2" fill="#ff9782"/>
-      <path d="M11 59Q13 46 25 50Q36 52 35 63Q34 71 22 69Q10 67 11 59Z" fill="#fff9e8"/>
-      <ellipse cx="20" cy="55" rx="4.1" ry="3" fill="#632c25" transform="rotate(10 20 55)"/>
+      <ellipse cx="50" cy="60.5" rx="5.6" ry="2.8" fill="#ff9983" opacity=".8"/>
+      <ellipse cx="12" cy="54.5" rx="3" ry="2" fill="#ff9983" opacity=".8"/>
+      <ellipse cx="25" cy="60.6" rx="11.2" ry="8.9" fill="url(#cream)" transform="rotate(14 25 60.6)"/>
+      <ellipse cx="22" cy="56.7" rx="3.3" ry="2.5" fill="#682c23" transform="rotate(10 22 56.7)"/>
+      <ellipse cx="21" cy="55.8" rx="1" ry=".6" fill="#e89571"/>
     </g>
-    <path d="M20 58v2q2 5 7 1m-7-1q-2 3-4 1" stroke="#6b3428" stroke-width="2.3"/>
+    <path d="M20.5 62q3 4 7 1" stroke="#80452d" stroke-width="1.6"/>
   </g>
   <use href="#maple" color="#e56835" transform="translate(30 24) rotate(-35) scale(.91)"/>
   <use href="#maple" color="#e5642f" transform="translate(179 8) rotate(34) scale(.74)"/>
