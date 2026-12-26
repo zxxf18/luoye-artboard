@@ -1,6 +1,7 @@
 import { bundledImageSource } from './bundled-images.js';
 import { drawPaperFrame } from './frame.js';
-import { History, fitInside, floodFill, toLayerPoint, validateProject, MAX_LAYERS, MAX_PROJECT_SPRITES } from './core.js';
+import { seededRandom } from './pixels.js';
+import { History, SCRATCH_BASE_MODES, fitInside, floodFill, toLayerPoint, validateProject, MAX_LAYERS, MAX_PROJECT_SPRITES } from './core.js';
 import { documentHeader } from './document.js';
 import { OperationLog, nextOperationId, operationTypeForTool } from './operations.js';
 
@@ -82,40 +83,74 @@ function framePNG(frame,width=frame.width,height=frame.height){
   return value;
 }
 
-export function scratchStyle(options = {}) {
+export const SCRATCH_DEFAULTS = Object.freeze({
+  color: '#162346', secondaryColor: '#44366f', baseMode: 'rainbow',
+  baseColor: '#fffdf8', baseSecondaryColor: '',
+});
+const LEGACY_SCRATCH_DEFAULTS = { ...SCRATCH_DEFAULTS, color: '#c99559', secondaryColor: '#f0d49f', baseMode: 'solid' };
+const LEGACY_SCRATCH_RAINBOW = ['#ff6b6b', '#ffb347', '#ffe66d', '#8bd17c', '#67c5e8', '#8d8de8', '#d18bd5'];
+export const SCRATCH_GRADIENTS = Object.freeze({
+  rainbow: ['#ff538d', '#ff8842', '#ffdf49', '#abed56', '#28e7bb', '#48cfff', '#9285ff', '#fa77db'],
+  aurora: ['#66a2ff', '#48e4ed', '#62ffbd', '#deff91', '#69f8e9', '#77b3ff', '#bc8dff'],
+  sunset: ['#ff6975', '#ffae45', '#ffef80', '#ffb086', '#ff77ae', '#d882ff'],
+});
+
+export function scratchStyle(options = {}, legacy = false) {
+  const defaults = legacy ? LEGACY_SCRATCH_DEFAULTS : SCRATCH_DEFAULTS;
+  const baseMode = options.baseMode ?? (options.baseColor ? 'solid' : defaults.baseMode);
   return {
-    color: typeof options.color === 'string' && options.color.trim() ? options.color : '#c99559',
-    secondaryColor: typeof options.secondaryColor === 'string' ? options.secondaryColor.trim() : '#f0d49f',
-    baseMode: ['rainbow', 'transparent'].includes(options.baseMode) ? options.baseMode : 'solid',
-    baseColor: typeof options.baseColor === 'string' && options.baseColor.trim() ? options.baseColor : '#fffdf8',
+    color: typeof options.color === 'string' && options.color.trim() ? options.color.trim() : defaults.color,
+    secondaryColor: typeof options.secondaryColor === 'string' ? options.secondaryColor.trim() : defaults.secondaryColor,
+    baseMode: SCRATCH_BASE_MODES.includes(baseMode) ? baseMode : 'solid',
+    baseColor: typeof options.baseColor === 'string' && options.baseColor.trim() ? options.baseColor.trim() : defaults.baseColor,
     baseSecondaryColor: typeof options.baseSecondaryColor === 'string' ? options.baseSecondaryColor.trim() : '',
   };
 }
-const SCRATCH_RAINBOW = ['#ff6b6b', '#ffb347', '#ffe66d', '#8bd17c', '#67c5e8', '#8d8de8', '#d18bd5'];
-function paintScratchRainbow(ctx, width, height) {
-  if (typeof ctx.createLinearGradient !== 'function') { ctx.fillStyle = SCRATCH_RAINBOW[0]; ctx.fillRect(0, 0, width, height); return; }
-  const gradient = ctx.createLinearGradient(0, 0, width, height);
-  SCRATCH_RAINBOW.forEach((color, index) => gradient.addColorStop(index / (SCRATCH_RAINBOW.length - 1), color));
-  ctx.fillStyle = gradient; ctx.fillRect(0, 0, width, height);
-}
-export function paintScratchBase(ctx, width, height, style = {}) {
-  const base = scratchStyle(style);
-  // 透明底：不铺任何颜色，刮开覆盖层后直接露出下面的图层。
-  if (base.baseMode === 'transparent') return;
-  if (base.baseMode === 'rainbow') paintScratchRainbow(ctx, width, height);
-  else if (base.baseSecondaryColor && typeof ctx.createLinearGradient === 'function') {
+
+function fillScratchPaper(ctx, width, height, colors) {
+  if (colors.length > 1 && ctx.createLinearGradient) {
     const gradient = ctx.createLinearGradient(0, 0, width, height);
-    gradient.addColorStop(0, base.baseColor); gradient.addColorStop(1, base.baseSecondaryColor);
-    ctx.fillStyle = gradient; ctx.fillRect(0, 0, width, height);
-  } else { ctx.fillStyle = base.baseColor; ctx.fillRect(0, 0, width, height); }
-}
-export function paintScratchCover(ctx, width, height, style = {}) {
-  const cover = scratchStyle(style);
-  if (cover.secondaryColor && typeof ctx.createLinearGradient === 'function') {
-    const gradient = ctx.createLinearGradient(0, 0, width, height);
-    gradient.addColorStop(0, cover.color); gradient.addColorStop(1, cover.secondaryColor); ctx.fillStyle = gradient;
-  } else ctx.fillStyle = cover.color;
+    colors.forEach((color, i) => gradient.addColorStop(i / (colors.length - 1), color));
+    ctx.fillStyle = gradient;
+  } else ctx.fillStyle = colors[0];
   ctx.fillRect(0, 0, width, height);
+}
+
+export function paintScratchBase(ctx, width, height, style = {}, legacy = false) {
+  const base = scratchStyle(style, legacy);
+  if (base.baseMode === 'transparent') return;
+  const colors = legacy && base.baseMode === 'rainbow' ? LEGACY_SCRATCH_RAINBOW
+    : SCRATCH_GRADIENTS[base.baseMode] ?? [base.baseColor, base.baseSecondaryColor].filter(Boolean);
+  fillScratchPaper(ctx, width, height, colors);
+}
+
+// A small, deterministic paper tile keeps a new coat identical after reset
+// or replay without allocating another full-sheet pixel buffer.
+let scratchGrain;
+function scratchGrainTile() {
+  if (scratchGrain) return scratchGrain;
+  const size = 192, tile = makeCanvas(size, size, false);
+  const ctx = tile.getContext('2d'), random = seededRandom(702);
+  for (const ink of ['rgba(255,255,255,.085)', 'rgba(0,0,45,.11)']) {
+    ctx.fillStyle = ink;
+    for (let i = 0; i < 1450; i++) {
+      ctx.fillRect(Math.floor(random() * size), Math.floor(random() * size), random() > .85 ? 2 : 1, 1);
+    }
+  }
+  scratchGrain = tile;
+  return tile;
+}
+
+export function paintScratchCover(ctx, width, height, style = {}, legacy = false) {
+  const { color, secondaryColor } = scratchStyle(style, legacy);
+  fillScratchPaper(ctx, width, height, secondaryColor ? [color, secondaryColor] : [color]);
+  // User-picked flat colours stay exact.
+  if (legacy || !secondaryColor || !ctx.createPattern) return;
+  const grain = ctx.createPattern(scratchGrainTile(), 'repeat');
+  if (grain) {
+    ctx.fillStyle = grain;
+    ctx.fillRect(0, 0, width, height);
+  }
 }
 
 function hasVisibleAnimation(layer) {
@@ -195,10 +230,9 @@ export class PaintEngine {
     this.changed(); return layer;
   }
   createScratchCard(options = {}) {
-    const style = scratchStyle(options), canvas = makeCanvas(this.width, this.height);
-    paintScratchCover(canvas.getContext('2d'), this.width, this.height, style);
+    const style = scratchStyle(options, this.legacyScratchPalette), canvas = makeCanvas(this.width, this.height);
+    paintScratchCover(canvas.getContext('2d'), this.width, this.height, style, this.legacyScratchPalette);
     const layer = this.addLayer(options.name || '刮刮画', canvas, options.record !== false, { role: 'scratch', scratchStyle: style });
-    layer.scratchDirtyTiles = new Set();
     return layer;
   }
   removeActive() {
@@ -459,6 +493,8 @@ export class PaintEngine {
   }
   strokeCoalesceDistance(gesture) {
     const options = gesture?.options;
+    // Reuse the same pending-tip and sharp-turn handling for scratch strokes.
+    if (options?.tool === 'scratch') return Math.min(64, (options.size / gesture.layer.scale) * .25);
     if (!options || options.tool !== 'pen') return 0;
     // A wide brush covers a small neighbourhood around every sample. Keep
     // the source path at that visual resolution instead of sending every
@@ -582,15 +618,6 @@ export class PaintEngine {
           }
         }
       }
-      // A thick scratch brush already covers a wide footprint. Coalescing
-      // samples within a quarter of that footprint keeps adjacent reveals
-      // continuous while avoiding repeated tile readbacks for every tiny
-      // pointer move. The accumulated distance is measured from g.last, so a
-      // skipped sample is still included in the next segment.
-      if (g.options.tool === 'scratch' && g.last) {
-        const scratchDistance = Math.max(2, Math.min(64, (g.options.size / g.layer.scale) * .25));
-        if (distanceSquared < scratchDistance * scratchDistance) return;
-      }
       if (['pen', 'eraser', 'scratch'].includes(g.options.tool)) this.segment(g.last, local); g.last = local; g.pending = null; g.pendingAt = 0;
     }
     this.render();
@@ -677,7 +704,7 @@ export class PaintEngine {
   }
   isReusableDrawingLayer(layer) {
     return layer?.visible && layer.opacity > 0 && !layer.frames?.length && !layer.sprites &&
-      !layer.eraseMask && !layer.sourceId && layer.role !== 'background' &&
+      !layer.eraseMask && !layer.sourceId && !layer.role &&
       layer.width === this.width && layer.height === this.height &&
       layer.scale === 1 && layer.rotation === 0 && layer.x === this.width / 2 && layer.y === this.height / 2;
   }
@@ -719,7 +746,11 @@ export class PaintEngine {
       if (image.width !== info.width || image.height !== info.height) throw new Error('图层图片与记录尺寸不一致。');
       const canvas = makeCanvas(info.width, info.height); canvas.getContext('2d').drawImage(image, 0, 0);
       const layer = { ...info, canvas }; delete layer.image;
-      if (layer.role === 'scratch') layer.scratchDirtyTiles = new Set();
+      // Projects from before style metadata used a gold cover and white base.
+      // Keep the saved PNGs untouched and retain their palette for re-coating.
+      if (layer.role === 'scratch') {
+        layer.scratchStyle = scratchStyle(info.scratchStyle, true);
+      }
       if(info.eraseMask){const mask=await loadImage(info.eraseMask);layer.eraseMask=makeCanvas(info.width,info.height);layer.eraseMask.getContext('2d').drawImage(mask,0,0);}
       if (info.frames) {
         Object.defineProperty(layer,'_birth',{value:this.playing?performance.now()-this.animationStart:this.animationTime||0,writable:true});

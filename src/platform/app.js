@@ -68,7 +68,7 @@ const defaultSettings = {
 function timestampName(ext){const d=new Date(),pad=n=>String(n).padStart(2,'0');return `${localizedUICopy('落叶画板')}_${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}.${ext}`;}
 
 let noticeTimer;
-function toast(message) {
+function toast(message, { footerOnly = false } = {}) {
   const status = $('tool-hint');
   status.textContent = message;
   status.title = message;
@@ -78,7 +78,7 @@ function toast(message) {
   const notice = $('toast');
   clearTimeout(noticeTimer);
   const clipped = !status.clientWidth || status.scrollWidth > status.clientWidth;
-  notice.classList.toggle('visible', clipped && !document.querySelector('dialog[open]'));
+  notice.classList.toggle('visible', !footerOnly && clipped && !document.querySelector('dialog[open]'));
   if (!notice.classList.contains('visible')) return;
   notice.textContent = message;
   noticeTimer = setTimeout(() => notice.classList.remove('visible'), 5000);
@@ -116,7 +116,7 @@ const drawingSession = createDrawingSession({
     autosave.schedule();
   },
 });
-let paperWidth, paperHeight, paperGuide, layerPanel;
+let paperWidth, paperHeight, paperGuide, layerPanel, classic;
 function changed() {
   if (!engine) return;
   if (paperWidth !== engine.width || paperHeight !== engine.height) {
@@ -126,6 +126,7 @@ function changed() {
     layoutCanvas();
     $('canvas-size').textContent = `${paperWidth} × ${paperHeight}`;
   }
+  if ($('painting').dataset.tool === 'scratch') classic?.syncScratch(engine.layers.find(layer => layer.role === 'scratch')?.scratchStyle);
   paperGuide?.edited();
   drawingSession.changed();
   $('undo').disabled = !engine.history.past.length && !paperGuide?.canRecover;
@@ -191,7 +192,7 @@ function openPixelEditor() {
   pixelEditor ??= mountPixelEditor({ engine, run, toast, getColor, pickColor: classic.pickCustom, setTool });
   pixelEditor.open();
 }
-const classic = mountClassic({
+classic = mountClassic({
   setTool,
   getColor,
   setColor,
@@ -201,14 +202,20 @@ const classic = mountClassic({
 layerPanel = mountLayerPanel({ engine, bind, run, isBusy: () => busy });
 theme = mountTheme();
 assist=mountAssist({engine,toast});
-document.addEventListener('scratch-reset', () => run(() => engine.resetScratchCard()));
-document.addEventListener('scratch-remove', () => run(async () => {
-  const removed = engine.removeScratchCard();
-  if (removed) toast('刮刮画已去掉，画面恢复原样；想再玩点「重新覆盖」');
+document.addEventListener('toolchange', () => {
+  if (getTool() === 'scratch') classic.syncScratch(engine.layers.find(layer => layer.role === 'scratch')?.scratchStyle);
+});
+document.addEventListener('scratch-reset', () => run(() => {
+  input.finish();
+  engine.resetScratchCard();
+}));
+document.addEventListener('scratch-remove', () => run(() => {
+  input.finish();
+  if (engine.removeScratchCard()) toast('刮刮画已去掉，画面恢复原样；想再玩点「重新覆盖」', { footerOnly: true });
 }));
 document.addEventListener('scratch-style-change', event => run(() => {
-  const cover = engine.setScratchStyle(event.detail || {});
-  document.dispatchEvent(new CustomEvent('scratch-style-updated', { detail: cover?.scratchStyle || event.detail || {} }));
+  input.finish();
+  engine.setScratchStyle(event.detail);
 }));
 const assetLibrary = mountAssetLibrary({ catalog, engine, run, setTool, toast });
 const selectionReset=document.createElement('button');selectionReset.id='selection-reset';selectionReset.hidden=true;selectionReset.innerHTML=playfulIcon('select')+'<span>已选中画面<br>点这里取消圈选</span>';selectionReset.onclick=()=>{engine.clearSelection();toast('圈选已取消，整张画纸都可以画了');};document.querySelector('.left-actions').prepend(selectionReset);
@@ -274,7 +281,7 @@ paperGuide = mountPaperGuide({
 async function newBlank(width = engine.width, height = engine.height) {
   input.finish();
   await paperGuide.newPaper(width, height);
-  if (paperGuide.canRecover) toast('已新建空白画纸，旧作已保留在画夹');
+  if (paperGuide.canRecover) toast('已新建空白画纸，旧作已保留在画夹', { footerOnly: true });
 }
 function resetSettings() {
   $('background-color').value = '#ffffff';

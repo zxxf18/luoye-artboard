@@ -15,8 +15,8 @@ export const drawingToolHints = {
   clone: 'Ctrl 点选仿制源，再拖动复制；也可用工具选项设置源点',
   warp: '推拉：拖动变形；缩放：点击或拖动。负速度用于反向变形',
   'board-filter': '在画纸上点击或拖动选定滤镜位置，松手应用',
-  fractal: '点击画纸或底部按钮，选择分形样式与尺寸',
-  scratch: '在覆盖层上刮开一条路，看看下面的颜色',
+  fractal: '点一下印图案，拖一拖改变大小和方向',
+  scratch: '选一支刮笔，拖一拖，露出藏起来的颜色',
 };
 
 function drawingHint(tool) {
@@ -28,7 +28,7 @@ export function mountDrawingTools({ engine, toast, finishInput, switchPenSetting
   const el = id => document.getElementById(id);
   const canvas = el('painting'), size = el('size'), opacity = el('opacity');
   let tool = 'pen', color = '#000000';
-  let shapeStyle = { size: 8, opacity: 100 }, stampSize = 160;
+  let shapeStyle = { size: 8, opacity: 100 }, stampSize = 160, scratchSize = 54, previousSize;
   let shapes;
 
   function isShape(id) {
@@ -54,7 +54,17 @@ export function mountDrawingTools({ engine, toast, finishInput, switchPenSetting
       stampSize = Number(size.value);
       engine.resetStampProgress();
     }
+    if (tool === 'scratch') {
+      scratchSize = Number(size.value);
+      size.value = previousSize;
+      el('size-value').textContent = size.value;
+    }
     switchPenSettings(tool, next);
+    if (next === 'scratch') {
+      previousSize = Number(size.value);
+      size.value = scratchSize;
+      el('size-value').textContent = size.value;
+    }
     if (next === 'stamp') {
       size.value = stampSize;
       el('size-value').textContent = size.value;
@@ -68,9 +78,7 @@ export function mountDrawingTools({ engine, toast, finishInput, switchPenSetting
 
   function setTool(next) {
     finishInput();
-    let createdCard = false;
     if (next === 'scratch' && tool !== 'scratch') {
-      createdCard = !engine.layers.some(layer => layer.role === 'scratch');
       try { engine.prepareScratchCard(); }
       catch (error) { toast(error.message); return; }
     }
@@ -83,7 +91,6 @@ export function mountDrawingTools({ engine, toast, finishInput, switchPenSetting
     syncTool();
     onToolChange(tool);
     document.dispatchEvent(new Event('toolchange'));
-    if (createdCard) toast('盖上一层刮刮画：刮开能看到原来的画和背景；随时点「去掉刮刮画」完整恢复');
   }
 
   function syncColor() {

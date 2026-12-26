@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { scratchStyle, paintScratchBase, paintScratchCover } from '../src/core/engine.js';
+import { SCRATCH_GRADIENTS, scratchStyle, paintScratchBase, paintScratchCover } from '../src/core/engine.js';
 import { eraserRibbonSegment } from '../src/core/brushes.js';
 import { validateProject } from '../src/core/core.js';
 import { documentHeader } from '../src/core/document.js';
@@ -11,10 +11,30 @@ const tinyPNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1H
 
 test('刮刮画样式有稳定的覆盖层与刮笔颜色默认值', () => {
   assert.deepEqual(scratchStyle({}), {
-    color: '#c99559', secondaryColor: '#f0d49f', baseMode: 'solid',
+    color: '#162346', secondaryColor: '#44366f', baseMode: 'rainbow',
     baseColor: '#fffdf8', baseSecondaryColor: '',
   });
-  assert.equal(scratchStyle({ baseMode: 'rainbow' }).baseMode, 'rainbow');
+  assert.equal(scratchStyle({ baseColor: '#fedcba' }).baseMode, 'solid');
+});
+
+test('刮开的渐变与选色样本共用色标，透明模式不填底', () => {
+  const fills = [];
+  const ctx = {
+    createLinearGradient() {
+      const stops = [];
+      return { stops, addColorStop(offset, color) { stops.push([offset, color]); } };
+    },
+    fillRect() { fills.push(this.fillStyle); },
+  };
+  for (const baseMode of ['rainbow', 'aurora', 'sunset']) {
+    paintScratchBase(ctx, 10, 10, { baseMode });
+    const { stops } = fills.pop();
+    assert.deepEqual(stops.map(([, color]) => color), SCRATCH_GRADIENTS[baseMode]);
+    assert.equal(stops[0][0], 0);
+    assert.equal(stops.at(-1)[0], 1);
+  }
+  paintScratchBase(ctx, 10, 10, { baseMode: 'transparent' });
+  assert.equal(fills.length, 0);
 });
 
 test('刮笔使用 destination-out，拖动会真正擦开覆盖层', () => {
@@ -51,18 +71,23 @@ test('工程 schema 接受可保存的 scratch 与 scratch-base 图层', () => {
       { id: 'cover', name: '刮刮画', width: 1, height: 1, x: 0, y: 0, scale: 1, rotation: 0, opacity: 1, visible: true, role: 'scratch', scratchStyle: scratchStyle({}), image: tinyPNG },
     ],
   };
-  assert.doesNotThrow(() => validateProject(project));
+  for (const mode of ['solid', 'rainbow', 'aurora', 'sunset', 'transparent']) {
+    project.layers[1].scratchStyle.baseMode = mode;
+    assert.doesNotThrow(() => validateProject(project));
+  }
+  project.layers[1].scratchStyle.baseMode = 'unknown';
+  assert.throws(() => validateProject(project), /底色模式/);
 });
 
-test('刮刮画位于第二页，左侧与参数区文案固定', () => {
+test('刮刮画左侧可重新覆盖，参数区分开设置纸面和刮开后的颜色', () => {
   const classic = readFileSync(new URL('src/ui/classic-ui.js', root), 'utf8')
     + readFileSync(new URL('src/ui/classic-scratch.js', root), 'utf8');
   const app = readFileSync(new URL('src/platform/app.js', root), 'utf8');
   assert.match(classic, /createToolRegistry\(\)\.list\(\)/);
   assert.match(classic, /我的刮刮画/);
   assert.match(classic, /重新覆盖/);
-  assert.match(classic, /覆盖层颜色/);
-  assert.match(classic, /刮笔颜色/);
+  assert.match(classic, /纸面/);
+  assert.match(classic, /刮开后/);
   assert.match(classic, /粗细/);
   assert.match(app, /mountDrawingTools/);
   assert.match(app, /resetScratchCard/);
@@ -91,10 +116,10 @@ test('去掉刮刮画一次性移除覆盖层和底色，撤销可整卡找回',
 });
 
 test('去掉刮刮画的入口与提示文案已接线', () => {
-  const classic = readFileSync(new URL('src/ui/classic-ui.js', root), 'utf8');
+  const classic = readFileSync(new URL('src/ui/classic-scratch.js', root), 'utf8');
   const app = readFileSync(new URL('src/platform/app.js', root), 'utf8');
   assert.match(classic, /去掉刮刮画/);
-  assert.match(classic, /scratch-remove/);
+  assert.match(classic, /action\('remove'/);
   assert.match(app, /scratch-remove/);
   assert.match(app, /removeScratchCard/);
   assert.match(app, /刮刮画已去掉/);
@@ -145,5 +170,77 @@ test('刮刮画底色与覆盖层一起检查图层和像素预算，失败时�
       assert.equal(engine.active, active);
       assert.equal(engine.history.past.length, 0);
     }
+  });
+});
+
+test('重复建卡不叠加，换底不重绘刮痕，换封面保留刮痕并可连续撤回重做', async () => {
+  const { withCanvasDouble, silenceEngine, CanvasDouble } = await import('./helpers/canvas-double.js');
+  const { DrawingEngine } = await import('../src/core/drawing.js');
+  await withCanvasDouble(() => {
+    const masks = [];
+    document.createElement = () => {
+      const canvas = new CanvasDouble();
+      canvas.context.drawImage = function (source) {
+        if (this.globalCompositeOperation === 'destination-in') masks.push(source);
+      };
+      return canvas;
+    };
+    const engine = new DrawingEngine(new CanvasDouble(), () => {});
+    silenceEngine(engine);
+    engine.reset(48, 48);
+    const cover = engine.createScratchCard(), base = engine.layers[0];
+    const rainbow = base.canvas, original = cover.canvas;
+    assert.equal(engine.createScratchCard(), cover);
+    assert.equal(engine.layers.length, 3);
+    assert.equal(engine.history.past.length, 1);
+    engine.setScratchStyle({ baseMode: 'aurora' });
+    const aurora = base.canvas;
+    assert.notEqual(aurora, rainbow);
+    assert.equal(cover.canvas, original);
+    assert.deepEqual(masks, []);
+    engine.setScratchStyle({ color: '#123456', secondaryColor: '' });
+    const recolored = cover.canvas;
+    assert.notEqual(recolored, original);
+    assert.equal(base.canvas, aurora);
+    assert.deepEqual(masks, [original]);
+    assert.equal(recolored.context.globalCompositeOperation, 'source-over');
+    engine.resetScratchCard();
+    const fresh = cover.canvas;
+    assert.notEqual(fresh, recolored);
+    engine.undo();
+    assert.equal(cover.canvas, recolored);
+    engine.undo();
+    assert.equal(cover.canvas, original);
+    assert.equal(cover.scratchStyle.baseMode, 'aurora');
+    engine.undo();
+    assert.equal(base.canvas, rainbow);
+    assert.equal(cover.scratchStyle.baseMode, 'rainbow');
+    engine.redo();
+    engine.redo();
+    engine.redo();
+    assert.equal(base.canvas, aurora);
+    assert.equal(cover.canvas, fresh);
+    assert.equal(cover.scratchStyle.color, '#123456');
+  });
+});
+
+test('重新进入刮刮画时可撤销置顶，不改变其他图层的顺序', async () => {
+  const { withCanvasDouble, silenceEngine, CanvasDouble } = await import('./helpers/canvas-double.js');
+  const { DrawingEngine } = await import('../src/core/drawing.js');
+  await withCanvasDouble(() => {
+    const engine = new DrawingEngine(new CanvasDouble(), () => {});
+    silenceEngine(engine);
+    engine.reset(24, 24);
+    const cover = engine.prepareScratchCard();
+    const sticker = engine.addLayer('贴纸');
+    const before = engine.layers.slice();
+    assert.equal(engine.prepareScratchCard(), cover);
+    assert.equal(engine.layers.at(-1), cover);
+    engine.undo();
+    assert.deepEqual(engine.layers, before);
+    assert.equal(engine.active, sticker);
+    engine.redo();
+    assert.equal(engine.layers.at(-1), cover);
+    assert.equal(engine.active, cover);
   });
 });

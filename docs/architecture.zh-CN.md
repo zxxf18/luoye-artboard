@@ -27,6 +27,9 @@ src/core/assist.js         对称几何（纯函数，含快速路径描述符�
 src/core/paper-tools.js    画板级橡皮/变形手势（engine 首参的独立函数）
 src/core/input-sampling.js 指针采样：合并样本 + 橡皮原始指针流判定
 src/ui/animation-editor.js 小动画编辑器（独立的 DrawingEngine 实例 + 时间轴模型）
+src/ui/fractal-studio.js   分形图案渲染、参数范围与独立图层落图
+src/ui/fractal-panel.js    图案缩略图、预设原色和参数预览
+src/ui/fractal-placement.js 分形按压预览、尺寸和旋转角度换算
 src/ui/pixel-art.js        像素画编辑器（独立模型 + 弹窗）
 UI 挂载模块                 classic-ui（编排）、classic-scratch（刮刮画面板）、
                            classic-mobile（小屏抽屉）、palette-ui、assist-ui、
@@ -35,6 +38,10 @@ UI 挂载模块                 classic-ui（编排）、classic-scratch（刮�
 ```
 
 编辑器入口把打开小动画和像素画的回调传给 `mountClassic`。首次点击工具时才挂载相应编辑器。图库打开时创建分类封面和当前页的卡片，隐藏时跳过窗口缩放引起的重排
+
+分形按下时只在画纸上方挂载临时预览，松手时才写入一个图层。拖动距离不足 6 个屏幕像素按点击处理，超出后按画纸坐标的半径计算直径和方向。取消、失去指针捕获或切换工具都会丢弃预览
+
+刮刮画将底色放在原画下方，覆盖层放在上方，刮笔只擦开覆盖层。普通画笔接着画在可见顶层，再次使用刮刮画会把覆盖层移回顶部。换色保留覆盖层的透明度，重盖和移除均可撤销。新录像记录 `scratchPalette: 2`，缺少该字段的旧录像沿用旧配色和图层顺序
 
 图库与魔法袋各保留最近成功使用的 24 个不同素材。浏览和取消加载不会写入最近使用。两个入口在本机 localStorage 中各自更新 `recent` 字段，保留旧版写入的其他字段。读取时过滤清单中已移除的素材 ID，其他窗口的变更通过 storage 事件同步，读写失败时保留本次会话的列表
 

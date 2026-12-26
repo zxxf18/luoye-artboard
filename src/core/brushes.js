@@ -380,6 +380,35 @@ export function brushSegment(ctx,g,a,b,gradientStops=null,dabTransform=null){
 // random stream so event timing never changes its texture.
 export function eraserRibbonSegment(ctx, gesture, a, b) {
   const o=gesture.options, width=o.size/gesture.layer.scale, ratio=Math.max(.15,Math.min(2,o.ratio??1));
+  if (o.tool === 'scratch' && (o.scratchTip === 'stars' || o.scratchTip === 'dots')) {
+    const stars = o.scratchTip === 'stars';
+    const spacing = Math.max(2, width * (stars ? 1.25 : 1.5));
+    // Copies on a symmetry axis share one mark. When they diverge, pick
+    // up the source stroke's spacing even if a copy skipped entire segments.
+    if (gesture.brushTipOwner && (a.x !== b.x || a.y !== b.y)) {
+      gesture.dabStarted = true;
+      gesture.dabTravel = gesture.brushTipOwner.gradientDistance % spacing;
+    }
+    ctx.save();
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = '#000000';
+    walkDabs(gesture, a, b, spacing, (x, y) => {
+      if (stars) {
+        ctx.save();
+        ctx.translate(x, y);
+        starPath(ctx, width / 2);
+        ctx.fill();
+        ctx.restore();
+      } else {
+        ctx.beginPath();
+        ctx.arc(x, y, width / 2, 0, brushTau);
+        ctx.fill();
+      }
+    });
+    ctx.restore();
+    return;
+  }
   const brush=o.tool==='eraser'?(o.eraserMode==='soft'?'soft-eraser':'eraser'):o.tool==='scratch'?'eraser':o.brush||'pencil';
   const random=gesture.random||(gesture.random=seededRandom(o.seed??1));
   const spacing=Math.max(.6,width*(brush==='spray'?.15:.12)),distance=Math.hypot(b.x-a.x,b.y-a.y);

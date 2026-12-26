@@ -4,7 +4,6 @@ import { readFileSync } from 'node:fs';
 import {
   FRACTAL_MAX_DEPTH,
   FRACTAL_PRESETS,
-  FRACTAL_PRESET_ICONS,
   FRACTAL_SIZE_RANGE,
   fractalPercentToSize,
   fractalSizeToPercent,
@@ -32,8 +31,6 @@ test('十三种图案都能在正方形画布上完成绘制', async () => {
     const ids = FRACTAL_PRESETS.map(preset => preset.id);
     assert.equal(ids.length, 13);
     for (const preset of FRACTAL_PRESETS) {
-      assert.ok(FRACTAL_PRESET_ICONS[preset.id], preset.id + ' 缺少卡通图标');
-      assert.match(FRACTAL_PRESET_ICONS[preset.id], /^</, preset.id + ' 图标应为 SVG 片段');
       const canvas = renderFractalCanvas({ preset: preset.id, size: 200, color: '#285b49', depth: 2 });
       assert.equal(canvas.width, 200);
       assert.equal(canvas.height, 200, '分形画布必须是正方形');
@@ -82,15 +79,18 @@ test('点击画纸放置分形会新增可移动图层', async () => {
   });
 });
 
-test('分形入口从工具第三页进入，客户端打包当前分形实现', async () => {
+test('分形入口从工具第二页进入，客户端打包当前分形实现', async () => {
   const classic = read('src/ui/classic-ui.js');
   const creative = read('src/ui/creative-ui.js');
   const built = await bundle();
-  // 分形排在最后一位（第三页），左侧列表与参数栏接线齐全。
+  // 分形排在第二页末尾，左侧列表与参数栏接线齐全。
   assert.match(read('src/core/tool-registry.js'), /label: '仿制印章'[\s\S]*label: '分形'[\s\S]*label: '刮刮画'[\s\S]*label: '小动画'[\s\S]*label: '像素画'/);
   assert.match(classic, /createToolRegistry\(\)\.list\(\)/);
-  assert.match(classic, /fractal-presets/);
-  assert.match(classic, /fractal-depth-up/);
+  const panel = read('src/ui/fractal-panel.js');
+  assert.match(classic, /fractal.showPresets/);
+  assert.match(panel, /fractal-presets/);
+  assert.match(panel, /fractal-depth-up/);
+  assert.match(panel, /renderFractalCanvas/);
   assert.doesNotMatch(creative, /fractal/);
   assert.doesNotMatch(creative, /generateFractal/);
   assert.match(built, /^\/\/ ui\/fractal-studio\.js$/m);

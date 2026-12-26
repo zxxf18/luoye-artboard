@@ -3,9 +3,9 @@ import { mountLanguageSettings, sourceUICopy } from './i18n.js';
 import { supportLinks } from './support-links.js';
 import { choiceArt } from './choice-art.js';
 import { mountPalette } from './palette-ui.js';
-import { buildScratchPanel, applyScratchShelf, releaseScratchShelf } from './classic-scratch.js';
+import { buildScratchPanel } from './classic-scratch.js';
 import { mountMobileShelf } from './classic-mobile.js';
-import { FRACTAL_PRESETS, FRACTAL_PRESET_ICONS, FRACTAL_MAX_DEPTH, fractalState, fractalPercentToSize, fractalSizeToPercent, renderFractalCanvas } from './fractal-studio.js';
+import { buildFractalPanel } from './fractal-panel.js';
 import { brandIcon, playfulIcon } from './playful-icons.js';
 import { BRUSHES, DEFAULT_BRUSH_SIZE, PIXEL_PEN_SIZES, brushSeedFromEntropy, brushSegment, prepareGradientStops } from '../core/brushes.js';
 import { createToolRegistry } from '../core/tool-registry.js';
@@ -97,20 +97,13 @@ export function mountClassic({setTool,getColor,setColor,clearAnimations,features
   pixelPenLevel.addEventListener('input', showPixelPenSize);
   showPixelPenSize();
   const moreColor=document.createElement('button');moreColor.className='more-colors';moreColor.innerHTML=playfulIcon('palette')+'<span>更多颜色</span>';moreColor.onclick=()=>el('palette-open').click();palette.append(moreColor);
-  const {panel:scratchPanel,sizeRow:scratchSizeRow}=buildScratchPanel({palette:paletteApi});
-  scratchPanel.hidden=true;parameter.append(scratchPanel);
-  // 分形参数栏：颜色直接用底部固定的“我的颜色”栏选择，这里只留
-  // 一行——左边大小滑杆、右边分形次数加减。
-  const fractalPanel=document.createElement('section');fractalPanel.className='fractal-params';fractalPanel.setAttribute('aria-label','分形参数');
-  fractalPanel.innerHTML=`<div class="fractal-fields"><div class="fractal-field fractal-size-field"><span>大小</span><input id="fractal-size" type="range" min="0" max="100" step="1" value="${fractalSizeToPercent(fractalState.size)}" aria-label="分形大小百分比"><output id="fractal-size-value">${fractalSizeToPercent(fractalState.size)}%</output></div><div class="fractal-field fractal-depth-field"><span>分形次数</span><div class="fractal-stepper"><button type="button" id="fractal-depth-down" aria-label="减少分形次数">−</button><output id="fractal-depth-value">${fractalState.depth}</output><button type="button" id="fractal-depth-up" aria-label="增加分形次数">＋</button></div></div></div>`;
-  fractalPanel.hidden=true;parameter.append(fractalPanel);
-  fractalState.color=document.getElementById('color').value;
-  document.addEventListener('palettechange',()=>{fractalState.color=document.getElementById('color').value;});
-  fractalPanel.querySelector('#fractal-size').addEventListener('input',event=>{fractalState.size=fractalPercentToSize(event.target.value);fractalPanel.querySelector('#fractal-size-value').textContent=event.target.value+'%';});
-  const syncFractalDepth=()=>{fractalPanel.querySelector('#fractal-depth-value').textContent=fractalState.depth;fractalPanel.querySelector('#fractal-depth-down').disabled=fractalState.depth<=1;fractalPanel.querySelector('#fractal-depth-up').disabled=fractalState.depth>=FRACTAL_MAX_DEPTH;};
-  fractalPanel.querySelector('#fractal-depth-down').onclick=()=>{fractalState.depth=Math.max(1,fractalState.depth-1);syncFractalDepth();};
-  fractalPanel.querySelector('#fractal-depth-up').onclick=()=>{fractalState.depth=Math.min(FRACTAL_MAX_DEPTH,fractalState.depth+1);syncFractalDepth();};
-  syncFractalDepth();
+  const scratch = buildScratchPanel({ palette: paletteApi });
+  const { panel: scratchPanel, sizeRow: scratchSizeRow } = scratch;
+  const fractal = buildFractalPanel({ getColor });
+  const fractalPanel = fractal.panel;
+  scratchPanel.hidden = fractalPanel.hidden = true;
+  palette.append(scratch.tips);
+  parameter.append(scratchPanel, fractalPanel);
   const status=document.querySelector('.canvas-footer');studio.append(status);const zoom=document.querySelector('.zoom-controls');heading.append(zoom);
   document.querySelector('.canvas-heading').hidden=true;
   const footer=document.createElement('div');footer.className='left-actions';
@@ -223,6 +216,7 @@ export function mountClassic({setTool,getColor,setColor,clearAnimations,features
     }
     if (tool === 'pen') return '我的画笔盒';
     if (tool === 'scratch') return '我的刮刮画';
+    if (tool === 'fractal') return '分形图案';
     return (tools.find(([id]) => id === groupTool())?.[1] || '工具') + '怎么玩';
   }
 
@@ -291,39 +285,26 @@ export function mountClassic({setTool,getColor,setColor,clearAnimations,features
     brushRatio.hidden = tool !== 'pen' || pixelPen;
     if (pixelPen) el('tool-hint').textContent = brush.hint;
     el('brush-options').hidden=!['pen','eraser','stamp','clone','scratch',...geometries].includes(tool)||(tool==='eraser'&&el('eraser-mode').value==='rect');document.querySelector('.opacity-control').hidden=['select','magic','move','warp','board-filter','picker','fractal','scratch'].includes(tool)||(tool==='eraser'&&el('eraser-mode').value==='rect');
+    if (tool !== 'scratch' && brushOptions.parentElement !== brushOptionsParent) {
+      brushOptionsParent.prepend(brushOptions);
+    }
     options.hidden=![...options.querySelectorAll('.parameter-slider')].some(item=>!item.hidden);
     document.querySelector('label[for="size"]').textContent=tool==='stamp'?'图案大小':tool==='scratch'?'粗细':'笔尖粗细';
     const map={eraser:showEraserShapes&&el('eraser-mode').value==='shape'?'eraser-shape':'eraser-mode',fill:'fill-mode',select:'selection-shape',warp:'warp-kind','board-filter':'board-filter-kind'};const config=geometries.includes(tool)?'geometry':map[tool],select=config&&el(config);
     if(select){if(config==='eraser-shape'){const back=document.createElement('button');back.type='button';back.className='subtool-card eraser-mode-back';back.textContent='← 其他橡皮';back.onclick=()=>{showEraserShapes=false;sync();};subtools.append(back);}for(const option of select.options){const b=document.createElement('button');b.type='button';b.className='subtool-card';const label=document.createElement('span');label.textContent=sourceUICopy(option);b.append(choiceArt(select,option),label);b.setAttribute('aria-pressed',select.value===option.value);b.onclick=()=>{select.value=option.value;select.dispatchEvent(new Event('input',{bubbles:true}));select.dispatchEvent(new Event('change',{bubbles:true}));sync();};subtools.append(b);}}
     else if (!['pen', 'scratch', 'fractal'].includes(tool)) appendToolCoach(tool);
-    // Keep the shared "我的颜色" shelf visible for scratch painting.  The
-    // scratch-specific controls live below it as three equal parameter cards;
-    // hiding the shared palette made this tool look and behave differently
-    // from every other drawing tool.
-    scratchPanel.hidden=tool!=='scratch';fractalPanel.hidden=tool!=='fractal';palette.hidden=false;moreColor.hidden=false;
-    if(tool==='fractal'){
-      const heading=document.createElement('p');heading.className='tool-coach fractal-coach';heading.textContent='选图案，调颜色，点到画纸上';subtools.append(heading);
-      // 滤镜同款竖排图标列表：卡通 SVG 图标 + 名称，列表长了像画笔盒一样滚动。
-      const list=document.createElement('div');list.className='fractal-presets';list.setAttribute('role','group');list.setAttribute('aria-label','分形图案');
-      for(const preset of FRACTAL_PRESETS){
-        const card=document.createElement('button');card.type='button';card.className='subtool-card fractal-preset-card';card.dataset.fractalPreset=preset.id;card.title=preset.hint;card.setAttribute('aria-pressed',String(fractalState.preset===preset.id));
-        const art=document.createElement('span');art.className='fractal-preset-icon';art.setAttribute('aria-hidden','true');art.innerHTML=`<svg viewBox="0 0 64 64" fill="none" stroke="#8d654c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${FRACTAL_PRESET_ICONS[preset.id]||''}</svg>`;
-        card.append(art,Object.assign(document.createElement('span'),{textContent:preset.name}));
-        card.onclick=()=>{fractalState.preset=preset.id;for(const item of list.children)item.setAttribute('aria-pressed',String(item===card));};
-        list.append(card);
-      }
-      subtools.append(list);
-    }
-    if(tool==='scratch'){
-      applyScratchShelf({parameter,brushOptions,options,primary,panel:scratchPanel,sizeRow:scratchSizeRow});
-    } else {
-      releaseScratchShelf({parameter,brushOptions,panel:scratchPanel,brushOptionsParent,dock});
+    scratchPanel.hidden = scratch.tips.hidden = tool !== 'scratch';
+    palette.hidden = false;
+    moreColor.hidden = tool === 'scratch';
+    if (tool === 'fractal') fractal.showPresets(subtools);
+    else fractal.hide();
+    if (tool === 'scratch') {
+      scratch.showPresets(subtools);
+      if (brushOptions.parentElement !== scratchSizeRow) scratchSizeRow.append(brushOptions);
+      parameter.scrollTop = 0;
+      options.hidden = primary.hidden = true;
     }
     if(tool==='eraser'){const clear=document.createElement('button');clear.id='clear-animations';clear.className='subtool-card';clear.innerHTML=playfulIcon('eraser')+'<span>清除所有动图</span>';clear.title='保留背景和画笔；可以撤销';clear.onclick=clearAnimations;subtools.append(clear);}
-    if(tool==='scratch'){const reset=document.createElement('button');reset.className='subtool-card scratch-reset-card';reset.innerHTML=playfulIcon('scratch')+'<span>重新覆盖</span>';reset.title='恢复覆盖层，可以再次刮开';reset.onclick=()=>document.dispatchEvent(new Event('scratch-reset'));subtools.append(reset);
-      // 关闭刮刮画的开关：整个卡（覆盖层＋底色）一次性移除并可用撤销找回，
-      // 原画作与背景从未被破坏，去掉后立即恢复完整画面。
-      const remove=document.createElement('button');remove.className='subtool-card scratch-remove-card';remove.innerHTML=playfulIcon('new-paper')+'<span>去掉刮刮画</span>';remove.title='移除覆盖层和底色，完整恢复画面；可以撤销';remove.onclick=()=>document.dispatchEvent(new Event('scratch-remove'));subtools.append(remove);}
   }
   document.addEventListener('toolchange',()=>{const i=tools.findIndex(t=>t[0]===groupTool());const compact=matchMedia('(max-width: 860px), (max-height: 600px)').matches;if(compact){if(page!==0){page=0;renderTools();}}else if(i>=0&&pageOf(i)!==page){page=pageOf(i);renderTools();}sync();});document.addEventListener('themechange',syncBrushSamples);document.addEventListener('change',e=>{if(e.target===el('brush'))chooseBrush(e.target.value);else if(['geometry','eraser-mode','eraser-shape','fill-mode','selection-shape','warp-kind','board-filter-kind'].includes(e.target.id)){if(e.target===el('eraser-mode'))showEraserShapes=e.target.value==='shape';sync();}});
   function syncLibraryTabs(open) {
@@ -454,5 +435,5 @@ export function mountClassic({setTool,getColor,setColor,clearAnimations,features
   el('add-layer').innerHTML=playfulIcon('paper')+'<span>加一张透明画纸</span>';el('add-layer').setAttribute('aria-label','加一张透明画纸');
   layerDialog.querySelector('[data-close]').textContent='选好了，返回画纸';
   const strokeSize = () => document.body.hasAttribute('data-pixel-pen') ? pixelPenSize() : Number(el('size').value);
-  sync();return {groups:tools,sync,pickCustom:paletteApi.openCustom,strokeSize,switchPenSettings};
+  sync();return {groups:tools,sync,pickCustom:paletteApi.openCustom,strokeSize,switchPenSettings, scratchTip: scratch.getTip, syncScratch: scratch.sync};
 }

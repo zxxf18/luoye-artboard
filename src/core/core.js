@@ -8,6 +8,7 @@ export { floodFill, closedFloodFill };
 export const MAX_SPRITES_PER_LAYER=100000;
 export const MAX_PROJECT_SPRITES=500000;
 export const MAX_LAYERS=200;
+export const SCRATCH_BASE_MODES = Object.freeze(['solid', 'rainbow', 'aurora', 'sunset', 'transparent']);
 export function fitInside(width, height, maxWidth, maxHeight) {
   const scale = Math.min(maxWidth / width, maxHeight / height);
   return { width: Math.round(width * scale), height: Math.round(height * scale) };
@@ -93,7 +94,7 @@ export function validateProject(value) {
       for (const key of ['color', 'secondaryColor', 'baseColor', 'baseSecondaryColor']) {
         if (layer.scratchStyle[key] !== undefined && (typeof layer.scratchStyle[key] !== 'string' || layer.scratchStyle[key].length > 128)) fail('刮刮画颜色无效。');
       }
-      if (layer.scratchStyle.baseMode !== undefined && !['solid', 'rainbow', 'transparent'].includes(layer.scratchStyle.baseMode)) fail('刮刮画底色模式无效。');
+      if (layer.scratchStyle.baseMode !== undefined && !SCRATCH_BASE_MODES.includes(layer.scratchStyle.baseMode)) fail('刮刮画底色模式无效。');
     }
     png(layer.image, layer.width, layer.height);
     bytes += layer.image.length;

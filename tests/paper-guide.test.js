@@ -2,20 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mountPaperGuide } from '../src/ui/paper-guide.js';
 
-function setup(t, overrides = {}) {
-  const prior = globalThis.document;
-  t.after(() => {
-    if (prior === undefined) delete globalThis.document;
-    else globalThis.document = prior;
-  });
-  const hint = { setAttribute() {} }, label = {};
-  globalThis.document = Object.assign(new EventTarget(), { createElement: () => hint });
-  const painting = Object.assign(new EventTarget(), {
-    dataset: { tool: 'pen' }, parentElement: { append() {} },
-    setAttribute() {}, removeAttribute() {}, focus() { this.focused = true; },
-  });
+function setup(overrides = {}) {
+  const label = {};
+  const painting = { focus() { this.focused = true; } };
   const undo = {
-    querySelector: () => label, setAttribute() {}, toggleAttribute() {}, disabled: true,
+    querySelector: () => label, setAttribute(name, value) { this[name] = value; }, disabled: true,
   };
   const state = { backups: [], restored: [], resets: 0 };
   const guide = mountPaperGuide({
@@ -30,23 +21,24 @@ function setup(t, overrides = {}) {
     restore: async project => { state.restored.push(project); guide.edited(); },
     ...overrides,
   });
-  return { guide, state, hint, label, undo, painting };
+  return { guide, state, label, undo, painting };
 }
 
-test('only recovery shows a paper hint and it never consumes a stroke', async t => {
-  const { hint, painting, guide } = setup(t);
-  assert.equal(hint.hidden, true);
+test('new paper offers recovery in the toolbar without adding anything to the canvas', async () => {
+  const { guide, undo, label } = setup();
   guide.edited();
   await guide.newPaper();
-  assert.equal(hint.hidden, false);
-  assert.match(hint.innerHTML, /找回/);
-  assert.ok(painting.dispatchEvent(new Event('pointerdown', { cancelable: true })));
-  assert.equal(hint.hidden, true);
-  assert.equal(guide.canRecover, true);
+  assert.equal(undo['aria-label'], '找回上一张');
+  assert.equal(undo.title, '找回上一张');
+  assert.equal(label.textContent, '找回');
+  guide.edited();
+  assert.equal(undo['aria-label'], '撤销');
+  assert.equal(label.textContent, '撤销');
+  assert.equal(guide.canRecover, false);
 });
 
-test('a new empty canvas is not backed up, and two New taps recover the same drawing', async t => {
-  const { guide, state, label, undo, painting } = setup(t);
+test('a new empty canvas is not backed up, and two New taps recover the same drawing', async () => {
+  const { guide, state, label, undo, painting } = setup();
   await guide.newPaper();
   assert.equal(guide.canRecover, false);
   guide.edited();
@@ -62,9 +54,9 @@ test('a new empty canvas is not backed up, and two New taps recover the same dra
   assert.equal(guide.canRecover, false);
 });
 
-test('a failed archive leaves the old picture intact and a failed restore is retryable', async t => {
+test('a failed archive leaves the old picture intact and a failed restore is retryable', async () => {
   let full = true;
-  const { guide, state } = setup(t, {
+  const { guide, state } = setup({
     backup: async () => { if (full) throw Error('full'); return 'id'; },
     load: async () => undefined,
   });
@@ -77,9 +69,9 @@ test('a failed archive leaves the old picture intact and a failed restore is ret
   assert.equal(guide.canRecover, true);
 });
 
-test('a drawing edited while its predecessor loads cannot be replaced by the old backup', async t => {
+test('a drawing edited while its predecessor loads cannot be replaced by the old backup', async () => {
   const pending = Promise.withResolvers();
-  const { guide, label, state } = setup(t, { load: () => pending.promise });
+  const { guide, label, state } = setup({ load: () => pending.promise });
   guide.edited();
   await guide.newPaper();
   const restore = guide.recover();

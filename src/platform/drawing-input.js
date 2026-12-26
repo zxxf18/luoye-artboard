@@ -1,7 +1,7 @@
 import { rgbHex, usesPixelPen } from '../core/brushes.js';
 import { collectPointerSamples, createLatestFrameQueue, isHighFrequencyEraser } from '../core/input-sampling.js';
 import { toUnifiedPointer } from '../core/pointer.js';
-import { placeFractal } from '../ui/fractal-studio.js';
+import { previewFractal } from '../ui/fractal-placement.js';
 
 function mountFilterTarget(engine) {
   const target = document.createElement('div');
@@ -40,7 +40,7 @@ export function mountDrawingInput({
   const warpQueue = createLatestFrameQueue(point => {
     if (pointerId !== undefined && warping()) engine.update(point);
   });
-  let pointerId, filter, stampTimer, hoverPoint;
+  let pointerId, fractal, filter, stampTimer, hoverPoint;
 
   function previewStamp(point) {
     hoverPoint = point;
@@ -72,10 +72,8 @@ export function mountDrawingInput({
     }
     if (tool === 'text') return styledText.open(point);
     if (tool === 'fractal') {
-      return run(() => {
-        placeFractal(engine, point, { color });
-        toast('分形已放到画纸上，可以移动和放大它');
-      });
+      fractal = previewFractal(engine, point, rect);
+      return;
     }
     if (tool === 'board-filter') {
       filter = creative.options();
@@ -93,6 +91,13 @@ export function mountDrawingInput({
     // separate addLayer event to keep IDs stable across cancellation and replay.
     if (tool === 'stamp' && engine.fairyMode !== 'dynamic') engine.ensureDrawingLayer('魔法袋笔迹');
     else if (tool === 'pen' || (tools.isShape(tool) && !engine.path)) engine.ensureDrawingLayer();
+    if (tool === 'scratch') {
+      // A low-opacity brush or a narrow nib must never leave the foil half-covered.
+      return engine.begin(point, {
+        tool, color, ...assist.options(), size: classic.strokeSize(), scratchTip: classic.scratchTip(),
+        opacity: 1, ratio: 1, brush: 'pencil', pointerType: pointer.pointerType,
+      });
+    }
     const options = {
       tool, color, opacity: Number(el('opacity').value) / 100,
       ...studio.options(), ...materials.options(), ...assist.options(),
@@ -121,7 +126,7 @@ export function mountDrawingInput({
       toast(error.message);
       return;
     }
-    if (!filter && !engine.gesture) return;
+    if (!fractal && !filter && !engine.gesture) return;
     pointerId = event.pointerId;
     try {
       canvas.setPointerCapture(pointerId);
@@ -144,6 +149,7 @@ export function mountDrawingInput({
     // All coalesced samples use one layout read. Ordinary hover needs none.
     const rect = canvas.getBoundingClientRect();
     if (preview) previewStamp(engine.point(event, rect));
+    if (fractal) return fractal.update(engine.point(event, rect));
     if (filter) return filterTarget.position(engine.point(event, rect), rect);
     if (!gesture || pointerId === undefined) return;
     if (warping()) return warpQueue.enqueue(engine.point(event, rect));
@@ -174,6 +180,14 @@ export function mountDrawingInput({
   // a deliberate pointer up applies a filter or adds a final pixel-pen point.
   function finish({ cancel = false, up } = {}) {
     clearInterval(stampTimer);
+    if (fractal) {
+      const placement = fractal;
+      fractal = undefined;
+      placement.hide();
+      release();
+      if (up) run(() => placement.commit(engine.point(up)));
+      return;
+    }
     const pending = filter;
     let target;
     try {
@@ -185,7 +199,7 @@ export function mountDrawingInput({
       } else {
         if (cancel) warpQueue.cancel();
         else warpQueue.flush();
-        if (up && engine.gesture && usesPixelPen(engine.gesture.options)) engine.update(engine.point(up));
+        if (up && engine.gesture && (usesPixelPen(engine.gesture.options) || engine.gesture.options.tool === 'scratch')) engine.update(engine.point(up));
         engine.end(cancel);
       }
     } finally {

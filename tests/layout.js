@@ -250,6 +250,8 @@ async function checkToolGalleryInterleave(doc){
  gotoPage(3);doc.querySelector('#tools .tool-button[data-tool="scratch"]:not([hidden])').click();await pause(150);
  assert(!doc.body.classList.contains('library-open'),'切刮刮画后图库没有收起');
  assert(isVisible(doc.querySelector('.scratch-style-panel')),'刮刮画参数面板没有出现');
+ click('mode-library');await pause(100);
+ assert(!isVisible(doc.querySelector('.scratch-style-panel')),'打开图库后仍显示刮刮画配色');
  // 分形在第二页：按钮必须有真实渲染尺寸（曾有一条遗留 display:none 规则把它藏成零尺寸）。
  for(let i=0;i<4&&!doc.querySelector('#tools .tool-button[data-tool="fractal"]')?.getClientRects().length;i++)doc.getElementById('tool-page').click();
  const fractalButton=doc.querySelector('#tools .tool-button[data-tool="fractal"]:not([hidden])');
@@ -259,7 +261,9 @@ async function checkToolGalleryInterleave(doc){
  assert(isVisible(doc.querySelector('.fractal-params')),'分形参数面板没有出现');
  // 图库开着打开小动画／像素画弹窗：关闭后状态栏不残留、模式按钮不自相矛盾。
  for(const feature of ['animation','pixel']){
-  click('mode-library');await pause(100);
+  if(!doc.body.classList.contains('library-open')){click('mode-library');await pause(100);}
+  assert(doc.body.classList.contains('library-open'),'无法从分形进入图库');
+  assert(!isVisible(doc.querySelector('.fractal-params')),'打开图库后仍显示分形参数');
   // 功能按钮（小动画／像素画）位置随分页调整而变化，翻到可见为止。
   for(let i=0;i<4&&!doc.querySelector(`#tools .tool-button[data-tool="${feature}"]`)?.getClientRects().length;i++)doc.getElementById('tool-page').click();
   doc.querySelector(`#tools .tool-button[data-tool="${feature}"]:not([hidden])`).click();await pause(150);

@@ -146,19 +146,57 @@ try {
 
   // 6. fractal placement
   await selectTool('fractal');
-  const b6 = box();
+  const sample = () => doc.querySelector('.fractal-sample canvas').toDataURL();
+  const originalSample = sample(), originalInk = doc.querySelector('.fractal-ink');
+  $('background-palette').click();
+  doc.querySelector('#palette-dialog [aria-label="苹果红"]').click();
+  $('palette-apply').click(); await pause(40);
+  check(originalInk.ariaPressed === 'true' && sample() === originalSample, '修改第二色不改变分形原色');
+  const swatch = doc.querySelector('#swatches [data-color="#ed9448"]');
+  swatch.click();
+  check(originalInk.ariaPressed === 'false' && sample() !== originalSample, '选色后立即更新分形预览');
+  originalInk.click();
+  check(originalInk.ariaPressed === 'true' && sample() === originalSample, '点原色还原图案配色');
+  const b6 = box(), beforeFractal = view.LUOYEPerformance().layers;
   canvas.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: 9, pointerType: 'mouse', buttons: 1, clientX: b6.left + 400, clientY: b6.top + 300 }));
   canvas.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 9, clientX: b6.left + 400, clientY: b6.top + 300 }));
   await pause(80);
-  check(doc.querySelector('#toast, [role="status"]')?.textContent.includes('分形') || true, '分形放置有反馈');
+  check(view.LUOYEPerformance().layers === beforeFractal + 1 && !doc.querySelector('.fractal-placement'), '分形落图后只增加一个图层，并移除手势预览');
+  const afterTap = canvas.toDataURL();
+  await drag(240, 120, 330, 210);
+  check(view.LUOYEPerformance().layers === beforeFractal + 2 && canvas.toDataURL() !== afterTap, '拖动分形后落到新图层');
+  $('undo').click(); await settle();
+  check(canvas.toDataURL() === afterTap, '撤销拖放只移除刚放下的图案');
 
   // 7. scratch: cover, scratch, remove, stays on the page
+  const beforeScratch = canvas.toDataURL();
   await selectTool('scratch'); await pause(60);
+  check(swatch.ariaPressed === 'true', '离开分形原色后恢复画笔选色');
+  const foil = canvas.toDataURL();
+  doc.querySelector('.scratch-tips [data-tip="stars"]').click();
   await drag(200, 350, 400, 400);
+  const scratched = canvas.toDataURL();
+  check(foil !== beforeScratch && scratched !== foil, '星星刮笔能刮开纸面');
+  doc.querySelector('[data-scratch-style="aurora"]').click(); await settle();
+  check(canvas.toDataURL() !== scratched, '更换底色后刮痕立即变色');
+  $('undo').click(); await settle();
+  check(canvas.toDataURL() === scratched && doc.querySelector('[data-scratch-style="rainbow"]').ariaPressed === 'true',
+    '撤销换色后画面与选中色同步还原');
+  doc.querySelector('.scratch-reset-card').click(); await settle();
+  check(canvas.toDataURL() === foil, '重新覆盖不留刮痕');
+  $('undo').click(); await settle();
+  check(canvas.toDataURL() === scratched, '撤销重盖找回刮痕');
+  await selectTool('pen');
+  await drag(60, 200, 190, 250);
+  check(canvas.toDataURL() !== scratched, '切换画笔后新笔迹在刮刮画上可见');
+  $('undo').click(); await settle();
+  check(canvas.toDataURL() === scratched, '撤销画笔不会改变刮痕');
+  await selectTool('scratch');
   check(doc.querySelector('#painting').dataset.tool === 'scratch', '刮刮画保持在原页面');
   const remove = [...doc.querySelectorAll('button')].find(x => x.textContent.includes('去掉刮刮画'));
   check(!!remove, '去掉刮刮画按钮存在');
-  remove.click(); await pause(60);
+  remove.click(); await settle();
+  check(canvas.toDataURL() === beforeScratch, '去掉刮刮画后原作逐像素还原');
   check(doc.querySelector('#painting').dataset.tool === 'scratch', '去掉覆盖层后仍在刮刮画工具');
 
   // Reproduce sparse hardware samples and a second touch while a pen
@@ -250,6 +288,11 @@ try {
   check(textLayer.name === textName && Math.abs(textLayer.x - (canvas.width - textWidth / 2 + offset[0])) < 2 &&
     Math.abs(textLayer.y - (canvas.height - textHeight / 2 + offset[1])) < 2, '右下角插入的文字留在画纸内并可拖动');
   check(Math.abs(textLayer.scale - 1.15) < .001 && textLayer.rotation === 15, '文字缩放和旋转保存到同一图层');
+  // Flushing writes a draft. New Paper is the operation that archives
+  // the current picture to the gallery, including the placed fractal.
+  $('new-quick').click();
+  for (let i = 0; i < 80 && $('undo').title !== '找回上一张'; i++) await pause(50);
+  check($('undo').title === '找回上一张' && !doc.querySelector('.paper-guide'), '新画纸备份完成，找回入口留在工具栏');
   await new Promise(resolve => { frame.onload = resolve; frame.src = '/'; });
   await new Promise(resolve => { if (frame.contentDocument.body.dataset.appReady) resolve(); else new MutationObserver(() => frame.contentDocument.body.dataset.appReady && resolve()).observe(frame.contentDocument.body, { attributes: true }); });
   const doc2 = frame.contentDocument;

@@ -1,25 +1,5 @@
-import { playfulIcon } from './playful-icons.js';
-
-// The guide is a sibling of the painted pixels. It never captures a stroke,
-// enters a snapshot, or takes up space in the toolbars.
 export function mountPaperGuide({ painting, undo, backup, load, restore, reset }) {
-  const hint = document.createElement('div');
-  hint.className = 'paper-guide';
-  hint.id = 'paper-guide';
-  hint.setAttribute('role', 'status');
-  painting.parentElement.append(hint);
   let blank = true, previousId;
-
-  function show(icon, message) {
-    hint.innerHTML = playfulIcon(icon) + '<span>' + message + '</span>';
-    hint.hidden = false;
-    painting.setAttribute('aria-describedby', hint.id);
-  }
-
-  function hide() {
-    hint.hidden = true;
-    painting.removeAttribute('aria-describedby');
-  }
 
   function labelUndo(recover) {
     const label = recover ? '找回上一张' : '撤销';
@@ -30,7 +10,6 @@ export function mountPaperGuide({ painting, undo, backup, load, restore, reset }
 
   function edited() {
     blank = false;
-    if (!hint.hidden) hide();
     if (previousId) {
       previousId = undefined;
       labelUndo(false);
@@ -47,7 +26,6 @@ export function mountPaperGuide({ painting, undo, backup, load, restore, reset }
     if (id) {
       labelUndo(true);
       undo.disabled = false;
-      show('undo', '点「找回」，接着画上一张');
     }
   }
 
@@ -62,10 +40,5 @@ export function mountPaperGuide({ painting, undo, backup, load, restore, reset }
     painting.focus({ preventScroll: true });
   }
 
-  hide();
-  painting.addEventListener('pointerdown', hide);
-  document.addEventListener('toolchange', () => {
-    if (painting.dataset.tool !== 'pen') hide();
-  });
   return { edited, newPaper, recover, get canRecover() { return Boolean(previousId); } };
 }

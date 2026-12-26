@@ -48,12 +48,13 @@ export class DrawingEngine extends EditorEngine {
     const existing = this.layers.find(layer => layer.role === 'scratch-base');
     if (existing) return existing;
     const canvas = makeCanvas(this.width, this.height);
-    paintScratchBase(canvas.getContext('2d'), this.width, this.height, style);
+    paintScratchBase(canvas.getContext('2d'), this.width, this.height, style, this.legacyScratchPalette);
     const firstArtwork = this.layers.findIndex(layer => layer.role !== 'background' && layer.role !== 'scratch-base');
     return this.addLayer('刮刮画底色', canvas, record, { role: 'scratch-base', sourceId: 'scratch-base', insertAt: firstArtwork < 0 ? this.layers.length : firstArtwork });
   }
   createScratchCard(options = {}) {
-    const style = scratchStyle(options), before = this.layers.slice(), previous = this.activeId;
+    if (this.layers.some(layer => layer.role === 'scratch')) return this.setScratchStyle(options);
+    const style = scratchStyle(options, this.legacyScratchPalette), before = this.layers.slice(), previous = this.activeId;
     // Reserve both layers before the base can become visible or active.
     if (!before.some(layer => layer.role === 'scratch-base')) {
       const blank = { width: this.width, height: this.height };
@@ -67,20 +68,49 @@ export class DrawingEngine extends EditorEngine {
     this.changed(); return cover;
   }
   setScratchStyle(next = {}) {
-    const cover = this.layers.find(layer => layer.role === 'scratch');
-    if (!cover) return this.createScratchCard(next);
-    const style = scratchStyle({ ...cover.scratchStyle, ...next }), base = this.ensureScratchBase(style);
-    const beforeCover = cover.canvas, beforeBase = base.canvas, beforeStyle = scratchStyle(cover.scratchStyle);
-    if (JSON.stringify(beforeStyle) === JSON.stringify(style)) return cover;
-    const nextCover = makeCanvas(this.width, this.height), coverContext = nextCover.getContext('2d');
-    paintScratchCover(coverContext, this.width, this.height, style);
-    coverContext.globalCompositeOperation = 'destination-in'; coverContext.drawImage(beforeCover, 0, 0);
-    const nextBase = makeCanvas(this.width, this.height); paintScratchBase(nextBase.getContext('2d'), this.width, this.height, style);
-    cover.canvas = nextCover; cover.scratchStyle = style; base.canvas = nextBase;
-    this.history.push({ bytes: this.width * this.height * 4 * 4, undo: () => { cover.canvas = beforeCover; cover.scratchStyle = beforeStyle; base.canvas = beforeBase; }, redo: () => { cover.canvas = nextCover; cover.scratchStyle = style; base.canvas = nextBase; } });
-    this.changed(); return cover;
+    if (!this.layers.some(layer => layer.role === 'scratch')) return this.createScratchCard(next);
+    const cover = this.prepareScratchCard();
+    const base = this.layers.find(layer => layer.role === 'scratch-base');
+    const before = scratchStyle(cover.scratchStyle);
+    const style = scratchStyle({ ...before, ...next });
+    const changeCover = style.color !== before.color || style.secondaryColor !== before.secondaryColor;
+    const changeBase = style.baseMode !== before.baseMode || (style.baseMode === 'solid' &&
+      (style.baseColor !== before.baseColor || style.baseSecondaryColor !== before.baseSecondaryColor));
+    if (!changeCover && !changeBase) return cover;
+
+    // Swap only the affected surfaces. A base change must leave every
+    // antialiased pixel of the cover (including past scratches) untouched.
+    const oldCover = cover.canvas, oldBase = base.canvas;
+    let newCover = oldCover, newBase = oldBase, bytes = 0;
+    if (changeCover) {
+      newCover = makeCanvas(cover.width, cover.height);
+      const ctx = newCover.getContext('2d');
+      paintScratchCover(ctx, cover.width, cover.height, style, this.legacyScratchPalette);
+      ctx.globalCompositeOperation = 'destination-in';
+      ctx.drawImage(oldCover, 0, 0);
+      ctx.globalCompositeOperation = 'source-over';
+      bytes += cover.width * cover.height * 8;
+    }
+    if (changeBase) {
+      newBase = makeCanvas(base.width, base.height);
+      paintScratchBase(newBase.getContext('2d'), base.width, base.height, style, this.legacyScratchPalette);
+      bytes += base.width * base.height * 8;
+    }
+    const apply = (palette, top, bottom) => {
+      cover.scratchStyle = palette;
+      cover.canvas = top;
+      base.canvas = bottom;
+    };
+    const redo = () => apply(style, newCover, newBase);
+    redo();
+    this.history.push({ bytes, undo: () => apply(before, oldCover, oldBase), redo });
+    this.changed();
+    return cover;
   }
   ensureDrawingLayer(name = '我的画笔') {
+    // New strokes belong above the foil so they're visible immediately.
+    // Old recordings explicitly inserted their ink underneath the cover.
+    if (!this.legacyScratchPalette) return super.ensureDrawingLayer(name);
     const scratchIndex = this.layers.findIndex(layer => layer.role === 'scratch');
     if (scratchIndex < 0) return super.ensureDrawingLayer(name);
     const active = this.active;
@@ -88,24 +118,44 @@ export class DrawingEngine extends EditorEngine {
     return this.addLayer(name, makeCanvas(this.width, this.height), true, { insertAt: scratchIndex });
   }
   prepareScratchCard() {
-    const existing = this.layers.find(layer => layer.role === 'scratch');
-    if (!existing) return this.createScratchCard();
-    this.ensureScratchBase(scratchStyle(existing.scratchStyle));
-    const index = this.layers.indexOf(existing), previous = this.activeId, visible = existing.visible;
-    if (index !== this.layers.length - 1) this.layers.splice(this.layers.length - 1, 0, this.layers.splice(index, 1)[0]);
-    existing.visible = true; this.activeId = existing.id;
-    if (index !== this.layers.length - 1 || !visible) this.changed(); else this.render();
-    return existing;
+    const cover = this.layers.find(layer => layer.role === 'scratch');
+    if (!cover) return this.createScratchCard();
+    const missingBase = !this.layers.some(layer => layer.role === 'scratch-base');
+    if (cover === this.layers.at(-1) && cover.visible && !missingBase) {
+      if (this.activeId !== cover.id) {
+        this.activeId = cover.id;
+        this.render();
+      }
+      return cover;
+    }
+    // Bringing a covered, hidden or legacy card back to the front is a
+    // document edit. Preserve the old order and selection for undo.
+    const before = this.layers.slice(), previous = this.activeId, visible = cover.visible;
+    if (missingBase) this.ensureScratchBase(cover.scratchStyle);
+    const after = this.layers.filter(layer => layer !== cover);
+    after.push(cover);
+    const apply = (layers, active, show) => {
+      this.restoreLayerStack(layers, active);
+      cover.visible = show;
+    };
+    const redo = () => apply(after, cover.id, true);
+    redo();
+    this.history.push({ bytes: missingBase ? this.width * this.height * 4 : 0,
+      undo: () => apply(before, previous, visible), redo });
+    this.changed();
+    return cover;
   }
   resetScratchCard() {
-    const layer = this.layers.find(item => item.role === 'scratch');
-    if (!layer) return this.prepareScratchCard();
-    const ctx = layer.canvas.getContext('2d'), before = ctx.getImageData(0, 0, layer.width, layer.height), style = scratchStyle(layer.scratchStyle);
-    ctx.save(); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.clearRect(0, 0, layer.width, layer.height); paintScratchCover(ctx, layer.width, layer.height, style); ctx.restore();
-    layer.scratchDirtyTiles = new Set();
-    const after = ctx.getImageData(0, 0, layer.width, layer.height);
-    this.history.push({ bytes: before.data.byteLength * 2, undo: () => ctx.putImageData(before, 0, 0), redo: () => ctx.putImageData(after, 0, 0) });
-    this.changed(); return layer;
+    if (!this.layers.some(layer => layer.role === 'scratch')) return this.prepareScratchCard();
+    const cover = this.prepareScratchCard(), before = cover.canvas, mask = cover.eraseMask;
+    const fresh = makeCanvas(cover.width, cover.height);
+    paintScratchCover(fresh.getContext('2d'), cover.width, cover.height, cover.scratchStyle, this.legacyScratchPalette);
+    const redo = () => { cover.canvas = fresh; delete cover.eraseMask; };
+    redo();
+    this.history.push({ bytes: cover.width * cover.height * (mask ? 12 : 8),
+      undo: () => { cover.canvas = before; if (mask) cover.eraseMask = mask; }, redo });
+    this.changed();
+    return cover;
   }
   /**
    * Remove the scratch card entirely (cover plus reveal base) in one undoable
@@ -453,7 +503,12 @@ export class DrawingEngine extends EditorEngine {
     this.render();
   }
   drawBrushSegment(ctx, g, a, b, touched) {
-    const width = g.options.size / g.layer.scale, pad = width * 2 + 4;
+    const width = g.options.size / g.layer.scale;
+    // Scratch tips fit inside their radius. Keep an antialiasing margin
+    // and account for the stretched round tip used by older recordings.
+    const pad = g.options.tool === 'scratch'
+      ? width * .5 * Math.max(1, Math.min(2, g.options.ratio ?? 1)) + 2
+      : width * 2 + 4;
     const pen = g.options.tool === 'pen';
     const texture = pen && g.options.fillSource === 'texture' ? this.paintTexture : null;
     const paper = pen && g.options.paperGrain ? this.paperTexture : null;

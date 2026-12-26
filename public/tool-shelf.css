@@ -12,42 +12,14 @@
   font: clamp(14px, calc(14px * var(--u)), 17px)/1.35 'PingFang SC', 'Microsoft YaHei', sans-serif;
   overflow: auto; scrollbar-width: thin;
 }
-.playroom .classic-parameters:has(.options-bar > label[data-option=pen]:not([hidden])) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.playroom[data-classic-tool="scratch"] .tool-dock,
-.playroom .tool-dock:has(.scratch-style-panel:not([hidden])) { grid-template-rows: 48px minmax(0, 1fr); }
-.playroom[data-classic-tool="scratch"] .tool-dock .quick-palette { display: flex !important; }
-.playroom[data-classic-tool="scratch"] .tool-dock .classic-parameters { flex: 1 1 auto; min-height: 0; }
-.playroom[data-classic-tool="scratch"][data-mobile-panel="options"] .tool-dock .classic-parameters { overflow: hidden !important; }
-@media (max-width: 640px), (max-height: 500px) {
-  .playroom[data-classic-tool="scratch"][data-mobile-panel="options"] .tool-dock .classic-parameters .scratch-style-panel {
-    position: absolute !important; top: 0 !important; left: 0 !important; right: 0 !important; bottom: auto !important;
-    width: auto; margin: 0; align-self: stretch; flex: 0 0 auto;
-  }
+.playroom:not(.library-open) .classic-parameters:has(.options-bar > label[data-option=pen]:not([hidden])) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.playroom[data-classic-tool="scratch"] .classic-parameters {
+  overflow: hidden; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr);
 }
-.playroom[data-classic-tool="scratch"] .classic-parameters { position: relative; overflow: hidden; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
-.playroom[data-classic-tool="scratch"] .classic-parameters .choice-button,
-.playroom[data-classic-tool="scratch"] .classic-parameters .detail-bar,
-.playroom[data-classic-tool="scratch"] .classic-parameters .opacity-control,
-.playroom[data-classic-tool="scratch"] .classic-parameters #stroke-buttons,
-.playroom[data-classic-tool="scratch"] .classic-parameters label[for="brush-ratio"] { display: none !important; }
-.playroom[data-classic-tool="scratch"] .classic-parameters #brush-options { grid-column: 1; grid-row: 2; }
-.playroom[data-classic-tool="scratch"] .scratch-style-panel { position: static; display: grid !important; min-height: 0; grid-column: 1; grid-row: 1; align-self: stretch; overflow: hidden; }
-.playroom .classic-parameters:has(.scratch-style-panel:not([hidden])) { position: relative; overflow: hidden; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
-.playroom .classic-parameters:has(.scratch-style-panel:not([hidden])) .choice-button,
-.playroom .classic-parameters:has(.scratch-style-panel:not([hidden])) .detail-bar,
-.playroom .classic-parameters:has(.scratch-style-panel:not([hidden])) .opacity-control,
-.playroom .classic-parameters:has(.scratch-style-panel:not([hidden])) #stroke-buttons,
-.playroom .classic-parameters:has(.scratch-style-panel:not([hidden])) label[for="brush-ratio"] { display: none !important; }
-.playroom .classic-parameters:has(.scratch-style-panel:not([hidden])) #brush-options { grid-column: 1; grid-row: 2; }
-.playroom .classic-parameters:has(.scratch-style-panel:not([hidden])) .scratch-style-panel { position: static; display: grid !important; min-height: 0; grid-column: 1; grid-row: 1; overflow: hidden; }
-.playroom[data-classic-tool="scratch"] .classic-parameters .options-bar[hidden],
-.playroom[data-classic-tool="scratch"] .classic-parameters .primary-brush-options[hidden] { display: none !important; }
-
-/* Scratch keeps the shared color shelf in the dock's first row. Its own
-   settings use a two-by-two arrangement: cover and scratch colors occupy the
-   left two-thirds in separate rows, while the stroke-size card occupies the
-   right third and spans both rows. The section is surface-less so these cards
-   read at the same level as the other parameter controls. */
+.playroom[data-classic-tool="scratch"] .classic-parameters :is(.choice-button,.detail-bar,.opacity-control,#stroke-buttons,label[for="brush-ratio"]),
+.playroom:is([data-classic-tool="scratch"],[data-classic-tool="fractal"]) .tool-dock .classic-parameters :is(.options-bar,.primary-brush-options)[hidden] {
+  display: none !important;
+}
 .playroom .scratch-style-panel {
   position: static !important;
   display: grid !important;
@@ -143,18 +115,6 @@
 .playroom .scratch-size-row #brush-options select,
 .playroom .scratch-size-row #brush-options .divider { display: none !important; }
 
-/* The scratch-specific placement rules above predate the two-row layout and
-   carry a stronger selector. Keep the size card in the right column while it
-   spans both color rows. */
-.playroom[data-classic-tool="scratch"] .classic-parameters .scratch-size-row #brush-options,
-.playroom .classic-parameters:has(.scratch-style-panel:not([hidden])) .scratch-size-row #brush-options {
-  grid-column: 1;
-  grid-row: 1;
-}
-
-/* The scratch card uses an explicit grid display while active. Keep the
-   native hidden contract stronger than that active-state rule when another
-   tool is selected. */
 .playroom .scratch-style-panel[hidden] { display: none !important; }
 
 /* The smallest WebView sheet has only a short strip above the canvas. Keep
@@ -187,63 +147,46 @@
   }
   .playroom[data-mobile-panel="options"] .tool-dock .more-colors .playful-icon { width: 18px; height: 18px; }
   .playroom[data-mobile-panel="options"] .tool-dock .classic-parameters { gap: 2px !important; padding: 2px !important; }
-  .playroom[data-mobile-panel="options"] .classic-parameters .scratch-style-panel:not([hidden]),
-  .playroom[data-classic-tool="scratch"][data-mobile-panel="options"] .tool-dock .classic-parameters .scratch-style-panel {
-    position: static !important;
-    inset: auto !important;
-    display: grid !important;
-    height: auto !important;
-    min-height: 0 !important;
-    flex: 1 1 auto;
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-    grid-template-rows: repeat(2, minmax(0, 1fr));
-    padding: 0 !important;
-    gap: 2px !important;
-  }
-  .playroom[data-mobile-panel="options"] .scratch-color-grid {
-    display: grid;
-    grid-column: 1;
-    grid-row: 1 / span 2;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: repeat(2, minmax(0, 1fr));
-    gap: 2px;
-  }
-  .playroom[data-mobile-panel="options"] .scratch-size-row {
-    display: grid;
-    grid-column: 2;
-    grid-row: 1 / span 2;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr);
-    gap: 0;
-  }
-  .playroom[data-mobile-panel="options"] .scratch-style-group {
-    gap: 2px;
-    padding: 2px 3px;
-    flex-direction: column;
-    justify-content: center;
-    align-items: stretch;
-  }
-  .playroom[data-mobile-panel="options"] .scratch-style-group[data-scratch-kind="cover"] { grid-column: 1; grid-row: 1; }
-  .playroom[data-mobile-panel="options"] .scratch-style-group[data-scratch-kind="base"] { grid-column: 1; grid-row: 2; }
-  .playroom[data-mobile-panel="options"] .scratch-style-label { font-size: 13px; text-align: center; }
-  .playroom[data-mobile-panel="options"] .scratch-style-choices { gap: 3px; overflow: visible; padding: 2px; justify-content: center; }
-  .playroom[data-mobile-panel="options"] .scratch-style-chip,
-  .playroom[data-mobile-panel="options"] .scratch-style-custom {
-    width: 14px; height: 14px; min-width: 14px; min-height: 14px; flex-basis: 14px;
-  }
-  .playroom[data-mobile-panel="options"] .scratch-size-row #brush-options {
-    grid-column: 1; grid-row: 1;
-    min-height: 24px; height: 100%; padding: 1px 3px; gap: 3px;
-  }
-  .playroom[data-mobile-panel="options"] .scratch-size-row #brush-options input[type="range"] {
-    min-height: 18px; height: 18px;
-  }
 }
-@media (max-height: 320px) {
-  .playroom[data-mobile-panel="options"] .scratch-style-group {
-    flex-direction: row;
-    align-items: center;
+
+/* The colour rows and size slider fit in a bottom drawer. Keep enough
+   paper visible in portrait to see the effect of a palette change. */
+@media (max-width: 860px), (max-height: 600px) {
+  .playroom[data-mobile-panel="options"]:is([data-classic-tool="fractal"],[data-classic-tool="scratch"]) .tool-dock {
+    top: auto !important; height: min(216px, calc(100dvh - var(--header) - 60px)) !important;
+    padding: 5px; gap: 4px;
   }
+  .playroom[data-mobile-panel="options"]:is([data-classic-tool="fractal"],[data-classic-tool="scratch"]) .classic-parameters {
+    padding: 3px !important; gap: 0 !important;
+  }
+  .playroom[data-mobile-panel="options"] .scratch-style-panel { gap: 4px; }
+  .playroom[data-mobile-panel="options"] .scratch-color-grid { gap: 4px; }
+  .playroom[data-mobile-panel="options"] .scratch-style-group { padding: 2px 4px; gap: 3px; }
+  .playroom[data-mobile-panel="options"] .scratch-style-label { font-size: 13px; }
+  .playroom[data-mobile-panel="options"] .scratch-size-row #brush-options { padding: 2px; gap: 3px; }
+  .playroom[data-mobile-panel="options"] .scratch-size-row #size { width: 0; min-width: 32px; flex: 1; }
+  .playroom[data-mobile-panel="options"] .scratch-style-choices { padding: 0; gap: 3px; }
+}
+@media (max-width: 545px) and (min-height: 400px) {
+  .playroom[data-mobile-panel="options"][data-classic-tool="scratch"] .tool-dock {
+    height: min(250px, calc(100dvh - var(--header) - 60px)) !important;
+  }
+  .playroom[data-mobile-panel="options"] .scratch-style-panel {
+    grid-template-columns: minmax(0,1fr); grid-template-rows: 1fr 1fr 42px;
+  }
+  .playroom[data-mobile-panel="options"] .scratch-size-row { grid-column: 1; grid-row: 3; }
+  .playroom[data-mobile-panel="options"] .scratch-style-group { flex-direction: column; justify-content: center; }
+  .playroom[data-mobile-panel="options"] .scratch-style-choices { width: 100%; }
+  .playroom[data-mobile-panel="options"] .scratch-style-choices button { --chip: min(32px, 8cqw); }
+}
+@media (max-width: 545px) and (max-height: 399px) {
+  .playroom[data-mobile-panel="options"] .scratch-style-group { flex-direction: row; align-items: center; }
+  .playroom[data-mobile-panel="options"] .scratch-style-label { font-size: 11px; }
+  .playroom[data-mobile-panel="options"] .scratch-style-choices { gap: 2px; }
+  .playroom[data-mobile-panel="options"] .scratch-style-choices button { --chip: min(22px, 4.65cqw); min-width: 0; min-height: 0; }
+  .playroom[data-mobile-panel="options"] .scratch-style-custom .scratch-plus-mark { font-size: 12px; }
+  .playroom .fractal-stepper button { width: 26px; min-width: 26px; height: 26px; min-height: 26px; }
+
 }
 .playroom .brush-inspector, .playroom .sidebar-choice-source, .playroom .deprecated-stroke-control,
 .playroom .options-bar .history-buttons, .playroom .options-bar .divider { display: none !important; }
@@ -416,6 +359,7 @@
 #library-pagination, #library-instruction { display: none; }
 .playroom.library-open .tool-dock { grid-template-rows: minmax(0, 1fr) 58px; }
 .playroom.library-open .tool-dock .quick-palette, .playroom.library-open .primary-brush-options { display: none; }
+.playroom.library-open .classic-parameters :is(.scratch-style-panel, .fractal-params) { display: none !important; }
 .playroom.library-open .tool-dock .right-panel { width: 100%; height: auto; min-height: 0; inset: auto; }
 .playroom.library-open .classic-parameters { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr); padding: 4px 8px; }
 .playroom.library-open .options-bar > :not(#brush-options) { display: none; }
@@ -1173,53 +1117,116 @@
   box-shadow: 0 5px 0 var(--theme-shadow) !important;
 }
 
-/* 分形工坊：左侧图案列表卡片 + 参数栏两行卡片（颜色/次数一行均分、大小一行）。 */
-/* 分形工坊：滤镜同款竖排图标列表——卡通 SVG 图标配奶白圆角底 chip，
-   名称 14px 与画笔卡一致，选中打勾；列表过长时随左栏滚动。 */
-.playroom .fractal-presets { display: flex; flex-direction: column; gap: 5px; width: 100%; }
-.playroom .fractal-preset-card { position: relative; display: flex; align-items: center; justify-content: flex-start; gap: 9px; min-height: 48px; padding: 3px 9px; font-size: calc(14px * var(--u)); border: 2px solid #e8d4af; border-radius: 14px; background: #fffdf5; }
-.playroom .fractal-preset-card[aria-pressed="true"] { border-color: #bb6b39; background: #ffdf9e; }
-.playroom .fractal-preset-card[aria-pressed="true"]:after { content: '✓'; position: absolute; right: 5px; top: 2px; color: #9d542f; font-size: 15px; font-weight: 900; }
-.playroom .fractal-preset-icon { width: 40px; height: 40px; min-width: 40px; display: grid; place-items: center; border-radius: 11px; background: var(--theme-control, #fff3de); overflow: hidden; }
-.playroom .fractal-preset-icon svg { width: 38px; height: 38px; display: block; }
-.playroom .fractal-preset-card > span:last-child { font-size: calc(14px * var(--u)); text-align: left; word-break: keep-all; }
-.playroom .fractal-coach { padding: 8px 10px; font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; text-align: center; border-radius: 14px; }
-.playroom .fractal-params { display: grid; grid-template-rows: minmax(0, 1fr); }
-.playroom .fractal-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 6px; align-items: stretch; padding: 3px 2px; }
-.playroom .fractal-field { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; min-height: 42px; padding: 3px 10px; border: 2px solid var(--theme-border, #e1bc87); border-radius: 12px; background: var(--theme-control, #fff8e9); }
-.playroom .fractal-field > span { font-size: clamp(14px, calc(15px * var(--u)), 16px); font-weight: 650; overflow-wrap: anywhere; }
-.playroom .fractal-size-field input[type="range"] { flex: 1; min-width: 40px; margin: 0; }
-.playroom .fractal-size-field output { min-width: 2.2em; text-align: right; font-weight: 650; }
-.playroom .fractal-stepper { display: flex; align-items: center; gap: 10px; }
-.playroom .fractal-stepper button { min-width: 34px; width: 34px; min-height: 34px; height: 34px; padding: 0; font-size: 19px; line-height: 1; border: 2px solid var(--theme-border, #e1bc87); border-radius: 50%; background: var(--theme-control, #fff2db); }
-.playroom .fractal-stepper button:disabled { opacity: .4; }
-.playroom .fractal-stepper output { min-width: 2.4em; text-align: center; font-size: clamp(15px, calc(17px * var(--u)), 18px); font-weight: 700; padding: 2px 8px; border: 2px solid var(--theme-border, #e8d4af); border-radius: 11px; background: var(--theme-surface, #fffdf5); }
-.playroom .classic-parameters:has(.fractal-params:not([hidden])) { grid-template-columns: minmax(0, 1fr); grid-auto-rows: max-content; }
-
-
-/* Hints sit above the empty sheet without intercepting a pen or fingertip. */
-.playroom .paper-guide {
-  position: absolute;
-  top: 24%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: max-content;
-  max-width: 90%;
-  padding: 8px 16px;
-  border: 2px solid var(--theme-border, var(--line));
-  border-radius: 24px;
-  background: var(--theme-panel, var(--paper));
-  color: var(--ink);
-  font-size: clamp(14px, 1.7vw, 18px);
-  font-weight: 650;
-  line-height: 1.35;
-  pointer-events: none;
-  user-select: none;
+/* Fractal and scratch cards use the actual paint renderers. */
+.playroom .fractal-presets, .playroom .scratch-examples {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; flex: none; width: 100%;
 }
-.playroom .paper-guide .playful-icon { flex: none; width: 30px; height: 30px; }
+.playroom .classic-left :is(.fractal-preset-card, .scratch-preset) {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  position: relative; min-width: 0; min-height: 0; padding: 4px; gap: 2px;
+  line-height: 1.2; text-align: center; font-size: calc(14px * var(--u)); overflow-wrap: anywhere;
+}
+.playroom .classic-left :is(.fractal-preset-card, .scratch-preset)[aria-pressed=true]::after {
+  content: '✓'; position: absolute; right: 3px; top: 3px; margin: 0;
+  display: grid; place-items: center; width: 17px; height: 17px; font-size: 13px;
+  background: var(--theme-accent); color: var(--theme-surface); border-radius: 50%;
+}
+.playroom .fractal-preset-card canvas { width: min(100%, 58px); height: auto; }
+.playroom .scratch-preset canvas { width: 100%; height: auto; border-radius: 9px; }
+.playroom .scratch-sidebar { display: flex; flex-direction: column; gap: 7px; flex: none; width: 100%; }
+.playroom .scratch-sidebar > button { padding: 3px 8px; min-height: 50px; gap: 8px; }
+.playroom .scratch-sidebar > button .playful-icon { width: 36px; height: 36px; }
+.playroom[data-classic-tool="scratch"] .quick-palette #swatches,
+.playroom[data-classic-tool="scratch"] .quick-palette .more-colors { display: none !important; }
+.playroom .scratch-tips {
+  flex: 1; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; height: 100%;
+}
+.playroom .scratch-tips button, .playroom .fractal-ink {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 0; min-width: 0; padding: 2px 6px; border-radius: 11px;
+  background: var(--theme-surface); border: 2px solid var(--theme-border); color: var(--ink);
+}
+.playroom .scratch-tips canvas { width: min(50%, 86px); height: auto; border-radius: 12px; }
+.playroom[data-theme] :is(.scratch-preset, .scratch-tips button, .fractal-ink)[aria-pressed=true] {
+  background: var(--theme-selected) !important; border-color: var(--theme-accent) !important;
+}
+.playroom .scratch-style-choices { flex: 1 1 auto; justify-content: space-evenly; }
+.playroom .scratch-style-label { width: clamp(44px, 10cqw, 88px); }
+.playroom .scratch-style-choices :is(.scratch-style-chip, .scratch-style-custom) {
+  --chip: clamp(20px, 3.2cqw, 30px); width: var(--chip); height: var(--chip); flex: 0 0 var(--chip);
+}
+.playroom .scratch-style-choices [aria-pressed=true] { outline: 2px solid var(--theme-accent); outline-offset: 1px; }
+.playroom .scratch-style-custom[data-has-color] .scratch-plus-mark { color: white; text-shadow: 0 1px 3px black; }
+.playroom:not(.library-open) .classic-parameters:has(.fractal-params:not([hidden])) {
+  grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr);
+}
+.playroom .fractal-params {
+  display: grid; grid-template-columns: 90px minmax(0,1fr) 80px; gap: 8px; width: 100%; min-width: 0; min-height: 0;
+}
+.playroom .fractal-sample {
+  display: grid; place-items: center; min-height: 0; overflow: hidden;
+  background: #fffaf1; border-radius: 12px; border: 1px solid var(--theme-border);
+}
+.playroom .fractal-sample canvas { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.playroom .fractal-ink { flex-direction: column; gap: 4px; line-height: 1.1; }
+.playroom .fractal-ink i {
+  width: 30px; height: 30px; border-radius: 50%; border: 2px solid white;
+  background: conic-gradient(#fa6260,#fbca4e,#79ce63,#50c7e9,#9562da,#fa6260);
+}
+.playroom .fractal-fields { display: grid; grid-template-columns: 1.2fr 1fr; gap: 7px; min-width: 0; min-height: 0; }
+.playroom .fractal-field {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0;
+  padding: 4px 10px; border: 1px solid var(--theme-border); border-radius: 12px;
+  background: var(--theme-classic-control); font-weight: 700;
+}
+.playroom .fractal-size-field input[type=range] { flex: 1; width: 0; min-width: 32px; margin: 0; }
+.playroom .fractal-size-field output { min-width: 2.6em; text-align: right; }
+.playroom .fractal-stepper { display: flex; align-items: center; gap: 7px; }
+.playroom .fractal-stepper button {
+  min-width: 38px; width: 38px; min-height: 38px; height: 38px; padding: 0; font-size: 21px;
+  line-height: 1; border: 2px solid var(--theme-border); border-radius: 50%; background: var(--theme-surface);
+}
+.playroom .fractal-stepper button:disabled { opacity: .4; }
+.playroom .fractal-stepper output { min-width: 1.5em; text-align: center; font-size: 18px; font-weight: 700; }
+.fractal-placement { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.fractal-placement > div { position: absolute; aspect-ratio: 1; }
+.fractal-placement canvas { display: block; width: 100%; height: 100%; }
+@container (max-width: 530px) {
+  .playroom .scratch-style-group { padding-inline: 5px; }
+  .playroom .scratch-style-choices { gap: 3px; }
+  .playroom .scratch-style-label { font-size: 13px; }
+  .playroom .scratch-style-choices :is(.scratch-style-chip, .scratch-style-custom) {
+    --chip: clamp(16px, 4.4cqw, 20px); min-width: 0; min-height: 0;
+  }
+}
+@container (max-width: 740px) {
+  .playroom .fractal-fields { grid-template-columns: minmax(0,1fr); gap: 3px; }
+  .playroom .fractal-field { padding: 0 5px; }
+  .playroom .fractal-params { grid-template-columns: 70px minmax(0,1fr) 62px; gap: 4px; }
+  .playroom .fractal-stepper button { width: 32px; min-width: 32px; height: 32px; min-height: 32px; }
+}
+@media (max-width: 860px), (max-height: 600px) {
+  .playroom[data-mobile-panel="brushes"] :is(.scratch-sidebar, .scratch-examples, .fractal-presets) {
+    display: flex; flex: none; width: max-content; flex-direction: row; gap: 5px;
+  }
+  .playroom[data-mobile-panel="brushes"] .classic-left :is(.fractal-preset-card, .scratch-preset) {
+    height: 58px; flex: 0 0 auto; min-width: 70px; padding: 1px 3px; font-size: 11px;
+  }
+  .playroom .scratch-preset canvas { width: 62px; }
+  .playroom .fractal-preset-card canvas { width: 34px; }
+  .playroom .scratch-style-label { width: auto; }
+  .playroom .scratch-tips button { gap: 3px; padding: 0 2px; font-size: 12px; }
+  .playroom .scratch-tips canvas { width: min(50%, 66px); }
+  .playroom .fractal-params { flex: 1; font-size: 12px; }
+  .playroom[data-mobile-panel="options"][data-classic-tool="fractal"] .classic-parameters > :not(.fractal-params) { display:none !important; }
+}
+@container (max-width: 440px) {
+  .playroom .fractal-params { grid-template-columns: 46px minmax(0,1fr) 44px; }
+  .playroom .fractal-ink { font-size: 11px; }
+  .playroom .fractal-ink i { width: 22px; height: 22px; }
+  .playroom .fractal-stepper { gap: 1px; }
+}
+
 .playroom #save[data-warning] { position: relative; }
 .playroom #save[data-warning]::after {
   content: "!";

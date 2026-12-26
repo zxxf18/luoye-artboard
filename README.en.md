@@ -31,6 +31,8 @@ From a blank page to a finished little scene, the brushes, gallery, drawing help
 | | What you can do |
 | --- | --- |
 | **12 brushes** | Sketch with a pencil, spray soft dots, layer watercolor, or try a brush, marker, crayon, chalk, paint tube, star brush, rainbow brush, two-color gradient brush, or pixel pen with ten cell sizes |
+| **Fractals** | Choose from 13 patterns, adjust the color and detail, then tap to stamp. Drag to resize and rotate. Each pattern stays on its own movable layer |
+| **Scratch art** | Try Rainbow, Aurora, Sunset, or Ginkgo Gold. Scratch with lines, dots, or stars. Change colors without losing marks, or remove the coat to see your drawing again |
 | **Drawing helpers and fill** | Use vertical, horizontal, four-way, or radial symmetry with guide lines. Closed-line fill colors an area without spilling out, while the shape eraser cuts star, heart, or cloud silhouettes. |
 | **Paper, backgrounds, and coloring pages** | Start a picture in a forest, by a lake, on a farm, or in space; fill and paint themed coloring pages, or add paper grain to a brush. |
 | **Gallery and animated characters** | Pick a watercolor frame, add stickers, stamp patterns, and move animated characters around your scene |

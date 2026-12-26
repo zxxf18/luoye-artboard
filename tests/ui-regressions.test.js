@@ -33,7 +33,7 @@ test('刮刮画面板将两种颜色上下排列并让粗细控件跨两行占�
   const classic = read('src/ui/classic-ui.js') + read('src/ui/classic-scratch.js');
   const shelf = read('public/tool-shelf.css');
   const surface = read('public/playroom.css');
-  for (const label of ['我的刮刮画', '重新覆盖', '覆盖层颜色', '刮笔颜色', '粗细']) assert.match(classic, new RegExp(label));
+  for (const label of ['我的刮刮画', '重新覆盖', '纸面', '刮开后', '粗细']) assert.match(classic, new RegExp(label));
   assert.match(`${shelf}\n${surface}`, /scratch-style-panel/);
   assert.match(`${shelf}\n${surface}`, /scratch-style-group/);
   assert.match(shelf, /\.scratch-style-panel\s*\{[\s\S]*grid-template-columns:\s*(?:minmax\(0,\s*)?2fr\)?\s+\s*(?:minmax\(0,\s*)?1fr\)?/);
@@ -46,9 +46,9 @@ test('刮刮画面板将两种颜色上下排列并让粗细控件跨两行占�
 
 test('刮刮画候选色直接写入色块背景，避免被主题控件色覆盖', () => {
   const classic = read('src/ui/classic-scratch.js');
-  assert.match(classic, /button\.style\.setProperty\('\-\-scratch-chip',background\)/);
-  assert.match(classic, /button\.style\.background=background/);
-  assert.match(classic, /linear-gradient\(135deg,#74a99e,#b7ded7\)/);
+  assert.match(classic, /button\.style\.setProperty\('\-\-scratch-chip', background\)/);
+  assert.match(classic, /button\.style\.background = background/);
+  assert.match(classic, /linear-gradient\(135deg,/);
   assert.match(classic, /#cfe9f5/);
 });
 
@@ -80,10 +80,10 @@ test('分形工具按钮不被遗留规则隐藏', () => {
 });
 
 test('分形大小用百分比滑杆', () => {
-  const classic = read('src/ui/classic-ui.js');
+  const classic = read('src/ui/fractal-panel.js');
   assert.match(classic, /id="fractal-size" type="range" min="0" max="100"/);
   assert.match(classic, /fractalPercentToSize\(event\.target\.value\)/);
-  assert.match(classic, /textContent=event\.target\.value\+'%'/);
+  assert.match(classic, /textContent = event\.target\.value \+ '%'/);
   assert.doesNotMatch(classic, /fractal-color-field/);
 });
 
@@ -108,10 +108,12 @@ test('刮刮画自选颜色复用我的颜色共享调色板', () => {
   assert.doesNotMatch(classic, /input\.type='color'/);
 });
 
-test('刮刮画保留共享颜色栏并为专属参数提供卡片底色', () => {
+test('刮刮画复用颜色栏展示三种笔尖并为专属参数提供卡片底色', () => {
   const classic = read('src/ui/classic-ui.js');
   const shelf = read('public/tool-shelf.css');
-  assert.match(classic, /scratchPanel\.hidden=tool!==\'scratch\';fractalPanel\.hidden=tool!==\'fractal\';palette\.hidden=false;moreColor\.hidden=false/);
+  assert.match(classic, /palette\.append\(scratch\.tips\)/);
+  assert.match(classic, /scratch\.tips\.hidden = tool !== 'scratch'/);
+  assert.match(shelf, /data-classic-tool="scratch".*#swatches/);
   assert.match(shelf, /\.scratch-style-panel\s*\{[\s\S]*grid-template-columns:\s*(?:minmax\(0,\s*)?2fr\)?\s+\s*(?:minmax\(0,\s*)?1fr\)?/);
   assert.match(shelf, /\.scratch-style-panel\s*\{[\s\S]*border:\s*0/);
   assert.match(shelf, /\.scratch-style-panel\s*\{[\s\S]*background:\s*transparent/);

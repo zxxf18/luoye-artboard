@@ -138,3 +138,44 @@ test('recording autosave reports synchronous export errors and retains the previ
   await recorder.flush();
   assert.equal(saved.length, 1);
 }));
+
+test('scratch replay keeps the palette of its recording, including old gold cards', t => withRecorder(t, async (engine, recorder) => {
+  await recorder.start(0, '刮刮画');
+  engine.prepareScratchCard();
+  engine.setScratchStyle({ baseMode: 'aurora' });
+  engine.setScratchStyle({ baseMode: 'sunset' });
+  reopen(recorder);
+  const replay = async count => (await recorder.replay(0, count, new CanvasDouble())).layers.at(-1).scratchStyle;
+  assert.equal((await replay(1)).baseMode, 'rainbow');
+  assert.equal((await replay(2)).baseMode, 'aurora');
+  assert.equal((await replay(3)).baseMode, 'sunset');
+  const legacy = structuredClone(recorder.export());
+  delete legacy.slots[0].scratchPalette;
+  recorder.import(legacy);
+  const gold = await replay(1);
+  assert.equal(gold.color, '#c99559');
+  assert.equal(gold.baseMode, 'solid');
+  assert.equal(gold.baseColor, '#fffdf8');
+}));
+
+test('new pen strokes stay visible above the foil, including on replay', t => withRecorder(t, async (engine, recorder) => {
+  const cover = engine.prepareScratchCard();
+  await recorder.start(0, '刮刮画');
+  engine.ensureDrawingLayer();
+  const ink = engine.active;
+  engine.begin({ x: 0, y: 0 }, { tool: 'pen', brush: 'pencil', size: 1, color: '#334455', opacity: 1 });
+  engine.end();
+  assert.notEqual(cover.id, ink.id);
+  assert.equal(engine.layers.at(-1), ink);
+  assert.equal(engine.ensureDrawingLayer(), ink);
+  const events = reopen(recorder);
+  assert.deepEqual(events.map(event => event.method), ['addLayer', 'stroke']);
+  const replay = await recorder.replay(0, Infinity, new CanvasDouble());
+  assert.deepEqual(replay.layers.map(layer => layer.id), engine.layers.map(layer => layer.id));
+  engine.prepareScratchCard();
+  assert.equal(engine.layers.at(-1), cover);
+  engine.undo();
+  assert.equal(engine.layers.at(-1), ink);
+  engine.removeScratchCard();
+  assert.equal(engine.layers.at(-1), ink);
+}));

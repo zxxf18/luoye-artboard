@@ -47,7 +47,7 @@ test('宽笔尖在多份辅助下合并密集采样，单份笔触保持原有�
   assert.ok(engine.strokeCoalesceDistance(gesture({ brush: 'pencil', assist: { enabled: true, mode: 'four' } })) > 0);
   assert.equal(engine.strokeCoalesceDistance(gesture({ brush: 'pencil' })), 0);
   assert.equal(engine.strokeCoalesceDistance(gesture({ tool: 'eraser' })), 0);
-  assert.equal(engine.strokeCoalesceDistance(gesture({ tool: 'eraser' })), 0);
+  assert.equal(engine.strokeCoalesceDistance(gesture({ tool: 'scratch', size: 40 })), 10);
   // 默认彩虹笔的段长接近笔带宽，避免圆头短段叠成点状。
   assert.ok(engine.strokeCoalesceDistance(gesture({ size: 24 })) > 10);
   // 合并距离跟随笔宽但有上限，避免长笔画跳点。
@@ -61,8 +61,33 @@ test('update 使用平方距离比较并且收笔前释放被合并的采样点'
   const engineSource = read('src/core/engine.js');
   assert.match(engineSource, /distanceSquared < coalesceDistance \* coalesceDistance/);
   assert.match(engineSource, /g\.pending && \['pen', 'eraser', 'scratch'\]\.includes\(g\.options\.tool\)/);
-  // 刮刮画粗笔刷按四分之一足迹合并，减少重复磁贴回读。
-  assert.match(engineSource, /scratchDistance \* scratchDistance/);
+  // Scratch and pen now share the same coalescing path. A short drag
+  // within the brush radius must still reach the final finger position.
+  const drawing = new DrawingEngine(new CanvasDouble());
+  silenceEngine(drawing);
+  drawing.reset(128, 128);
+  const segments = [];
+  drawing.segment = (from, to) => segments.push([from.x, to.x]);
+  drawing.begin({ x: 10, y: 30 }, { tool: 'scratch', size: 40, opacity: 1 });
+  assert.equal(drawing.gesture.coalesceDistance, 10);
+  drawing.update({ x: 17, y: 30 });
+  assert.deepEqual(segments, [[10, 10]]);
+  drawing.end();
+  assert.deepEqual(segments, [[10, 10], [10, 17]]);
+});
+
+test('刮画只为刮笔实际可能触及的区块保存撤销像素', () => {
+  const drawing = new DrawingEngine(new CanvasDouble());
+  silenceEngine(drawing);
+  drawing.reset(512, 512);
+  for (const scratchTip of ['round', 'dots', 'stars']) {
+    drawing.begin({ x: 192, y: 192 }, { tool: 'scratch', scratchTip, size: 96, opacity: 1 });
+    assert.deepEqual([...drawing.gesture.tiles.keys()], ['1:1']);
+    drawing.end();
+  }
+  drawing.begin({ x: 192, y: 192 }, { tool: 'scratch', size: 96, ratio: 2, opacity: 1 });
+  assert.ok(drawing.gesture.tiles.has('0:1') && drawing.gesture.tiles.has('2:1'));
+  drawing.end();
 });
 
 test('环形对称的多个副本各自捕获磁贴而不是整张并集', () => {

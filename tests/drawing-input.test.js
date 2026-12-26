@@ -15,7 +15,8 @@ function drawing(run) {
     function control() {
       return Object.assign(new EventTarget(), {
         dataset: {}, children: [], style: { setProperty() {} }, classList: { remove() {} },
-        append(child) { this.children.push(child); },
+        append(child) { this.children.push(child); child.parentElement = this; },
+        remove() { this.parentElement.children = this.parentElement.children.filter(item => item !== this); },
         setAttribute(name, value) { this[name] = String(value); },
       });
     }
@@ -55,7 +56,7 @@ function drawing(run) {
       engine, tools, toast, isBusy: () => false, run: fn => fn(), onRelease: () => released++,
       studio: { options: () => options },
       creative: { options: () => ({ radius: 8, filterKind: 'ripple' }) },
-      classic: { strokeSize: () => Number(el('size').value) },
+      classic: { strokeSize: () => Number(el('size').value), scratchTip: () => 'stars' },
       materials: { options: () => ({}) }, assist: { options: () => ({}) },
     });
 
@@ -211,14 +212,60 @@ test('tool changes preserve group settings and never publish a failed scratch ca
     tools.setTool('scratch');
     assert.equal(tools.getTool(), 'scratch');
     assert.equal(el('painting').dataset.tool, 'scratch');
-    assert.match(messages.pop(), /盖上一层刮刮画/);
+    assert.equal(el('size').value, 54);
+    el('size').value = 84;
+    tools.setTool('pen');
+    assert.equal(el('size').value, 8);
+    tools.setTool('scratch');
+    assert.equal(el('size').value, 84);
+  }));
+
+test('fractal dragging only previews until release and commits one undoable layer', () =>
+  drawing(({ tools, send, input, engine, el }) => {
+    const start = engine.layers.length, sheet = el('sheet');
+    const overlays = sheet.children.length;
+    tools.setTool('fractal');
+    send('pointerdown', 10);
+    send('pointermove', 10, { clientY: 28 });
+    assert.equal(sheet.children.length, overlays + 1);
+    assert.equal(engine.layers.length, start);
+    send('pointerup', 10, { clientY: 42 });
+    assert.equal(sheet.children.length, overlays);
+    assert.equal(engine.layers.length, start + 1);
+    assert.equal(engine.active.rotation, 90);
+    assert.equal(engine.active.width, 160);
+    assert.equal(input.active, false);
+    engine.undo();
+    assert.equal(engine.layers.length, start);
+    for (const end of ['pointercancel', 'lostpointercapture', 'switch']) {
+      send('pointerdown', 12);
+      if (end === 'switch') tools.setTool('pen');
+      else send(end);
+      assert.equal(engine.layers.length, start);
+      assert.equal(sheet.children.length, overlays);
+      assert.equal(input.active, false);
+    }
+  }));
+
+test('scratch tip is independent of brush, width ratio and pen opacity', () =>
+  drawing(({ tools, send, engine, el, options }) => {
+    el('opacity').value = 12;
+    el('brush').value = 'pixel-pen';
+    options.ratio = 0.3;
+    tools.setTool('scratch');
+    send('pointerdown', 12);
+    const { scratchTip, opacity, ratio, size, brush } = engine.gesture.options;
+    assert.deepEqual([scratchTip, opacity, ratio, size, brush], ['stars', 1, 1, 54, 'pencil']);
+    send('pointerup', 50);
+    assert.equal(engine.active.role, 'scratch');
   }));
 
 test('drawing a polygon on a placed fractal records the new drawing layer before any vertices', t =>
   drawing(async ({ tools, send, input, engine, messages }) => {
     tools.setTool('fractal');
     send('pointerdown', 12);
-    assert.match(messages.pop(), /分形已放到画纸上/);
+    assert.equal(input.active, true);
+    send('pointerup', 12);
     assert.equal(engine.active.x, 24);
     assert.equal(input.active, false);
     tools.setTool('polygon');
